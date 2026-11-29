@@ -1,0 +1,9 @@
+{
+  "case_id": "synthetic-layout-001",
+  "output_contract": {
+    "document": "Structured page/block extraction with source coordinates",
+    "tables": "Candidate table rows and uncertainties",
+    "status": "success | partial | undetermined | failed",
+    "case_id": "Input identifier"
+  }
+}

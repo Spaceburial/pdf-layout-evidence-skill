@@ -1,0 +1,10 @@
+challenge/
+build/
+submission/
+*.zip
+*.jsonl
+**/__pycache__/
+*.pyc
+tests/fixtures/*.pdf
+tests/outputs/
+tests/work/

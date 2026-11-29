@@ -1,0 +1,46 @@
+# PDF Layout Evidence Skill
+
+面向科研 PDF 的可复核版面解析 Skill。核心能力包括多栏阅读顺序、页眉页脚分离、节号—标题合并、图内文字分诊、题注前后表格候选行重建、公式编号与特殊字符保留、零文字层页面 OCR 回退，以及页码—区块—坐标证据链。
+
+## 目录
+
+- `pdf-layout-evidence/`：可编辑 Skill 工作副本，也是正式包内容来源；
+- `tests/`：合成 PDF 生成、回归和局部对照脚本；
+- `build_submission.py`：明确 allowlist 的正式包构建与验证；
+- `SUBMISSION_LEDGER.md`：真实平台提交账本。
+
+## 使用
+
+运行时只需 Python 3.10+ 标准库和 Poppler `pdftotext`/`pdftoppm`；自动 OCR 可选 Tesseract 与对应语言包。完整调用和合同处理见 `pdf-layout-evidence/SKILL.md`，方法及限制见 `references/method.md`。
+
+```bash
+python pdf-layout-evidence/scripts/parse_pdf.py \
+  --pdf /path/to/paper.pdf \
+  --output-dir /path/to/output \
+  --work-dir /path/to/work \
+  --ocr auto \
+  --render-pages 1
+```
+
+输出包括 `document.json`、`document.md` 和 `extraction_audit.json`。所有表格、公式、OCR 与版面候选均需按任务影响进行页面渲染核验；自动输出不能直接视为视觉真值。
+
+## 本地验证
+
+开发测试额外使用 Matplotlib 生成明确标注的合成 PDF，不需要正式案例或网络：
+
+```bash
+python tests/run_tests.py
+python tests/benchmark.py
+```
+
+当前本地回归为 6/6 通过，覆盖无关目录调用、双栏顺序、章节、表格、特殊字符、结果合同、缺失 PDF、不确定状态和图像型 PDF 的 OCR 不可用回退。合成对照中，普通 Poppler 文本的六个标记顺序为 `R1,L1,R2,L2,R3,L3`，Skill 为预期的 `L1,L2,L3,R1,R2,R3`；15 对顺序关系准确率分别为 0.60 与 1.00，合成 3×3 表格精确匹配。该结果只描述一个受控合成页面，不是平台成绩或普遍性能结论。
+
+另以 16 页真实双栏开放论文作烟雾测试；第 6 页 Table 1 的 7 个候选行及 10 个主表头列已与页面 PNG 人工核对一致。测试来源为 arXiv:1810.04805；其他页面与表格未因此获得全面正确性证明。[arXiv PDF](https://arxiv.org/pdf/1810.04805)
+
+## 构建正式包
+
+```bash
+python build_submission.py --github-url https://github.com/OWNER/REPOSITORY/tree/main/pdf-layout-evidence
+```
+
+构建器仅接收 5 个 Skill 文本资源并生成根部 `GITHUB_URL.txt`，检查 UTF-8、LF、frontmatter、相对引用、Python 语法、凭据模式、文件数量与大小、软链接及 ZIP 逐项哈希。测试、缓存、真实论文、正式答案和提交日志不会进入正式包。
