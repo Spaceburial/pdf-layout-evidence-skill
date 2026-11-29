@@ -14,7 +14,7 @@
 运行时只需 Python 3.10+ 标准库和 Poppler `pdftotext`/`pdftoppm`；自动 OCR 可选 Tesseract 与对应语言包。完整调用和合同处理见 `pdf-layout-evidence/SKILL.md`，方法及限制见 `references/method.md`。
 
 ```bash
-python pdf-layout-evidence/scripts/parse_pdf.py \
+python3 pdf-layout-evidence/scripts/parse_pdf.py \
   --pdf /path/to/paper.pdf \
   --output-dir /path/to/output \
   --work-dir /path/to/work \
@@ -29,8 +29,8 @@ python pdf-layout-evidence/scripts/parse_pdf.py \
 开发测试额外使用 Matplotlib 生成明确标注的合成 PDF，不需要正式案例或网络：
 
 ```bash
-python tests/run_tests.py
-python tests/benchmark.py
+python3 tests/run_tests.py
+python3 tests/benchmark.py
 ```
 
 当前本地回归为 6/6 通过，覆盖无关目录调用、双栏顺序、章节、表格、特殊字符、结果合同、缺失 PDF、不确定状态和图像型 PDF 的 OCR 不可用回退，并验证 `success` 不得残留初始化占位或空来源。合成对照中，普通 Poppler 文本的六个标记顺序为 `R1,L1,R2,L2,R3,L3`，Skill 为预期的 `L1,L2,L3,R1,R2,R3`；15 对顺序关系准确率分别为 0.60 与 1.00，合成 3×3 表格精确匹配。该结果只描述一个受控合成页面，不是平台成绩或普遍性能结论。
@@ -39,17 +39,18 @@ python tests/benchmark.py
 
 ## 平台实测与版本选择
 
-- `v1.0-candidate`：attempt `125610` 正式得分 **65.6667/100**，为并列最佳版本和默认回退点。
+- `v1.0-candidate`：attempt `125610` 正式得分 **65.6667/100**，为此前最佳版本和保留回退点。
 - `v1.1-table-rows`：attempt `125723` 正式得分 **61.6667/100**，相对下降 4.0000，已回滚。该试验只保留表格内部的单单元格分组行；平台没有提供案例级分数，不能对降幅作进一步归因。
 - `v2.0-concise-skill`：attempt `125988` 正式得分 **63.6667/100**，相对最佳下降 2.0000，已回滚。该试验仅将主指令从 107 行压缩到 44 行，所有运行资源保持不变。
-- `v2.1-optional-tools`：attempt `126206` 正式得分 **65.6667/100**，与 v1.0 并列最佳。该试验仅将解析与合同脚本改为按需调用，没有改变算法；尚未达到 75 分目标。
+- `v2.1-optional-tools`：attempt `126206` 正式得分 **65.6667/100**，与 v1.0 并列此前最佳。该试验仅将解析与合同脚本改为按需调用，没有改变算法。
+- `v2.2-finalization-contract`：attempt `126406` 正式得分 **66.6667/100**，提高 1.0000，为当前最佳。该试验区分自动解析状态与案例完成状态，并拒绝带初始化占位或空来源的 `success`；尚未达到 75 分目标。
 
 最佳回退资源 ZIP 的 SHA-256 为 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`，与 attempt `125610` 的保存包逐字节一致。后续候选单独冻结，低于最佳时恢复该回退点；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
 
 ## 构建正式包
 
 ```bash
-python build_submission.py --github-url https://github.com/OWNER/REPOSITORY/tree/main/pdf-layout-evidence
+python3 build_submission.py --github-url https://github.com/OWNER/REPOSITORY/tree/main/pdf-layout-evidence
 ```
 
 构建器仅接收 5 个 Skill 文本资源并生成根部 `GITHUB_URL.txt`，检查 UTF-8、LF、frontmatter、相对引用、Python 语法、凭据模式、文件数量与大小、软链接及 ZIP 逐项哈希。测试、缓存、真实论文、正式答案和提交日志不会进入正式包。

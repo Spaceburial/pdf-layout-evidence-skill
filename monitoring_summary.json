@@ -1,18 +1,17 @@
 {
   "schema_version": "pdf-layout-monitoring-summary/v1",
   "challenge_id": "product-arena-08-3027d350",
-  "generated_at": "2026-11-29T12:31:42Z",
+  "generated_at": "2026-11-29T13:11:32Z",
   "target_score": 75.0,
   "target_reached": false,
-  "best_valid_score": 65.6667,
-  "best_attempt_id": 125610,
-  "tied_best_attempt_ids": [125610, 126206],
-  "latest_attempt_id": 126206,
+  "best_valid_score": 66.6667,
+  "best_attempt_id": 126406,
+  "latest_attempt_id": 126406,
   "latest_status": "scored",
-  "latest_score": 65.6667,
+  "latest_score": 66.6667,
   "monitoring_stopped": false,
   "stop_reason": null,
-  "next_candidate": "v2.2-finalization-contract: distinguish parser status from case status and reject success with unfinished_case or empty sources",
+  "next_candidate": "v2.3-python3-invocation: change only documented runtime commands from python to python3",
   "attempts": [
     {
       "attempt_id": 125610,
@@ -64,6 +63,21 @@
       "package": "v1.0 instructions with parser and contract scripts made optional; no algorithm changes",
       "github_sync_pending": false,
       "confirmed_remote_main": "9526cec110a0c4e5cb12f9ea0043a1354cae77ef"
+    },
+    {
+      "attempt_id": 126406,
+      "job_id": 99077,
+      "version": "v2.2-finalization-contract",
+      "source_commit": "422e1bc6341697e82ddf901187f0e42c8febfb73",
+      "resource_sha256": "ac74f190006856bcd0de8730290490f54bc0e393bedecd25feab06ea3e4e0d4a",
+      "bundle_sha256": "7aab4ad5f37a60680e245b84992ba4436613e6c432e99542618ef1735c94e864",
+      "native_trace_sha256": "2bb5720c17ea66db35a782cd2675df4cd1933e5beeac1b028570e5306d5960b5",
+      "status": "scored",
+      "score": 66.6667,
+      "finished_at": "2026-11-29T13:11:32Z",
+      "decision": "new_best",
+      "package": "Decouple parser status from case status; reject success with unfinished_case or empty sources",
+      "confirmed_remote_main": "422e1bc6341697e82ddf901187f0e42c8febfb73"
     }
   ],
   "rules": [

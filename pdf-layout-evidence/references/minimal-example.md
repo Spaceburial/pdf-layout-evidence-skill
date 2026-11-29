@@ -28,14 +28,14 @@
 ## 调用
 
 ```bash
-python /skills/weekly-skill/scripts/parse_pdf.py \
+python3 /skills/weekly-skill/scripts/parse_pdf.py \
   --pdf /app/work/example/synthetic.pdf \
   --output-dir /app/output/example \
   --work-dir /app/work/example/parser \
   --ocr auto \
   --render-pages 1
 
-python /skills/weekly-skill/scripts/result_contract.py init \
+python3 /skills/weekly-skill/scripts/result_contract.py init \
   --case /app/work/example/case.json \
   --document /app/output/example/document.json \
   --result /app/output/result.json
@@ -44,7 +44,7 @@ python /skills/weekly-skill/scripts/result_contract.py init \
 阅读 `/app/output/example/document.md` 并检查 `previews/page-0001.png`。确认栏序、表格和文字后，将合同字段填入 `result.json`，再执行：
 
 ```bash
-python /skills/weekly-skill/scripts/result_contract.py check \
+python3 /skills/weekly-skill/scripts/result_contract.py check \
   --case /app/work/example/case.json \
   --result /app/output/result.json \
   --report /app/output/validation.json

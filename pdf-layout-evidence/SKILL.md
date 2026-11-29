@@ -19,7 +19,7 @@ description: 解析科研 PDF 并恢复可复核的版面结构与阅读顺序�
 当需要确定性文字坐标、多栏重排、表格候选或 OCR 时，可对相应 PDF 运行；若现有读取工具已能准确完成合同，不必为调用而调用：
 
 ```bash
-python /skills/weekly-skill/scripts/parse_pdf.py \
+python3 /skills/weekly-skill/scripts/parse_pdf.py \
   --pdf /input/environment/ACTUAL.pdf \
   --output-dir /app/output/ACTUAL_SOURCE \
   --work-dir /app/work/ACTUAL_SOURCE \
@@ -32,7 +32,7 @@ python /skills/weekly-skill/scripts/parse_pdf.py \
 若已运行解析器，可用下列命令尽早初始化案例结果；也可直接按 `case.json` 创建等价结构：
 
 ```bash
-python /skills/weekly-skill/scripts/result_contract.py init \
+python3 /skills/weekly-skill/scripts/result_contract.py init \
   --case /input/case.json \
   --document /app/output/ACTUAL_SOURCE/document.json \
   --result /app/output/result.json
@@ -92,7 +92,7 @@ pdftoppm -f PAGE -l PAGE -r 180 -png -singlefile \
 无论采用哪条读取路径，都可运行结构检查：
 
 ```bash
-python /skills/weekly-skill/scripts/result_contract.py check \
+python3 /skills/weekly-skill/scripts/result_contract.py check \
   --case /input/case.json \
   --result /app/output/result.json \
   --report /app/output/validation.json
