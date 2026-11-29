@@ -11,7 +11,7 @@
   "latest_score": 63.6667,
   "monitoring_stopped": false,
   "stop_reason": null,
-  "next_candidate": "v3.1-readable-structure-outline: expose existing title, section, caption and equation indexes in document.md without new runtime tools",
+  "next_candidate": "v3.1-front-matter-boundary: stop front-matter collection at abstract-like text after the title candidate",
   "attempts": [
     {
       "attempt_id": 125610,
