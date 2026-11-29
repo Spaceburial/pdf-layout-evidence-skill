@@ -27,7 +27,7 @@ def main() -> None:
     skill_text = "\n".join(by_id[block_id]["text"] for block_id in page["reading_order"])
     baseline_order = ordered_markers(baseline)
     skill_order = ordered_markers(skill_text)
-    expected_table = [["Sample", "Alpha", "Beta"], ["S1", "1.0", "2.0"], ["S2", "3.0", "4.0"]]
+    expected_table = [["Sample", "Alpha", "Beta"], ["Group A"], ["S1", "1.0", "2.0"], ["S2", "3.0", "4.0"]]
     actual_table = [[cell["text"] for cell in row["cells"]] for row in document["table_candidates"][0]["rows"]]
     report = {
         "data_status": "synthetic; local regression only; not an official case or platform score",
