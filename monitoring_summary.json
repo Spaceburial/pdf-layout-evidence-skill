@@ -1,17 +1,17 @@
 {
   "schema_version": "pdf-layout-monitoring-summary/v1",
   "challenge_id": "product-arena-08-3027d350",
-  "generated_at": "2026-11-29T13:46:48Z",
+  "generated_at": "2026-11-29T14:26:26Z",
   "target_score": 75.0,
   "target_reached": false,
   "best_valid_score": 71.6667,
   "best_attempt_id": 126595,
-  "latest_attempt_id": 126595,
+  "latest_attempt_id": 126764,
   "latest_status": "scored",
-  "latest_score": 71.6667,
+  "latest_score": 63.6667,
   "monitoring_stopped": false,
   "stop_reason": null,
-  "next_candidate": "v3.0-region-previews: render hash-bound 300 dpi crops for selected table and block evidence",
+  "next_candidate": "v3.1-readable-structure-outline: expose existing title, section, caption and equation indexes in document.md without new runtime tools",
   "attempts": [
     {
       "attempt_id": 125610,
@@ -93,6 +93,21 @@
       "decision": "new_best",
       "package": "Only six documented commands changed from python to python3",
       "confirmed_remote_main": "f23dd6bbd1087c58151af8960dabee99fb8bf67a"
+    },
+    {
+      "attempt_id": 126764,
+      "job_id": 99281,
+      "version": "v3.0-region-previews",
+      "source_commit": "cc0ee60e62bfc398d301fd74a0f595233c02cc01",
+      "resource_sha256": "6c340c663f8d127410c478196364519039d509cb3168b087b849f07df00f54be",
+      "bundle_sha256": "bab8ffb7a561ab26213b82433a51dc7f8b23d2775cbafcf23020f9dea8fd2881",
+      "native_trace_sha256": "8ffd08c9ff4cb6ece291a75cb44f7317148053a3983ebe8b9dadf8eec9d6fb3e",
+      "status": "scored",
+      "score": 63.6667,
+      "finished_at": "2026-11-29T14:26:26Z",
+      "decision": "rolled_back",
+      "package": "Add hash-bound 300 dpi table/block crops and region_previews.json; parser rules unchanged",
+      "confirmed_remote_main": "cc0ee60e62bfc398d301fd74a0f595233c02cc01"
     }
   ],
   "rules": [
