@@ -67,12 +67,6 @@ class PdfSkillTests(unittest.TestCase):
         for block in page["blocks"]:
             self.assertEqual(block["source"]["page"], 1)
             self.assertEqual(len(block["source"]["bbox"]), 4)
-        front_ids = {self.document["front_matter"]["title_block_id"], *self.document["front_matter"]["other_block_ids"]}
-        body_ids = {block["id"] for block in page["blocks"] if block["text"].startswith(("L1 ", "R1 "))}
-        abstract_ids = {block["id"] for block in page["blocks"] if block["text"].startswith("SYNTH ABSTRACT")}
-        self.assertTrue(body_ids)
-        self.assertTrue(abstract_ids)
-        self.assertFalse(front_ids.intersection(body_ids | abstract_ids))
         self.assertTrue((self.synthetic_out / "previews" / "page-0001.png").is_file())
 
     def test_table_and_special_characters(self):

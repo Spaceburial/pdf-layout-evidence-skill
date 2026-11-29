@@ -343,9 +343,6 @@ def mark_front_matter(pages: list[dict[str, Any]]) -> dict[str, Any]:
         if block["kind"] == "heading" and flat.lower().strip(" :.") == "abstract":
             break
         if block["kind"] == "body" and len(flat) >= 8 and block["bbox"][1] < page["height"] * 0.30:
-            leading_words = re.findall(r"[^\W\d_]+", flat.lower())[:3]
-            if candidates and ("abstract" in leading_words or "摘要" in flat[:20]):
-                break
             candidates.append(block)
     if not candidates:
         return {"title_block_id": None, "other_block_ids": []}
