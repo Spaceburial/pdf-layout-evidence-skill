@@ -88,11 +88,29 @@ class PdfSkillTests(unittest.TestCase):
         self.assertEqual(result["case_id"], "synthetic-layout-001")
         self.assertIsNone(result["document"])
         self.assertEqual(result["status"], "partial")
+        placeholder = load(result_path)
+        placeholder["document"] = {"path": "document.json"}
+        placeholder["tables"] = []
+        placeholder["status"] = "success"
+        save(result_path, placeholder)
+        rejected = run([sys.executable, str(CONTRACT), "check", "--case", str(FIXTURES / "case.json"),
+                        "--result", str(result_path), "--report", str(self.synthetic_out / "validation-placeholder.json")])
+        self.assertEqual(rejected.returncode, 1)
+        self.assertIn("unfinished_case", rejected.stdout)
+        save(result_path, result)
         result["document"] = {"path": "document.json", "sha256": self.document["source"]["sha256"]}
         result["tables"] = self.document["table_candidates"]
         result["status"] = "success"
         result["uncertainty"] = []
         result["changes"].append({"action": "synthetic_test_finalized"})
+        populated_sources = result["sources"]
+        result["sources"] = []
+        save(result_path, result)
+        empty_sources = run([sys.executable, str(CONTRACT), "check", "--case", str(FIXTURES / "case.json"),
+                             "--result", str(result_path), "--report", str(self.synthetic_out / "validation-empty-sources.json")])
+        self.assertEqual(empty_sources.returncode, 1)
+        self.assertIn("at least one source", empty_sources.stdout)
+        result["sources"] = populated_sources
         save(result_path, result)
         checked = run([sys.executable, str(CONTRACT), "check", "--case", str(FIXTURES / "case.json"),
                        "--result", str(result_path), "--report", str(self.synthetic_out / "validation.json")])

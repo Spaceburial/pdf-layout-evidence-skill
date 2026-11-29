@@ -128,8 +128,19 @@ def validate(case_path: Path, result_path: Path, report_path: Path) -> int:
             errors.append("uncertainty must be a list, object or string")
         if "changes" in result and not isinstance(result["changes"], list):
             errors.append("changes must be a list")
-        if status == "success" and result.get("uncertainty"):
-            warnings.append("Review nonempty uncertainty records before claiming success")
+        if status == "success":
+            if not result.get("sources"):
+                errors.append("success requires at least one source")
+            final_uncertainty = result.get("uncertainty")
+            unfinished = (
+                (isinstance(final_uncertainty, dict) and final_uncertainty.get("type") == "unfinished_case")
+                or (isinstance(final_uncertainty, list) and any(isinstance(item, dict) and item.get("type") == "unfinished_case" for item in final_uncertainty))
+                or (isinstance(final_uncertainty, str) and "unfinished_case" in final_uncertainty)
+            )
+            if unfinished:
+                errors.append("success cannot retain the unfinished_case initialization placeholder")
+            if final_uncertainty:
+                warnings.append("Review nonempty uncertainty records before claiming success")
         if status in {"partial", "undetermined", "refused", "failed"} and not result.get("uncertainty"):
             errors.append(f"{status} result must explain its limits in uncertainty")
     report = {

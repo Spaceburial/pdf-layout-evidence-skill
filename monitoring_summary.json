@@ -1,17 +1,18 @@
 {
   "schema_version": "pdf-layout-monitoring-summary/v1",
   "challenge_id": "product-arena-08-3027d350",
-  "generated_at": "2026-11-29T11:54:16Z",
+  "generated_at": "2026-11-29T12:31:42Z",
   "target_score": 75.0,
   "target_reached": false,
   "best_valid_score": 65.6667,
   "best_attempt_id": 125610,
-  "latest_attempt_id": 125988,
+  "tied_best_attempt_ids": [125610, 126206],
+  "latest_attempt_id": 126206,
   "latest_status": "scored",
-  "latest_score": 63.6667,
+  "latest_score": 65.6667,
   "monitoring_stopped": false,
   "stop_reason": null,
-  "next_candidate": "v2.1-optional-tools: restore the v1.0 instructions and make parser/contract scripts optional rather than mandatory",
+  "next_candidate": "v2.2-finalization-contract: distinguish parser status from case status and reject success with unfinished_case or empty sources",
   "attempts": [
     {
       "attempt_id": 125610,
@@ -47,6 +48,22 @@
       "finished_at": "2026-11-29T11:54:16Z",
       "decision": "rolled_back",
       "package": "Only SKILL.md compressed from 107 to 44 lines; all runtime resources unchanged from v1.0"
+    },
+    {
+      "attempt_id": 126206,
+      "job_id": 98988,
+      "version": "v2.1-optional-tools",
+      "source_commit": "9526cec110a0c4e5cb12f9ea0043a1354cae77ef",
+      "resource_sha256": "a18fad709dd71331410a09c8a607b20d524ad2b494102f71b3f30a3cb2a6ff03",
+      "bundle_sha256": "09a250d3482da8a411ca51a94af60e4239ca8fee4502a4409d24cb46442e832b",
+      "native_trace_sha256": "b1fb8a8fe40a42b1b54fa00b9477eb391ed0c960a7bf9f7a41c4d3c7618ebdda",
+      "status": "scored",
+      "score": 65.6667,
+      "finished_at": "2026-11-29T12:31:42Z",
+      "decision": "tied_best",
+      "package": "v1.0 instructions with parser and contract scripts made optional; no algorithm changes",
+      "github_sync_pending": false,
+      "confirmed_remote_main": "9526cec110a0c4e5cb12f9ea0043a1354cae77ef"
     }
   ],
   "rules": [

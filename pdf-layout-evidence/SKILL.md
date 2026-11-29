@@ -79,7 +79,7 @@ pdftoppm -f PAGE -l PAGE -r 180 -png -singlefile \
 
 状态使用以下含义：
 
-- `success`：合同字段均已填充，任务要求的关键内容已完成必要核验，无未解释的失败。
+- `success`：合同字段均已填充、`sources` 非空，任务要求的关键内容已完成必要核验，并已移除初始化器的 `unfinished_case` 占位记录。`document.status` 只描述自动解析限制，不直接决定案例状态；已说明的真实不确定性可与 `success` 共存。
 - `partial`：已有可用结果，但仍有缺页、未核验结构或工具限制；逐项说明限制。
 - `undetermined`：材料不足以判断；保留字段并说明缺少什么，不编造答案。
 - `failed`：执行未完成；记录失败工具、错误与人工接管位置。

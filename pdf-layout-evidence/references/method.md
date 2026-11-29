@@ -26,7 +26,7 @@
 
 ## 结果合同
 
-`result_contract.py init` 支持简单字段映射、字段列表和常见 JSON Schema `properties` 形式。遇到其他结构时返回非零，此时应直接读取 `case.json` 并手工保留字段，不能猜测接口。`check` 只检查 JSON、字段存在性、`case_id`、状态、来源、不确定性和变更记录；`partial/undetermined/failed` 允许字段为 `null`，但必须解释限制，`success` 不允许未填充字段。
+`result_contract.py init` 支持简单字段映射、字段列表和常见 JSON Schema `properties` 形式。遇到其他结构时返回非零，此时应直接读取 `case.json` 并手工保留字段，不能猜测接口。`check` 只检查 JSON、字段存在性、`case_id`、状态、来源、不确定性和变更记录；`partial/undetermined/failed` 允许字段为 `null`，但必须解释限制，`success` 不允许未填充字段、空 `sources` 或残留的 `unfinished_case` 初始化占位。`document.status` 的自动解析警告不直接决定案例状态，完成合同后应移除该占位并保留真实不确定性。
 
 ## 依赖、安装与来源
 
