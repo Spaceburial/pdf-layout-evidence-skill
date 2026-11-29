@@ -59,18 +59,6 @@ pdftoppm -f PAGE -l PAGE -r 180 -png -singlefile \
   /input/environment/ACTUAL.pdf /app/output/previews/page-PAGE
 ```
 
-对最终答案引用的表格、公式或密集区块，优先按 `document.json` 中的真实 ID 生成 300 dpi 局部图，避免整页小字难以核对：
-
-```bash
-python3 /skills/weekly-skill/scripts/render_regions.py \
-  --document /app/output/ACTUAL_SOURCE/document.json \
-  --pdf /input/environment/ACTUAL.pdf \
-  --output-dir /app/output/ACTUAL_SOURCE/previews \
-  --region ACTUAL_TABLE_OR_BLOCK_ID
-```
-
-裁剪工具会核验 PDF SHA-256，并在 `region_previews.json` 保留页码、原始 bbox、裁剪范围和生成状态；局部图只用于视觉核验，不自动证明结构正确。
-
 核查正文是否串栏、跨栏标题是否误置、页眉页脚是否混入正文、跨页句子是否被误拼接。不要静默去连字符、改 Unicode、上下标或希腊字母。视觉核验后的人工修正必须记录原区块 ID、修正内容和原因。
 
 ### 3. 处理结构候选

@@ -19,8 +19,9 @@ Harness：官方 DeepSeek Harness（题面合同）；平台 attempt 记录中�
 | 2026-11-29T12:04:48Z | 126206 | 98988 | v2.1 / `9526cec110a0c4e5cb12f9ea0043a1354cae77ef` | `09a250d3482da8a411ca51a94af60e4239ca8fee4502a4409d24cb46442e832b` | final | **65.6667** | 2026-11-29T12:31:42Z 完成；并列此前最佳 |
 | 2026-11-29T12:40:27Z | 126406 | 99077 | v2.2 / `422e1bc6341697e82ddf901187f0e42c8febfb73` | `7aab4ad5f37a60680e245b84992ba4436613e6c432e99542618ef1735c94e864` | final | **66.6667** | 2026-11-29T13:11:32Z 完成；此前最佳 |
 | 2026-11-29T13:16:56Z | 126595 | 99129 | v2.3 / `f23dd6bbd1087c58151af8960dabee99fb8bf67a` | `21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b` | final | **71.6667** | 2026-11-29T13:46:48Z 完成；提高 5.0000，当前最佳，距目标 3.3333 |
+| 2026-11-29T14:01:01Z | 126764 | 99281 | v3.0 / `cc0ee60e62bfc398d301fd74a0f595233c02cc01` | `bab8ffb7a561ab26213b82433a51dc7f8b23d2775cbafcf23020f9dea8fd2881` | final | **63.6667** | 2026-11-29T14:26:26Z 完成；下降 8.0000，回滚到 v2.3 |
 
-六次正式 attempt 均为 `execStatus=completed`、`scoreIsFinal=true`、`harbor_errors=0`。平台只返回总分和通用评语，未提供案例级分数；因此不把差值归因到具体案例，也不声称已证明全部变化均由单项代码修改造成。
+七次正式 attempt 均为 `execStatus=completed`、`scoreIsFinal=true`、`harbor_errors=0`。平台只返回总分和通用评语，未提供案例级分数；因此不把差值归因到具体案例，也不声称已证明全部变化均由单项代码修改造成。
 
 ## v1.0（历史回退点）核验
 
@@ -74,6 +75,15 @@ Harness：官方 DeepSeek Harness（题面合同）；平台 attempt 记录中�
 - ARM bundle：`build/v2.3-attempt-126595-arm.zip`；SHA-256 `21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b`；182,708 字节；25 个条目；无禁用输出类型、凭据模式命中或 CRC 错误。
 - 轨迹：32/32 事件通过 CLI 校验；native 与原始脱敏导出 SHA-256 均为 `2f6bbe1b3520f9e99c845fc6fb17b25893bcb676769b20b95f81e6d9de56e669`，规范化 trace SHA-256 为 `d001c447df03de6b6f3035bd6e141caf9e57a411f7cb0008e28dd3ae85587190`。
 - 正式得分 71.6667，为当前最佳；公开 `main` 与 commit `f23dd6bbd1087c58151af8960dabee99fb8bf67a` 一致。
+
+## v3.0（未采用）核验
+
+- 单一试验变量：新增哈希绑定的 300 dpi 区块/表格局部裁剪脚本及说明，既有解析规则不变。
+- 本地回归 7/7 通过，3.228 秒；正式 ZIP 独立链路测试通过，7 个文件哈希全部匹配。合成表格和真实 Table 2 局部图均经人工查看，裁剪范围完整；未知区域返回非零。
+- 正式资源 ZIP：`build/v3.0-attempt-126764.zip`，SHA-256 `6c340c663f8d127410c478196364519039d509cb3168b087b849f07df00f54be`；7 个文本文件，未压缩总量 76,207 字节。
+- ARM bundle：`build/v3.0-attempt-126764-arm.zip`；SHA-256 `bab8ffb7a561ab26213b82433a51dc7f8b23d2775cbafcf23020f9dea8fd2881`；206,587 字节；27 个条目；无禁用输出类型、凭据模式命中或 CRC 错误。
+- 轨迹：36/36 事件通过 CLI 校验；native 与原始脱敏导出 SHA-256 均为 `8ffd08c9ff4cb6ece291a75cb44f7317148053a3983ebe8b9dadf8eec9d6fb3e`，规范化 trace SHA-256 为 `4b36eedd5a0cfdb87836ea79eb262a376319f67d2ba8cca1bb135260711414c6`。
+- 正式得分 63.6667，低于最佳 8.0000，未采用。运行内容已恢复为 v2.3；v3.0 的 commit、ZIP、目录、轨迹和最终记录均保留。
 
 ## 公开作品与提交链接
 

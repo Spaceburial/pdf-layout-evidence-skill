@@ -10,8 +10,6 @@
 
 零原生词页面在 Tesseract 可用时经 300 dpi 渲染和 TSV OCR 恢复词坐标及置信度。非零但少于 20 词的页面只标记混合内容风险，不自动覆盖原文字层。所有 OCR 文本均带不确定性。
 
-`render_regions.py` 接收区块 ID、表格 ID 或精确表题标签，将原 bbox 加指定边距后交给 `pdftoppm` 生成局部 PNG，默认 300 dpi。工具在渲染前重新计算 PDF SHA-256 并与 `document.json` 比较，防止图文错配；表格区域包含题注与所有候选行。`region_previews.json` 保留页码、原坐标、实际裁剪坐标、像素范围、路径和失败原因。
-
 ## 主要输出
 
 `document.json` 包含：

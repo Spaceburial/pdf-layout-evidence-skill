@@ -16,7 +16,6 @@ ALLOWLIST = [
     "SKILL.md",
     "scripts/parse_pdf.py",
     "scripts/result_contract.py",
-    "scripts/render_regions.py",
     "references/method.md",
     "references/minimal-example.md",
 ]
