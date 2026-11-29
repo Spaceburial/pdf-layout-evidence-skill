@@ -40,11 +40,10 @@ def make_two_column():
     paragraph(fig, 0.08, 0.45, "L3")
     paragraph(fig, 0.55, 0.49, "R3")
     fig.text(0.08, 0.31, "Table 1 Synthetic values", fontsize=10, weight="bold")
-    rows = [("Sample", "Alpha", "Beta"), ("Group A", "", ""), ("S1", "1.0", "2.0"), ("S2", "3.0", "4.0")]
+    rows = [("Sample", "Alpha", "Beta"), ("S1", "1.0", "2.0"), ("S2", "3.0", "4.0")]
     for row_index, row in enumerate(rows):
         for x, value in zip((0.08, 0.24, 0.39), row):
-            if value:
-                fig.text(x, 0.27 - row_index * 0.035, value, fontsize=9)
+            fig.text(x, 0.27 - row_index * 0.035, value, fontsize=9)
     fig.text(0.55, 0.31, "α + β = γ (1)", fontsize=11)
     fig.text(0.08, 0.09, "1 Synthetic footnote retained outside the main narrative.", fontsize=8)
     fig.text(0.5, 0.025, "1", ha="center", fontsize=8)

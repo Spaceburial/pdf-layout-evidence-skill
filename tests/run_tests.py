@@ -73,8 +73,7 @@ class PdfSkillTests(unittest.TestCase):
         tables = self.document["table_candidates"]
         self.assertEqual(len(tables), 1)
         actual = [[cell["text"] for cell in row["cells"]] for row in tables[0]["rows"]]
-        self.assertEqual(actual, [["Sample", "Alpha", "Beta"], ["Group A"], ["S1", "1.0", "2.0"], ["S2", "3.0", "4.0"]])
-        self.assertEqual(tables[0]["rows"][1]["row_kind"], "single_cell_uncertain")
+        self.assertEqual(actual, [["Sample", "Alpha", "Beta"], ["S1", "1.0", "2.0"], ["S2", "3.0", "4.0"]])
         equations = self.document["equation_candidates"]
         self.assertEqual(len(equations), 1)
         self.assertIn("α + β = γ", equations[0]["raw_text"])
@@ -83,7 +82,7 @@ class PdfSkillTests(unittest.TestCase):
     def test_contract_init_success_and_missing_field(self):
         result_path = self.synthetic_out / "result.json"
         initialized = run([sys.executable, str(CONTRACT), "init", "--case", str(FIXTURES / "case.json"),
-                           "--document", str(self.synthetic_out / "document.json"), "--result", str(result_path), "--force"])
+                           "--document", str(self.synthetic_out / "document.json"), "--result", str(result_path)])
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
         result = load(result_path)
         self.assertEqual(result["case_id"], "synthetic-layout-001")

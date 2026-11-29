@@ -446,7 +446,8 @@ def geometric_table_rows(page: dict[str, Any], caption: dict[str, Any], directio
         group["block_ids"].append(block_id)
         count = len(group["lines"])
         group["center"] = ((group["center"] * (count - 1)) + center) / count
-    provisional_rows: list[dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
+    row_block_ids: list[str] = []
     for group in groups:
         segments: list[dict[str, Any]] = []
         for line in sorted(group["lines"], key=lambda item: item["bbox"][0]):
@@ -467,21 +468,13 @@ def geometric_table_rows(page: dict[str, Any], caption: dict[str, Any], directio
                 cells.extend(split)
             else:
                 cells.append({"text": join_words(segment["words"]), "bbox": segment["bbox"]})
-        if not cells:
+        if len(cells) < 2:
             continue
         ids = list(dict.fromkeys(group["block_ids"]))
-        provisional_rows.append({"block_ids": ids, "page": page["page"],
-                                 "line_bbox": union_bbox([line["bbox"] for line in group["lines"]]),
-                                 "cells": cells,
-                                 "row_kind": "multi_cell_candidate" if len(cells) >= 2 else "single_cell_uncertain"})
-    multi_cell_positions = [index for index, row in enumerate(provisional_rows) if len(row["cells"]) >= 2]
-    if len(multi_cell_positions) < 2:
-        return [], []
-    first, last = multi_cell_positions[0], multi_cell_positions[-1]
-    rows = [row for index, row in enumerate(provisional_rows)
-            if first <= index <= last and (len(row["cells"]) >= 2 or first < index < last)]
-    row_block_ids = list(dict.fromkeys(block_id for row in rows for block_id in row["block_ids"]))
-    return rows, row_block_ids
+        rows.append({"block_ids": ids, "page": page["page"],
+                     "line_bbox": union_bbox([line["bbox"] for line in group["lines"]]), "cells": cells})
+        row_block_ids.extend(ids)
+    return rows, list(dict.fromkeys(row_block_ids))
 
 
 def build_indexes(pages: list[dict[str, Any]]) -> dict[str, Any]:
@@ -540,7 +533,7 @@ def build_indexes(pages: list[dict[str, Any]]) -> dict[str, Any]:
                         "structure_status": "candidate",
                         "uncertainty": [
                             "Rows are inferred from horizontal gaps after grouping same-baseline text across adjacent blocks.",
-                            "Interior single-cell rows are retained as single_cell_uncertain; rows outside the first/last multi-cell interval, merged cells, multi-level headers, alignment and true colspans require visual verification.",
+                            "Only multi-cell row candidates are included; merged cells, multi-level headers, alignment and omitted single-cell rows require visual verification.",
                         ],
                     }
                     key = re.sub(r"\s+", " ", str(label).lower())

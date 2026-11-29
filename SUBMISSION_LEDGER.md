@@ -4,25 +4,49 @@ Challenge：`product-arena-08-3027d350`
 
 Problem：`ARMI:2611.000030v14`
 
-Harness：官方 DeepSeek Harness（题面合同）；提交 CLI 自报参数以实际命令为准。
+Harness：官方 DeepSeek Harness（题面合同）；平台 attempt 记录中的执行标识以实际返回为准。
 
-模型：当前未从平台记录确认，提交时使用 `unknown`。
+模型：当前未从平台记录确认，提交 CLI 使用 `unknown`；Harness 自报为 `scimaster`，不据此推断实际执行模型。
 
-| 时间（UTC） | Attempt | Job | 版本/Commit | Bundle SHA-256 | Ingress/Submission SHA-256 | 终态 | 分数 | 结论 |
-|---|---|---|---|---|---|---|---|---|
-| 2026-11-29 | null | null | `f2a888fba9d2a2199ff35b1a2000eda99c20ec10` | `c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a` | null | dry_run | null | CLI 轨迹与打包验证通过；未创建平台 attempt，不是平台成绩 |
-| 2026-11-29T10:06:21Z | 125610 | 98520 | `f2a888fba9d2a2199ff35b1a2000eda99c20ec10` | `c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a` | 未返回 | final | 65.6667 | 2026-11-29T10:30:57Z 正式完成；execStatus=completed、scoreIsFinal=true、harbor_errors=0；无案例级明细 |
+## 尝试记录
 
-## 候选版本核验记录
+| 时间（UTC） | Attempt | Job | 版本/Commit | ARM Bundle SHA-256 | 终态 | 正式分数 | 决策 |
+|---|---|---|---|---|---|---|---|
+| 2026-11-29 | null | null | v1.0 / `f2a888fba9d2a2199ff35b1a2000eda99c20ec10` | `c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a` | dry_run | null | CLI 轨迹与打包验证通过；不是平台成绩 |
+| 2026-11-29T10:06:21Z | 125610 | 98520 | v1.0 / `f2a888fba9d2a2199ff35b1a2000eda99c20ec10` | `c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a` | final | **65.6667** | 2026-11-29T10:30:57Z 完成；当前最佳，保留并恢复 |
+| 2026-11-29T10:44:12Z | 125723 | 98618 | v1.1 / `7a8a9a1258b97b04a5d5dcd7b3f8a286f3201f3f` | `61333e58f228545fe0ec903ee5994c73199484acc535542c49cd8287d5bc2eaf` | final | **61.6667** | 2026-11-29T11:09:38Z 完成；相对下降 4.0000，回滚到 v1.0 |
 
-- 正式资源 ZIP：`build/pdf-layout-evidence-submission.zip`，SHA-256 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`；6 个文本文件，65,632 字节（未压缩资源总量）。
-- Playground dry-run bundle：`build/playground-arm.zip`，157,389 字节；CLI 0.1.58；`model=unknown`、`harness=scimaster`、`--no-auto-skills`。
-- 轨迹：脱敏可见对话导出，不是完整 native SciMaster session log；11/11 事件通过 CLI 校验。平台元数据中的 `native_trace/raw_messages.jsonl` SHA-256 为 `0fd2a91f4c39b1e6da44561fa2391d341a6ab3e65211cc123873886a8852d2e5`；规范化 `traces/trace.jsonl` SHA-256 为 `5aa14ab34f21cef17d10ff88bbba3a77794e22bb6395ce2b7226ebb6a8933e6c`；原始脱敏导出 SHA-256 为 `9aad6ea4a3e2db681e644194c37a2df23485b32805a361f71c69d959269dd7de`。
+两次正式 attempt 均为 `execStatus=completed`、`scoreIsFinal=true`、`harbor_errors=0`。平台只返回总分和通用评语，未提供案例级分数；因此不把差值归因到具体案例，也不声称已证明全部变化均由单项代码修改造成。
+
+## v1.0（当前最佳）核验
+
+- 已评分源码 commit：`f2a888fba9d2a2199ff35b1a2000eda99c20ec10`。
+- 正式资源 ZIP：`build/v1.0-attempt-125610.zip`；SHA-256 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`；6 个文本文件，未压缩总量 65,632 字节。
+- 已评分 ARM bundle：`build/v1.0-attempt-125610-arm.zip`；SHA-256 `c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a`；157,389 字节。
+- 轨迹：脱敏可见对话导出，不是完整 native SciMaster session log；11/11 事件通过 CLI 校验。平台 `native_trace/raw_messages.jsonl` SHA-256 为 `0fd2a91f4c39b1e6da44561fa2391d341a6ab3e65211cc123873886a8852d2e5`；规范化 `traces/trace.jsonl` SHA-256 为 `5aa14ab34f21cef17d10ff88bbba3a77794e22bb6395ce2b7226ebb6a8933e6c`；原始脱敏导出 SHA-256 为 `9aad6ea4a3e2db681e644194c37a2df23485b32805a361f71c69d959269dd7de`。
 - Bundle 审计：25 个条目；`outputs/` 与 `results/` 无禁用后缀；无凭据模式命中；ZIP CRC 正常。
-- 公开作品：`https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/pdf-layout-evidence`；未登录 API 读取成功，远端 `SKILL.md` 与本地内容一致。
-- 平台提交：用户提供凭据后，CLI 认证通过；attempt `125610`、job `98520` 已于 2026-11-29T10:06:21Z 创建。凭据未写入作品、账本或轨迹。
+- 回滚后重新运行 v1.0 原始回归：6/6 通过，2.877 秒；重新构建的资源 ZIP 与 `build/v1.0-attempt-125610.zip` 的 SHA-256 完全一致，即逐字节相同。
 
-## 版本记录
+## v1.1（未采用）核验
 
-- `v1.0-candidate`：首个候选版本。包含版面解析、证据坐标、结构候选、OCR 回退与结果合同工具。attempt `125610` 正式得分 **65.6667**，为当前唯一且暂最佳版本。源码回退点为 commit `f2a888fba9d2a2199ff35b1a2000eda99c20ec10`，正式资源 ZIP 与已评分 dry-run bundle 均已保留。
-- `v1.1-table-rows`：单变量试验，仅改变表格行完整性。依据为 v1.0 在真实 Table 2 中遗漏三个单单元格分组行；修改为保留首个与末个多单元格行之间的单行候选，并标记 `single_cell_uncertain`。本地 6/6 回归通过，合成 4 行表格精确匹配，真实 Table 2 的三个目标分组行均恢复。尚未创建平台 attempt，不能预判相对 65.6667 的分数变化。
+- 单一试验变量：仅保留首个与末个多单元格行之间的单单元格表格行，标为 `single_cell_uncertain`；未自动推断真实跨列。
+- 本地依据：v1.0 在真实 Table 2 中遗漏 `Top Leaderboard Systems (Dec 10th, 2018)`、`Published`、`Ours`；v1.1 恢复了这三个候选行。合成表格 4 行精确匹配，原始回归 6/6 通过；这些不是平台分数。
+- 正式资源 ZIP：`build/v1.1-attempt-125723.zip`；SHA-256 `a6c56f41acf8be1b62c995b88c45c37e7864c1f6021c5c50a509d731e66633cd`；6 个文本文件，未压缩总量 66,537 字节。
+- ARM bundle：`build/v1.1-attempt-125723-arm.zip`；SHA-256 `61333e58f228545fe0ec903ee5994c73199484acc535542c49cd8287d5bc2eaf`；165,836 字节；25 个条目；无禁用输出类型、凭据模式命中或 CRC 错误。
+- 轨迹：16/16 事件通过 CLI 校验。平台 native trace SHA-256 为 `4636eb1b8e6c7cc07b08fe4b61595d274d4b71ac5c067c929a401a9788cd1e50`；规范化 trace SHA-256 为 `bce6b56726bb99017b0f89c88ca23cb5884230b4998c1cd002a7081fd64e95a1`；原始脱敏导出 SHA-256 为 `05de4281e14d782c425243cccac45ce4c10d580da750f6999273f8742ae7b506`。
+- 从冻结 ZIP 独立运行合成烟雾测试：6 个文件哈希全部匹配，4 行表格完整，`Group A` 保留。正式评分下降后，该版本不再作为当前提交目录内容，但所有回退材料均保留。
+
+## 公开作品与提交链接
+
+- 独立公开仓库：`https://github.com/Spaceburial/pdf-layout-evidence-skill`。
+- 本题作品目录：`https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/pdf-layout-evidence`。
+- 提交目录根部 `submission/GITHUB_URL.txt` 第一行即上述作品目录链接；未使用第二行，因为链接已经直接定位本题作品。
+- 未登录 GitHub 页面已读取到作品目录和 `SKILL.md`。v1.1 的本地与远端 commit 曾核对为同一个 `7a8a9a1258b97b04a5d5dcd7b3f8a286f3201f3f`；回滚后另行核对公开分支与当前 v1.0 内容。
+
+## 高分作品参考边界
+
+官方公开 attempts 列表可见非管理员覆盖的 83 分 attempt `74006`、`74050`，但其公开记录没有作品链接；公开 raw-messages 与 bundle 下载均返回 404，讨论区检索也未发现作者分享的方法材料。因此本轮没有复制或声称借鉴高分作品的实现，后续修改仍以可复现缺陷为依据。
+
+## 当前最佳与回退点
+
+**当前最佳为 v1.0，attempt `125610`，正式分数 65.6667/100。** 当前工作副本与提交目录恢复到该版本的正式 Skill 内容。v1.1 的源码 commit、两个 ZIP、独立提交目录及最终响应记录均保留，用于审计和后续对照；不得将其 61.6667 写成最佳成绩，也不得把本地测试结果写成平台成绩。
