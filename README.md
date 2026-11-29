@@ -47,8 +47,14 @@ python3 tests/benchmark.py
 - `v2.3-python3-invocation`：attempt `126595` 正式得分 **71.6667/100**，提高 5.0000，为当前最佳。该试验仅将 6 处运行命令改为 `python3`；距离 75 分目标还差 3.3333，不能对总分增幅作案例级归因。
 - `v3.0-region-previews`：attempt `126764` 正式得分 **63.6667/100**，相对最佳下降 8.0000，已回滚。局部裁剪的本地正向与失败测试均通过，真实表格图也可读，但未转化为平台得分提升；当前运行包不包含该试验脚本。
 - `v3.1-front-matter-boundary`：attempt `126948` 正式得分 **66.3333/100**，相对最佳下降 5.3334，已回滚。该最终实验修复了合成页摘要后正文误标，真实 BERT 首页角色保持不变，但仍未提高平台总分。按用户要求，此后只重提最高分 v2.3，不再开发新变体。
+- `final-resubmit-v2.3`：attempt `127098`，job `99563`，使用与 attempt `126595` 完全相同的 bundle。最后已知状态为 `queued`，正式分数为 `null`；用户要求停止监控并结束，因此不参与最佳分数比较。
 
-当前最佳回退资源为 `build/v2.3-attempt-126595.zip`，SHA-256 为 `5fcc24bdc55a093c5894e8b93e29ca922b587ebfa1e6820de911e2d086d26f5c`，与 attempt `126595` 的保存包逐字节一致。后续候选单独冻结，低于最佳时恢复该回退点；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
+当前最佳回退资源为 `build/v2.3-attempt-126595.zip`，SHA-256 为 `5fcc24bdc55a093c5894e8b93e29ca922b587ebfa1e6820de911e2d086d26f5c`，与 attempt `126595` 的保存包逐字节一致。所有候选均单独冻结，当前公开运行内容已恢复为该最佳版本；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
+
+## 经验总结与下一题
+
+- `OPTIMIZATION_EXPERIENCE.md`：合并上一题 77 分最佳记录与本题全部实验，区分事实、假设和可复用流程。
+- `NEXT_SKILL_TASK_PROMPT.md`：可复制到下一对话的新题提示词，包含官方合同核对、验证、发布、提交、监控、单变量优化和停止规则。
 
 ## 构建正式包
 

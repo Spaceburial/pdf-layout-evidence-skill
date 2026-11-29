@@ -21,6 +21,7 @@ Harness：官方 DeepSeek Harness（题面合同）；平台 attempt 记录中�
 | 2026-11-29T13:16:56Z | 126595 | 99129 | v2.3 / `f23dd6bbd1087c58151af8960dabee99fb8bf67a` | `21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b` | final | **71.6667** | 2026-11-29T13:46:48Z 完成；提高 5.0000，当前最佳，距目标 3.3333 |
 | 2026-11-29T14:01:01Z | 126764 | 99281 | v3.0 / `cc0ee60e62bfc398d301fd74a0f595233c02cc01` | `bab8ffb7a561ab26213b82433a51dc7f8b23d2775cbafcf23020f9dea8fd2881` | final | **63.6667** | 2026-11-29T14:26:26Z 完成；下降 8.0000，回滚到 v2.3 |
 | 2026-11-29T14:45:07Z | 126948 | 99437 | v3.1 / `e4567b5df3de04053ee1b833a2d123faaa60d139` | `26bb82452bdb44757fad10b00da084ee4fac82d6e3868f139066187348e16d21` | final | **66.3333** | 2026-11-29T15:21:19Z 完成；下降 5.3334，最终实验结束，重提 v2.3 |
+| 2026-11-29T15:27:16Z | 127098 | 99563 | final-resubmit-v2.3 / `f23dd6bbd1087c58151af8960dabee99fb8bf67a` | `21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b` | queued（停止监控） | null | 2026-11-29T15:38:30Z 按用户要求结束；最后已知 queued，不宣称正式分数 |
 
 八次正式实验 attempt 均为 `execStatus=completed`、`scoreIsFinal=true`、`harbor_errors=0`；随后的最高分重提单列记录。平台只返回总分和通用评语，未提供案例级分数；因此不把差值归因到具体案例，也不声称已证明全部变化均由单项代码修改造成。
 
@@ -100,12 +101,20 @@ Harness：官方 DeepSeek Harness（题面合同）；平台 attempt 记录中�
 - 独立公开仓库：`https://github.com/Spaceburial/pdf-layout-evidence-skill`。
 - 本题作品目录：`https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/pdf-layout-evidence`。
 - 提交目录根部 `submission/GITHUB_URL.txt` 第一行即上述作品目录链接；未使用第二行，因为链接已经直接定位本题作品。
-- 未登录 GitHub 页面已读取到作品目录和 `SKILL.md`。v1.1 的本地与远端 commit 曾核对为同一个 `7a8a9a1258b97b04a5d5dcd7b3f8a286f3201f3f`；回滚后另行核对公开分支与当前 v1.0 内容。
+- 未登录 GitHub 页面已读取到作品目录和 `SKILL.md`。最终最佳恢复节点为 `3209ea2e12613d78d1792ffd82d6b678bb87dfd9`；后续最终文档提交只增加审计与交接材料，不改变 `pdf-layout-evidence` 中的最佳 v2.3 运行文件。
 
 ## 高分作品参考边界
 
 官方公开 attempts 列表可见非管理员覆盖的 83 分 attempt `74006`、`74050`，但其公开记录没有作品链接；公开 raw-messages 与 bundle 下载均返回 404，讨论区检索也未发现作者分享的方法材料。因此本轮没有复制或声称借鉴高分作品的实现，后续修改仍以可复现缺陷为依据。
 
+## 最终最佳重提与停止
+
+- attempt `127098`、job `99563` 使用 v2.3 冻结包，bundle SHA-256 `21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b`，与原最佳 attempt `126595` 完全一致；native trace SHA-256 为 `2f6bbe1b3520f9e99c845fc6fb17b25893bcb676769b20b95f81e6d9de56e669`。
+- 提交前重新通过 32/32 trace 校验、bundle CRC、文件类型和凭据扫描。此次是用户明确要求的最终最佳重提，不作为相同包实验。
+- 用户随后要求停止监控并结束；最后已知状态为 `queued`，`score=null`。未继续查询，未将该次写成 final、completed 或任何分数。
+- GitHub 最佳恢复节点为 `3209ea2e12613d78d1792ffd82d6b678bb87dfd9`；独立公开读取确认 `parse_pdf.py` SHA-256 为 `996f0c7740aedb778e2e707d17ad5ad2b1f15f35ee72565c5e1f353c8b99b559`。后续文档提交不改变该运行文件。
+- 两题合并经验见 `OPTIMIZATION_EXPERIENCE.md`，下一对话提示词见 `NEXT_SKILL_TASK_PROMPT.md`。
+
 ## 当前最佳与回退点
 
-**当前最佳为 v2.3，attempt `126595`，正式分数 71.6667/100；75 分目标尚未达到。** v2.2 attempt `126406` 以 66.6667 保留为前一回退点。候选评测期间工作目录可包含新版本，低于最佳时恢复 v2.3。各版本的源码 commit、ZIP、独立提交目录、轨迹及最终响应记录均保留；不得把本地测试结果写成平台成绩。
+**当前最佳为 v2.3，attempt `126595`，正式分数 71.6667/100；75 分目标尚未达到。** v2.2 attempt `126406` 以 66.6667 保留为前一回退点。最终工作目录与公开运行内容均已恢复 v2.3，不再开发新变体；最终重提 `127098` 仅有最后已知的 `queued` 状态。各版本的源码 commit、ZIP、独立提交目录、轨迹及终态/停止记录均保留；不得把本地测试结果或未终态 attempt 写成平台成绩。

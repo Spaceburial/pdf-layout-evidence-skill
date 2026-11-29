@@ -1,17 +1,19 @@
 {
   "schema_version": "pdf-layout-monitoring-summary/v1",
   "challenge_id": "product-arena-08-3027d350",
-  "generated_at": "2026-11-29T15:21:19Z",
+  "generated_at": "2026-11-29T15:38:30Z",
   "target_score": 75.0,
   "target_reached": false,
   "best_valid_score": 71.6667,
   "best_attempt_id": 126595,
-  "latest_attempt_id": 126948,
-  "latest_status": "scored",
-  "latest_score": 66.3333,
-  "monitoring_stopped": false,
-  "stop_reason": null,
-  "next_candidate": "final-resubmit-v2.3: exact highest-scoring attempt 126595 package; no further experiments",
+  "latest_attempt_id": 127098,
+  "latest_status": "queued",
+  "latest_score": null,
+  "monitoring_stopped": true,
+  "stop_reason": "User requested to stop monitoring and finish. Attempt 127098 remains queued as last observed and has no formal score; best known v2.3 package is frozen.",
+  "next_candidate": null,
+  "public_main_after_best_restore": "3209ea2e12613d78d1792ffd82d6b678bb87dfd9",
+  "public_best_parser_sha256": "996f0c7740aedb778e2e707d17ad5ad2b1f15f35ee72565c5e1f353c8b99b559",
   "attempts": [
     {
       "attempt_id": 125610,
@@ -123,12 +125,29 @@
       "decision": "rolled_back_final_best_resubmission",
       "package": "Final experiment: stop front-matter collection at abstract-like text after the title candidate",
       "confirmed_remote_main": "e4567b5df3de04053ee1b833a2d123faaa60d139"
+    },
+    {
+      "attempt_id": 127098,
+      "job_id": 99563,
+      "version": "final-resubmit-v2.3",
+      "source_commit": "f23dd6bbd1087c58151af8960dabee99fb8bf67a",
+      "resource_sha256": "5fcc24bdc55a093c5894e8b93e29ca922b587ebfa1e6820de911e2d086d26f5c",
+      "bundle_sha256": "21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b",
+      "native_trace_sha256": "2f6bbe1b3520f9e99c845fc6fb17b25893bcb676769b20b95f81e6d9de56e669",
+      "status": "queued",
+      "score": null,
+      "monitoring_stopped_at": "2026-11-29T15:38:30Z",
+      "decision": "monitoring_stopped_by_user_no_final_score",
+      "package": "Final user-requested resubmission of exact highest-scoring attempt 126595 bundle; no further experiments",
+      "source_commit_public": true,
+      "remote_main_at_submission": "e4567b5df3de04053ee1b833a2d123faaa60d139",
+      "remote_main_after_sync": "3209ea2e12613d78d1792ffd82d6b678bb87dfd9"
     }
   ],
   "rules": [
     "Only final platform states with scoreIsFinal=true enter the scored comparison.",
     "Change one major variable per attempt and preserve exact rollback archives.",
-    "Do not submit identical bundles or use hidden tests, whiteboards or prepared answers.",
-    "Rollback if a candidate scores below the current best; stop optimization at a valid score of at least 75."
+    "Do not repeat identical bundles as experiments; never use hidden tests, whiteboards or prepared answers; record a user-requested final best resubmission separately.",
+    "Rollback if a candidate scores below the current best; stop at a valid score of at least 75 or when the user requests completion."
   ]
 }
