@@ -1,6 +1,6 @@
 # PDF Layout Evidence Skill
 
-面向科研 PDF 的可复核版面解析 Skill。核心能力包括多栏阅读顺序、页眉页脚分离、节号—标题合并、图内文字分诊、题注前后表格候选行重建、公式编号与特殊字符保留、零文字层页面 OCR 回退，以及页码—区块—坐标证据链。
+面向科研 PDF 的可复核版面解析 Skill。核心能力包括多栏阅读顺序、页眉页脚分离、节号—标题合并、图内文字分诊、题注前后表格候选行重建、公式编号与特殊字符保留、零文字层页面 OCR 回退、哈希绑定的 300 dpi 局部证据裁剪，以及页码—区块—坐标证据链。
 
 ## 目录
 
@@ -11,7 +11,7 @@
 
 ## 使用
 
-运行时只需 Python 3.10+ 标准库和 Poppler `pdftotext`/`pdftoppm`；自动 OCR 可选 Tesseract 与对应语言包。完整调用和合同处理见 `pdf-layout-evidence/SKILL.md`，方法及限制见 `references/method.md`。
+运行时只需 Python 3.10+ 标准库和 Poppler `pdftotext`/`pdftoppm`；自动 OCR 可选 Tesseract 与对应语言包。完整调用和合同处理见 `pdf-layout-evidence/SKILL.md`，方法及限制见 `pdf-layout-evidence/references/method.md`。
 
 ```bash
 python3 pdf-layout-evidence/scripts/parse_pdf.py \
@@ -22,7 +22,7 @@ python3 pdf-layout-evidence/scripts/parse_pdf.py \
   --render-pages 1
 ```
 
-输出包括 `document.json`、`document.md` 和 `extraction_audit.json`。所有表格、公式、OCR 与版面候选均需按任务影响进行页面渲染核验；自动输出不能直接视为视觉真值。
+输出包括 `document.json`、`document.md` 和 `extraction_audit.json`。`render_regions.py` 可按区块或表格 ID 生成 300 dpi 局部 PNG 和 `region_previews.json`，并核验来源 SHA-256。所有表格、公式、OCR 与版面候选均需按任务影响进行页面或局部渲染核验；自动输出不能直接视为视觉真值。
 
 ## 本地验证
 
@@ -33,9 +33,9 @@ python3 tests/run_tests.py
 python3 tests/benchmark.py
 ```
 
-当前本地回归为 6/6 通过，覆盖无关目录调用、双栏顺序、章节、表格、特殊字符、结果合同、缺失 PDF、不确定状态和图像型 PDF 的 OCR 不可用回退，并验证 `success` 不得残留初始化占位或空来源。合成对照中，普通 Poppler 文本的六个标记顺序为 `R1,L1,R2,L2,R3,L3`，Skill 为预期的 `L1,L2,L3,R1,R2,R3`；15 对顺序关系准确率分别为 0.60 与 1.00，合成 3×3 表格精确匹配。该结果只描述一个受控合成页面，不是平台成绩或普遍性能结论。
+当前本地回归为 7/7 通过，覆盖无关目录调用、双栏顺序、章节、表格、特殊字符、结果合同、缺失 PDF、不确定状态和图像型 PDF 的 OCR 不可用回退，并验证 `success` 不得残留初始化占位或空来源。局部裁剪测试检查真实 PNG、像素尺寸、来源哈希和未知区域失败路径；合成表格裁剪图已人工查看，完整包含题注、表头与两行数据。合成对照中，普通 Poppler 文本的六个标记顺序为 `R1,L1,R2,L2,R3,L3`，Skill 为预期的 `L1,L2,L3,R1,R2,R3`；15 对顺序关系准确率分别为 0.60 与 1.00，合成 3×3 表格精确匹配。这些结果只描述受控合成页面，不是平台成绩或普遍性能结论。
 
-另以 16 页真实双栏开放论文作烟雾测试；第 6 页 Table 1 的 7 个候选行及 10 个主表头列已与页面 PNG 人工核对一致。测试来源为 arXiv:1810.04805；其他页面与表格未因此获得全面正确性证明。[arXiv PDF](https://arxiv.org/pdf/1810.04805)
+另以 16 页真实双栏开放论文作烟雾测试；第 6 页 Table 1 的 7 个候选行及 10 个主表头列已与页面 PNG 人工核对一致。v3.0 对第 7 页 Table 2 生成 1010×1006 像素局部图，人工确认覆盖表头、三个分组行、全部数据行与题注；这证明裁剪范围，不证明候选单元格结构全部正确。测试来源为 arXiv:1810.04805；其他页面与表格未因此获得全面正确性证明。[arXiv PDF](https://arxiv.org/pdf/1810.04805)
 
 ## 平台实测与版本选择
 
@@ -43,9 +43,10 @@ python3 tests/benchmark.py
 - `v1.1-table-rows`：attempt `125723` 正式得分 **61.6667/100**，相对下降 4.0000，已回滚。该试验只保留表格内部的单单元格分组行；平台没有提供案例级分数，不能对降幅作进一步归因。
 - `v2.0-concise-skill`：attempt `125988` 正式得分 **63.6667/100**，相对最佳下降 2.0000，已回滚。该试验仅将主指令从 107 行压缩到 44 行，所有运行资源保持不变。
 - `v2.1-optional-tools`：attempt `126206` 正式得分 **65.6667/100**，与 v1.0 并列此前最佳。该试验仅将解析与合同脚本改为按需调用，没有改变算法。
-- `v2.2-finalization-contract`：attempt `126406` 正式得分 **66.6667/100**，提高 1.0000，为当前最佳。该试验区分自动解析状态与案例完成状态，并拒绝带初始化占位或空来源的 `success`；尚未达到 75 分目标。
+- `v2.2-finalization-contract`：attempt `126406` 正式得分 **66.6667/100**，提高 1.0000。该试验区分自动解析状态与案例完成状态，并拒绝带初始化占位或空来源的 `success`。
+- `v2.3-python3-invocation`：attempt `126595` 正式得分 **71.6667/100**，提高 5.0000，为当前最佳。该试验仅将 6 处运行命令改为 `python3`；距离 75 分目标还差 3.3333，不能对总分增幅作案例级归因。
 
-最佳回退资源 ZIP 的 SHA-256 为 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`，与 attempt `125610` 的保存包逐字节一致。后续候选单独冻结，低于最佳时恢复该回退点；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
+当前最佳回退资源为 `build/v2.3-attempt-126595.zip`，SHA-256 为 `5fcc24bdc55a093c5894e8b93e29ca922b587ebfa1e6820de911e2d086d26f5c`，与 attempt `126595` 的保存包逐字节一致。后续候选单独冻结，低于最佳时恢复该回退点；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
 
 ## 构建正式包
 
@@ -53,4 +54,4 @@ python3 tests/benchmark.py
 python3 build_submission.py --github-url https://github.com/OWNER/REPOSITORY/tree/main/pdf-layout-evidence
 ```
 
-构建器仅接收 5 个 Skill 文本资源并生成根部 `GITHUB_URL.txt`，检查 UTF-8、LF、frontmatter、相对引用、Python 语法、凭据模式、文件数量与大小、软链接及 ZIP 逐项哈希。测试、缓存、真实论文、正式答案和提交日志不会进入正式包。
+构建器仅接收 6 个 Skill 文本资源并生成根部 `GITHUB_URL.txt`，检查 UTF-8、LF、frontmatter、相对引用、Python 语法、凭据模式、文件数量与大小、软链接及 ZIP 逐项哈希。测试、缓存、真实论文、正式答案和提交日志不会进入正式包。

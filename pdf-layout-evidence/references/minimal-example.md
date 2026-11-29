@@ -41,7 +41,17 @@ python3 /skills/weekly-skill/scripts/result_contract.py init \
   --result /app/output/result.json
 ```
 
-阅读 `/app/output/example/document.md` 并检查 `previews/page-0001.png`。确认栏序、表格和文字后，将合同字段填入 `result.json`，再执行：
+阅读 `/app/output/example/document.md` 并检查 `previews/page-0001.png`。若输出中的合成表格 ID 为 `table-0001`，可生成局部核验图：
+
+```bash
+python3 /skills/weekly-skill/scripts/render_regions.py \
+  --document /app/output/example/document.json \
+  --pdf /app/work/example/synthetic.pdf \
+  --output-dir /app/output/example/previews \
+  --region table-0001
+```
+
+确认栏序、表格和文字后，将合同字段填入 `result.json`，再执行：
 
 ```bash
 python3 /skills/weekly-skill/scripts/result_contract.py check \

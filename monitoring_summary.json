@@ -1,17 +1,17 @@
 {
   "schema_version": "pdf-layout-monitoring-summary/v1",
   "challenge_id": "product-arena-08-3027d350",
-  "generated_at": "2026-11-29T13:11:32Z",
+  "generated_at": "2026-11-29T13:46:48Z",
   "target_score": 75.0,
   "target_reached": false,
-  "best_valid_score": 66.6667,
-  "best_attempt_id": 126406,
-  "latest_attempt_id": 126406,
+  "best_valid_score": 71.6667,
+  "best_attempt_id": 126595,
+  "latest_attempt_id": 126595,
   "latest_status": "scored",
-  "latest_score": 66.6667,
+  "latest_score": 71.6667,
   "monitoring_stopped": false,
   "stop_reason": null,
-  "next_candidate": "v2.3-python3-invocation: change only documented runtime commands from python to python3",
+  "next_candidate": "v3.0-region-previews: render hash-bound 300 dpi crops for selected table and block evidence",
   "attempts": [
     {
       "attempt_id": 125610,
@@ -78,6 +78,21 @@
       "decision": "new_best",
       "package": "Decouple parser status from case status; reject success with unfinished_case or empty sources",
       "confirmed_remote_main": "422e1bc6341697e82ddf901187f0e42c8febfb73"
+    },
+    {
+      "attempt_id": 126595,
+      "job_id": 99129,
+      "version": "v2.3-python3-invocation",
+      "source_commit": "f23dd6bbd1087c58151af8960dabee99fb8bf67a",
+      "resource_sha256": "5fcc24bdc55a093c5894e8b93e29ca922b587ebfa1e6820de911e2d086d26f5c",
+      "bundle_sha256": "21b7f0bfc04c63c92900426a4ba24eba837a430699f051547736beae443d186b",
+      "native_trace_sha256": "2f6bbe1b3520f9e99c845fc6fb17b25893bcb676769b20b95f81e6d9de56e669",
+      "status": "scored",
+      "score": 71.6667,
+      "finished_at": "2026-11-29T13:46:48Z",
+      "decision": "new_best",
+      "package": "Only six documented commands changed from python to python3",
+      "confirmed_remote_main": "f23dd6bbd1087c58151af8960dabee99fb8bf67a"
     }
   ],
   "rules": [

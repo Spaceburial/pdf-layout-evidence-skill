@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "pdf-layout-evidence"
 PARSER = SKILL / "scripts" / "parse_pdf.py"
 CONTRACT = SKILL / "scripts" / "result_contract.py"
+REGION_RENDERER = SKILL / "scripts" / "render_regions.py"
 FIXTURES = ROOT / "tests" / "fixtures"
 OUTPUTS = ROOT / "tests" / "outputs"
 
@@ -120,6 +121,29 @@ class PdfSkillTests(unittest.TestCase):
         failed = run([sys.executable, str(CONTRACT), "check", "--case", str(FIXTURES / "case.json"),
                       "--result", str(result_path), "--report", str(self.synthetic_out / "validation-missing.json")])
         self.assertEqual(failed.returncode, 1)
+
+    def test_targeted_region_preview_and_missing_region(self):
+        table_id = self.document["table_candidates"][0]["id"]
+        out = OUTPUTS / "region-crop"
+        completed = run([sys.executable, str(REGION_RENDERER), "--document", str(self.synthetic_out / "document.json"),
+                         "--pdf", str(self.synthetic_pdf), "--output-dir", str(out), "--region", table_id])
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        report = load(out / "region_previews.json")
+        self.assertEqual(report["status"], "success")
+        record = report["regions"][0]
+        self.assertEqual(record["kind"], "table")
+        self.assertEqual(record["source_sha256"], self.document["source"]["sha256"])
+        self.assertEqual(record["dpi"], 300)
+        image_path = Path(record["path"])
+        self.assertTrue(image_path.is_file())
+        image = plt.imread(image_path)
+        self.assertLessEqual(abs(image.shape[1] - record["crop_pixels"]["width"]), 2)
+        self.assertLessEqual(abs(image.shape[0] - record["crop_pixels"]["height"]), 2)
+        missing_out = OUTPUTS / "region-crop-missing"
+        missing = run([sys.executable, str(REGION_RENDERER), "--document", str(self.synthetic_out / "document.json"),
+                       "--pdf", str(self.synthetic_pdf), "--output-dir", str(missing_out), "--region", "not-a-region"])
+        self.assertEqual(missing.returncode, 1)
+        self.assertEqual(load(missing_out / "region_previews.json")["status"], "failed")
 
     def test_undetermined_instead_of_fabrication(self):
         result_path = self.synthetic_out / "undetermined.json"
