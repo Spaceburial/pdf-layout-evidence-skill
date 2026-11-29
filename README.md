@@ -41,8 +41,9 @@ python tests/benchmark.py
 
 - `v1.0-candidate`：attempt `125610` 正式得分 **65.6667/100**，为当前最佳版本。
 - `v1.1-table-rows`：attempt `125723` 正式得分 **61.6667/100**，相对下降 4.0000，已回滚。该试验只保留表格内部的单单元格分组行；平台没有提供案例级分数，不能对降幅作进一步归因。
+- `v2.0-concise-skill`：attempt `125988` 正式得分 **63.6667/100**，相对最佳下降 2.0000，已回滚。该试验仅将主指令从 107 行压缩到 44 行，所有运行资源保持不变。
 
-当前提交目录已恢复为 v1.0 的正式 Skill 内容。重建资源 ZIP 的 SHA-256 为 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`，与 attempt `125610` 的保存包逐字节一致。完整版本、轨迹和回退记录见 `SUBMISSION_LEDGER.md`。
+最佳回退资源 ZIP 的 SHA-256 为 `e618c81a8ad41852a5a424603aa998947658d694f2df0b692a88b0ec8b2da15f`，与 attempt `125610` 的保存包逐字节一致。后续候选单独冻结，低于最佳时恢复该回退点；完整版本、轨迹和监控记录见 `SUBMISSION_LEDGER.md` 与 `monitoring_summary.json`。
 
 ## 构建正式包
 

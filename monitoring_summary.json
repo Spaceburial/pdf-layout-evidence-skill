@@ -1,0 +1,58 @@
+{
+  "schema_version": "pdf-layout-monitoring-summary/v1",
+  "challenge_id": "product-arena-08-3027d350",
+  "generated_at": "2026-11-29T11:54:16Z",
+  "target_score": 75.0,
+  "target_reached": false,
+  "best_valid_score": 65.6667,
+  "best_attempt_id": 125610,
+  "latest_attempt_id": 125988,
+  "latest_status": "scored",
+  "latest_score": 63.6667,
+  "monitoring_stopped": false,
+  "stop_reason": null,
+  "next_candidate": "v2.1-optional-tools: restore the v1.0 instructions and make parser/contract scripts optional rather than mandatory",
+  "attempts": [
+    {
+      "attempt_id": 125610,
+      "job_id": 98520,
+      "version": "v1.0-candidate",
+      "source_commit": "f2a888fba9d2a2199ff35b1a2000eda99c20ec10",
+      "bundle_sha256": "c1cec5750c1c34527d99be21cd62081b1d31d62639f8bffdb3ef5f968a02590a",
+      "status": "scored",
+      "score": 65.6667,
+      "finished_at": "2026-11-29T10:30:57Z"
+    },
+    {
+      "attempt_id": 125723,
+      "job_id": 98618,
+      "version": "v1.1-table-rows",
+      "source_commit": "7a8a9a1258b97b04a5d5dcd7b3f8a286f3201f3f",
+      "bundle_sha256": "61333e58f228545fe0ec903ee5994c73199484acc535542c49cd8287d5bc2eaf",
+      "status": "scored",
+      "score": 61.6667,
+      "finished_at": "2026-11-29T11:09:38Z",
+      "decision": "rolled_back"
+    },
+    {
+      "attempt_id": 125988,
+      "job_id": 98835,
+      "version": "v2.0-concise-skill",
+      "source_commit": "40f96a7eb605a90574343f9d21170399198b31b3",
+      "resource_sha256": "9d162dc33ff62b7d7362f52c0b047ef26a0e785b1216b376b2319d1e0d330182",
+      "bundle_sha256": "37b14b7c38acaa6195df9d2a1d2fc53c0668971f53774676f800c4b9fb6b647f",
+      "native_trace_sha256": "4ea6a11d626f6b238fb3740c6082fc6dc8c7edf57ce798854df21c4e8e0f11d6",
+      "status": "scored",
+      "score": 63.6667,
+      "finished_at": "2026-11-29T11:54:16Z",
+      "decision": "rolled_back",
+      "package": "Only SKILL.md compressed from 107 to 44 lines; all runtime resources unchanged from v1.0"
+    }
+  ],
+  "rules": [
+    "Only final platform states with scoreIsFinal=true enter the scored comparison.",
+    "Change one major variable per attempt and preserve exact rollback archives.",
+    "Do not submit identical bundles or use hidden tests, whiteboards or prepared answers.",
+    "Rollback if a candidate scores below the current best; stop optimization at a valid score of at least 75."
+  ]
+}

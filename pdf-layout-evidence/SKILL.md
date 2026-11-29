@@ -16,7 +16,7 @@ description: 解析科研 PDF 并恢复可复核的版面结构与阅读顺序�
 
 ## 最小调用
 
-对每份实际 PDF 先运行：
+当需要确定性文字坐标、多栏重排、表格候选或 OCR 时，可对相应 PDF 运行；若现有读取工具已能准确完成合同，不必为调用而调用：
 
 ```bash
 python /skills/weekly-skill/scripts/parse_pdf.py \
@@ -29,7 +29,7 @@ python /skills/weekly-skill/scripts/parse_pdf.py \
 
 输出为 `document.json`、可读证据图 `document.md`、`extraction_audit.json`，以及所请求或低文字量页面的 `previews/page-NNNN.png`。脚本失败返回非零，但仍尽量留下 `status=failed` 的 `document.json`；不得因此声称解析成功。
 
-随后尽早初始化案例结果：
+若已运行解析器，可用下列命令尽早初始化案例结果；也可直接按 `case.json` 创建等价结构：
 
 ```bash
 python /skills/weekly-skill/scripts/result_contract.py init \
@@ -44,13 +44,13 @@ python /skills/weekly-skill/scripts/result_contract.py init \
 
 ### 1. 分诊与保存部分结果
 
-先查看 `extraction_audit.json`：确认来源 SHA-256、页数、工具版本、低文字量页、替换字符和内部词项一致性。`internal_token_coverage` 只比较两种 Poppler 输出的一致性，不是视觉转写准确率。无文字层、OCR 不可用、加密或损坏、工具超时必须分别记录。
+若运行了解析器，先查看 `extraction_audit.json`：确认来源 SHA-256、页数、工具版本、低文字量页、替换字符和内部词项一致性；若直接读取 PDF，则记录实际工具、来源与不可读页。`internal_token_coverage` 只比较两种 Poppler 输出的一致性，不是视觉转写准确率。无文字层、OCR 不可用、加密或损坏、工具超时必须分别记录。
 
 没有 OCR 时，不安装未声明软件；使用题面提供的 OCR 工具，或将相关页面标为不可读并给出人工接管位置。Tesseract 存在时，`--ocr auto` 仅自动处理零原生词页面；混合文字层/扫描页必须另行渲染核查，不能直接合并两份文本。
 
 ### 2. 阅读与版面核验
 
-优先阅读 `document.md`，按需定位 `document.json` 中的页、区块、行和词，避免把超长 JSON 全部载入上下文。每个区块保留 `native_index`；`native_block_order` 与 `reading_order` 均可审计。阅读顺序是确定性版面假设，不是天然真值。
+若生成了解析结果，优先阅读 `document.md`，按需定位 `document.json` 中的页、区块、行和词，避免把超长 JSON 全部载入上下文；若直接读取 PDF，仍须保留等价的页码和区块证据。每个解析区块保留 `native_index`；`native_block_order` 与 `reading_order` 均可审计。阅读顺序是确定性版面假设，不是天然真值。
 
 至少渲染并检查：首页、栏位转换页、低文字量页，以及最终答案实际使用的每个表格或公式页。追加单页预览可使用：
 
@@ -88,6 +88,8 @@ pdftoppm -f PAGE -l PAGE -r 180 -png -singlefile \
 在 `uncertainty` 中记录未报告、不可读、无法判断和冲突；在 `changes` 中记录初始化、脚本解析、人工/视觉修正及最终核验。不得把空结果写成 `success`。
 
 ### 5. 最终自查
+
+无论采用哪条读取路径，都可运行结构检查：
 
 ```bash
 python /skills/weekly-skill/scripts/result_contract.py check \
