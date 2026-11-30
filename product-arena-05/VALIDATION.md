@@ -105,7 +105,7 @@ v2.2 正式结果为 66.6667/100（attempt 128000，final/completed/scoreIsFinal
 
 候选 ZIP SHA-256：`f6c9386ae1bf6e96d3bb1280e0413b5477b4c7c853336ab9602c20f85a038a85`
 
-正式结果待平台终态；超过 66.6667 才替换最佳，达到 70 后冻结。
+v2.3 正式结果为 73/100（attempt 128079，job 100458，final/completed/scoreIsFinal=true），达到至少 70 的目标，冻结为最终最佳版本。正式 bundle SHA-256 为 `fdbe751b31903bc4d70e768147ba9fb611702515fe249f3779cf16290caec370`，接收回执一致。
 
 ## 工具与限制
 
