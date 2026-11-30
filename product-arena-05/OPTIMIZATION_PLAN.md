@@ -1,0 +1,20 @@
+# 继续优化计划
+
+## 新目标与证据范围
+
+用户将本轮目标调整为正式分数至少 70，并明确要求持续提交与监控。前两轮 v1.0=59.3333、v1.1=58.6667 均已正常评分；v1.1 已回退，v1.0 的 ZIP 与公开源码保持可恢复。
+
+公开参考仅用于学习通用方法，不复制他人竞赛答案、固定案例或白板：
+
+- K-Dense 的 scientific-writing 将证据提纲、正文撰写和一致性核查分开，并要求方法与结果对应。 [K-Dense 2026](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scientific-writing/SKILL.md)
+- sciwrite 要求 Methods 按逻辑或结果顺序组织，避免混入结果与解释，并检查术语和数值一致性。 [sciwrite](https://github.com/labarba/sciwrite/blob/main/skills/sciwrite/references/section-guidance.md)
+- Nature-Paper-Skills 强调由提纲转为连续段落，而非把要点列表当作最终正文。 [Nature-Paper-Skills](https://github.com/Boom5426/Nature-Paper-Skills/blob/main/skills/core/scientific-writing/SKILL.md)
+- Agent Skills 官方指南支持工作流、渐进式加载和先评估后扩写，反对无目的地增加上下文。 [Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+
+## v2.0：chapter-first
+
+**唯一主要变量**：减少最终辅助 schema 对主稿的竞争。默认交付目标章节和原始 `result.json`；事实台账与六类覆盖仍须在工作区完成，但 `evidence.json` 仅在合同要求或选择严格审计时生成。
+
+同时把既有正文要求写成可执行的两阶段过程：证据提纲→连续段落；按实际操作或结果顺序组织；清理混入 Methods 的结果与解释；跨全稿核对术语、数值、单位和阶段。上述属于同一“主稿优先”改造，不增加强制脚本、新资源或外部服务。
+
+**判定**：正式分数大于 59.3333 才设为新最佳；达到或超过 70 冻结。低于最佳则精确恢复 v1.0。总分变化不作维度级因果宣称。

@@ -6,7 +6,9 @@
 
 运行只依赖 Agent 的文件/PDF 阅读能力；可选审计脚本使用 Python 3 标准库，无需安装第三方包。脚本路径从已加载的 Skill 目录确定，不依赖当前工作目录。平台案例的输出写入 `/app/output`，其他环境写入用户指定目录。
 
-## 证据台账
+## 工作台账与可选证据文件
+
+事实台账和六类覆盖始终在 `/app/work` 或其他工作区维护。默认最终交付只要求目标章节和原始 `result.json`；以下 `facts`、`coverage`、`mappings` 结构用于合同明确要求的 `evidence.json`，或 Agent 主动选择严格审计时。不得为生成这些文件而推迟完整主稿。
 
 `facts` 的每项直接事实采用以下结构：
 
@@ -68,15 +70,27 @@
   "case_id": "原始输入标识",
   "status": "partial",
   "artifacts": [{"path": "/app/output/methods.md", "role": "editable_chapter"}],
-  "sources": [{"path": "materials/config.json", "locator": "/training/learning_rate", "fact_ids": ["p-learning-rate"]}],
+  "sources": [{
+    "id": "p-learning-rate",
+    "name": "learning_rate",
+    "value": 0.001,
+    "path": "materials/config.json",
+    "locator": "/training/learning_rate",
+    "quote": "\"learning_rate\": 0.001",
+    "output": {"path": "methods.md", "locator": "训练参数段", "quote": "模型训练的学习率为 0.001。"}
+  }],
   "uncertainty": [{"id": "u-hardware", "kind": "missing", "affects": "experimental_setup", "question": "请确认训练硬件及软件版本。"}],
   "changes": [{"action": "added", "target": "训练参数段", "evidence_ids": ["p-learning-rate"], "note": "按实际配置补入学习率。"}]
 }
 ```
 
+默认 `sources` 项同时承载原值、来源定位、短引文与最终正文定位，避免在缺少 `evidence.json` 时丢失事实—正文关系。若合同只允许路径字符串或其他类型，必须保持原类型，并将详细映射放入合同允许的字段或可选证据文件。
+
 原始 `output_contract` 中的字段必须全部保留，以上字段不能替代合同要求的业务字段；合同使用其他字段名或限制额外字段时，以原合同为准并在审计中提供映射。`status` 取 `success`、`partial`、`failed`；`uncertainty.kind` 取 `missing`、`conflict`、`unverifiable`、`execution`。`success` 不允许仍带未处置的不确定性；非阻塞的适用边界应作为有依据的限制事实写入正文，而不是隐藏为开放问题。`partial` 的确认项须含 `id`、`kind`、`affects` 和具体 `question` 或 `detail`，已完成的可用部分由产物和变更记录明确体现。材料缺失是输入问题，无法判断是证据不足或语义不明，执行失败是工具、权限或写入异常，三者不得混写。
 
 ## 审计命令与失败处理
+
+仅在已生成 `evidence.json` 时运行严格审计；该脚本不是默认主流程的必经步骤。
 
 ```bash
 python3 /skills/weekly-skill/scripts/audit.py \
@@ -113,8 +127,8 @@ command=python train.py --config config.json --seed 7
 
 > 本示例使用 Toy-1 v1.0 数据集，训练集与测试集分别包含 80 和 20 个样本。模型训练 10 个 epoch，学习率为 0.001，随机种子为 7。对照为 ToyBaseline-0.2。复现命令为 `python train.py --config config.json --seed 7`。[待作者确认：硬件、软件版本、重复次数及数据划分随机方式。]
 
-台账将学习率定位到 `config.json:/training/learning_rate`，将种子、基线和命令分别定位到 `run.log` 第 1—3 行；`mappings` 再将这些事实关联到示意输出的对应句子。结果状态为 `partial`，缺失条件进入 `uncertainty`，而不是补写常见硬件或重复次数。
+工作台账将学习率定位到 `config.json:/training/learning_rate`，将种子、基线和命令分别定位到 `run.log` 第 1—3 行；默认由 `result.sources[].output` 关联示意输出的对应句子，选择严格证据输出时再由 `mappings` 关联 `fact_ids`。结果状态为 `partial`，缺失条件进入 `uncertainty`，而不是补写常见硬件或重复次数。
 
 ## 自查与维护
 
-交付前重新读取稿件、`evidence.json` 和 `result.json`，核对任务格式、六类覆盖、逐项来源、正文映射、数值、推导记录、确认项和修改差异。Office、幻灯片和可编辑图形必须同时检查真实 PDF/PNG 预览。适用边界是“只能写材料支持的事实”；材料之外的信息只能作为明确标注的待确认问题。维护修改应保持本说明、主指令与审计脚本一致，并用新的合成正向、缺失、冲突和不触发用例复测。
+交付前重新读取稿件和 `result.json`，并在生成时重新读取 `evidence.json`；核对任务格式、六类覆盖、逐项来源、正文映射、数值、推导记录、确认项和修改差异。Office、幻灯片和可编辑图形必须同时检查真实 PDF/PNG 预览。适用边界是“只能写材料支持的事实”；材料之外的信息只能作为明确标注的待确认问题。维护修改应保持本说明、主指令与审计脚本一致，并用新的合成正向、缺失、冲突和不触发用例复测。
