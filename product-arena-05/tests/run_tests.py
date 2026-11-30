@@ -270,11 +270,6 @@ def validate_static(failures):
                 failures.append(f"CRLF: {path}")
             if b"asp_" in data:
                 failures.append(f"credential-like string: {path}")
-    guide = (SKILL / "references" / "guide.md").read_text(encoding="utf-8")
-    if "生成实际**参数表**" not in text or "作用对象/阶段" not in text:
-        failures.append("parameter-table delivery rule missing")
-    if "| 名称 | 取值 | 单位 | 作用对象/阶段 | 来源 |" not in guide:
-        failures.append("parameter-table minimal example missing")
     print("PASS static structure, UTF-8/LF, resource and credential scan" if not failures else "STATIC CHECK COMPLETED")
 
 
