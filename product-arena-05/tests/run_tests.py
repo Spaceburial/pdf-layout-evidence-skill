@@ -255,8 +255,8 @@ def validate_static(failures):
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", SKILL.name) or len(SKILL.name) >= 64:
         failures.append("invalid skill directory name")
     for relative in ("references/guide.md", "scripts/audit.py"):
-        if not (SKILL / relative).is_file():
-            failures.append(f"missing resource: {relative}")
+        if relative in text and not (SKILL / relative).is_file():
+            failures.append(f"missing referenced resource: {relative}")
     for path in SKILL.rglob("*"):
         if path.is_symlink():
             failures.append(f"symlink: {path}")
@@ -270,6 +270,10 @@ def validate_static(failures):
                 failures.append(f"CRLF: {path}")
             if b"asp_" in data:
                 failures.append(f"credential-like string: {path}")
+    if "最小合成调用示例（不是正式案例）" not in text or "示意正文" not in text:
+        failures.append("self-contained minimal example missing")
+    if "references/guide.md" in text or "scripts/audit.py" in text:
+        failures.append("compact main still depends on optional runtime resources")
     print("PASS static structure, UTF-8/LF, resource and credential scan" if not failures else "STATIC CHECK COMPLETED")
 
 

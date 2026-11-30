@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--github-url", required=True)
     parser.add_argument("--version", default="v1.0")
     parser.add_argument("--submission-dir", default="submission")
+    parser.add_argument("--profile", choices=("full", "compact"), default="full")
     args = parser.parse_args()
     if not re.fullmatch(r"v[0-9]+\.[0-9]+(?:[.-][A-Za-z0-9-]+)?", args.version):
         raise SystemExit("invalid version label")
@@ -35,17 +36,19 @@ def main():
         raise SystemExit("GITHUB_URL must be a public HTTPS GitHub URL")
 
     root = Path(__file__).resolve().parent
+    allowlist = ("SKILL.md",) if args.profile == "compact" else ALLOWLIST
     source = root / "methods-evidence-writing"
     submission = root / args.submission_dir
     dist = root / "dist"
     build = root / "build"
-    for directory in (
-        submission / "scripts", submission / "references", dist, build,
-    ):
+    directories = [submission, dist, build]
+    if args.profile == "full":
+        directories.extend([submission / "scripts", submission / "references"])
+    for directory in directories:
         directory.mkdir(parents=True, exist_ok=True)
 
     records = []
-    for relative in ALLOWLIST:
+    for relative in allowlist:
         src = source / relative
         dst = submission / relative
         if not src.is_file() or src.is_symlink():
@@ -77,7 +80,7 @@ def main():
     })
 
     files = [path for path in submission.rglob("*") if path.is_file()]
-    if len(files) != 4 or len(files) > 50:
+    if len(files) != len(allowlist) + 1 or len(files) > 50:
         raise SystemExit(f"unexpected formal file count: {len(files)}")
     if sum(path.stat().st_size for path in files) > 2 * 1024 * 1024:
         raise SystemExit("formal resources exceed 2MB")
@@ -89,7 +92,7 @@ def main():
     if zip_path.exists():
         raise SystemExit(f"refusing to overwrite existing ZIP: {zip_path}")
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for relative in (*ALLOWLIST, "GITHUB_URL.txt"):
+        for relative in (*allowlist, "GITHUB_URL.txt"):
             info = zipfile.ZipInfo(relative, date_time=(2026, 11, 30, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
@@ -97,13 +100,14 @@ def main():
     with zipfile.ZipFile(zip_path) as archive:
         if archive.testzip() is not None:
             raise SystemExit("ZIP CRC validation failed")
-        expected = set(ALLOWLIST) | {"GITHUB_URL.txt"}
+        expected = set(allowlist) | {"GITHUB_URL.txt"}
         if set(archive.namelist()) != expected:
             raise SystemExit("ZIP member set mismatch")
 
     manifest = {
         "schema_version": "methods-skill-build/v1",
         "version": args.version,
+        "profile": args.profile,
         "challenge_id": "product-arena-05-64faa4a2",
         "files": records,
         "file_count": len(records),
