@@ -81,7 +81,7 @@ v2.1 正式结果为 59.6667/100（attempt 127886，final/completed/scoreIsFinal
 
 候选 ZIP SHA-256：`bed256a687a0111677d4a65beae4b551e006939ec4fda562fec484ee97f8eabf`
 
-正式结果待平台终态；超过 65.6667 才替换最佳，达到 70 后冻结。
+v3.0 正式结果为 62/100（attempt 127958，final/completed/scoreIsFinal=true），低于 v2.0 的 65.6667，已回退到完整 v2.0 运行文件。自包含精简策略不保留为最佳。
 
 ## 工具与限制
 
