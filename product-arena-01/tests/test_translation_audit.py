@@ -49,6 +49,8 @@ class TranslationAuditTests(unittest.TestCase):
             {
                 "id": "P0001",
                 "kind": "paragraph",
+                "document_id": "D001",
+                "source_block_ids": ["D001-B0001"],
                 "locator": {"pages": [1], "section": "Results", "paragraph": 1},
                 "source": "[S1] Phase separation occurs at 37 °C, but only when ATP is present [1].",
                 "translation": "[T1] 相分离在 37 °C 下发生，但仅在存在 ATP 时发生 [1]。",
@@ -61,6 +63,8 @@ class TranslationAuditTests(unittest.TestCase):
             {
                 "id": "P0002",
                 "kind": "paragraph",
+                "document_id": "D001",
+                "source_block_ids": ["D001-B0002"],
                 "locator": {"pages": [1, 2], "section": "Results", "paragraph": 2},
                 "source": "[S1] Condensates did not form without ATP. [S2] The relationship is $E=mc^2$ (Eq. (2)).",
                 "translation": "[T1] 没有 ATP 时，凝聚体并未形成。[T2] 该关系为 $E=mc^2$（式 (2)）。",
@@ -115,7 +119,8 @@ class TranslationAuditTests(unittest.TestCase):
             "semantic_review": {
                 "completed": True,
                 "reviewed_segment_ids": ["P0001", "P0002"],
-                "checks": ["terminology", "anaphora", "negation", "qualification", "causality", "cross_references"],
+                "reviewed_segment_hashes": {},
+                "checks": sorted(AUDIT.REVIEW_CHECKS),
                 "not_applicable": [],
             },
         }
@@ -135,6 +140,37 @@ class TranslationAuditTests(unittest.TestCase):
         )
         glossary_path.write_text(json.dumps(self.glossary, ensure_ascii=False), encoding="utf-8", newline="\n")
         base_path.write_text(json.dumps(self.base, ensure_ascii=False), encoding="utf-8", newline="\n")
+        review = self.base.get("semantic_review", {})
+        if review.get("completed"):
+            translated = [item for item in self.segments if item.get("status") == "translated" and isinstance(item.get("id"), str)]
+            hashes = {item["id"]: AUDIT.review_hash(item, self.glossary) for item in translated}
+            review["reviewed_segment_ids"] = sorted(hashes)
+            review["reviewed_segment_hashes"] = hashes
+            base_path.write_text(json.dumps(self.base, ensure_ascii=False), encoding="utf-8", newline="\n")
+        source_texts = [
+            "Phase separation occurs at 37 °C, but only when ATP is present [1].",
+            "Condensates did not form without ATP. The relationship is $E=mc^2$ (Eq. (2)).",
+        ]
+        blocks = []
+        for index, (segment, text) in enumerate(zip(self.segments, source_texts), 1):
+            blocks.append({
+                "id": f"D001-B{index:04d}",
+                "document_id": "D001",
+                "order_index": index,
+                "pages": segment["locator"]["pages"],
+                "in_scope": True,
+                "raw_text": text,
+                "text": text,
+                "text_sha256": hashlib.sha256(AUDIT.normalized_text(text).encode("utf-8")).hexdigest(),
+                "clean_operations": [],
+            })
+        source_map = {
+            "schema_version": "literature-translation-source-map/v2",
+            "case_id": "SYNTH-001",
+            "documents": [{"document_id": "D001", "path": str(self.source.resolve()), "sha256": hashlib.sha256(self.source.read_bytes()).hexdigest()}],
+            "blocks": blocks,
+        }
+        (directory / "source-map.json").write_text(json.dumps(source_map, ensure_ascii=False), encoding="utf-8", newline="\n")
         return directory, case_path, segments_path, glossary_path, base_path
 
     def run_audit(self, fixture_name="case", cwd=None, source=None):
@@ -145,6 +181,7 @@ class TranslationAuditTests(unittest.TestCase):
             "--segments", str(segments),
             "--glossary", str(glossary),
             "--result-base", str(base),
+            "--source-map", str(directory / "source-map.json"),
             "--source", str(source or self.source),
             "--output-dir", str(output),
         ]
@@ -207,7 +244,7 @@ class TranslationAuditTests(unittest.TestCase):
         self.assertEqual(code, 0, errors)
         self.assertEqual(result["status"], "partial")
         self.assertTrue(any("P0002" in item for item in result["uncertainty"]))
-        self.assertIn("【未译；见本段不确定性】", (output / "bilingual.md").read_text(encoding="utf-8"))
+        self.assertIn("**无法可靠翻译**", (output / "bilingual.md").read_text(encoding="utf-8"))
 
     def test_missing_original_contract_field_is_rejected(self):
         del self.base["task_summary"]
@@ -217,11 +254,13 @@ class TranslationAuditTests(unittest.TestCase):
         audit = json.loads((output / "audit.json").read_text(encoding="utf-8"))
         self.assertTrue(any("task_summary" in item["message"] for item in audit["errors"]))
 
-    def test_missing_source_fails_nonzero_without_result(self):
+    def test_missing_source_fails_with_handoff_result(self):
         code, output, result, _, errors = self.run_audit("missing-source", source=self.root / "missing.pdf")
         self.assertEqual(code, 1)
-        self.assertIsNone(result)
-        self.assertFalse((output / "result.json").exists())
+        self.assertIsNotNone(result)
+        self.assertEqual(result["status"], "unable_to_determine")
+        self.assertEqual(result["case_id"], "SYNTH-001")
+        self.assertTrue((output / "audit.json").is_file())
         self.assertIn("不存在", errors)
 
     def test_absolute_paths_work_from_unrelated_directory(self):
@@ -378,7 +417,7 @@ class TranslationAuditTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(result["status"], "partial")
         bilingual = (output / "bilingual.md").read_text(encoding="utf-8")
-        self.assertIn("【未译；见本段不确定性】", bilingual)
+        self.assertIn("**无法可靠翻译**", bilingual)
         self.assertNotIn("[T2] 该关系为", bilingual)
 
     def test_invalid_locator_pages_return_errors_without_crashing(self):

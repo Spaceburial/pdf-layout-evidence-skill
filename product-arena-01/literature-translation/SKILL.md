@@ -1,50 +1,105 @@
 ---
 name: literature-translation
 description: >-
-  将科研论文、章节或指定段落翻译为可核验的段落级、句级双语对照，适用于术语一致性要求、长文分段续译、跨页跨栏整理、公式与引文保护及译文质检。用户要求科研文献翻译、双语对照、继续翻译或核对既有译文时使用；仅做摘要、普通问答、原语言润色或与科研文献无关的通用翻译时不使用。
+  将科研论文、章节或指定段落翻译为可核验的段落级、句级双语对照，适用于术语一致性、长文分段续译、跨页跨栏整理、公式与引文保护及译文质检。用户要求科研文献翻译、双语对照、继续翻译或核对既有译文时使用；仅做摘要、普通问答、原语言润色或无关通用翻译时不使用。
 ---
 
 # 科研文献可核验翻译
 
-## 目标
+## 目标与优先级
 
-交付完整译文，而非摘要或改写。以源文段落为单位建立稳定编号，以句级对应、全局术语表和译法依据支持复核；优先保证任务要求的翻译范围、图表题注与表头、公式及编号、文献引用标记完整。术语锁定、跨页接续和受保护 token 检查构成一个流程，不把它们拆成互不一致的产物。
+交付完整、可编辑的双语译文，而不是摘要、改写或预制答案。优先级依次为：实际合同与来源诚实、任务范围覆盖、科学关系准确、术语与句级对应、文字流畅。`translation_io.py` 负责源块清单、译文增量合并和复核哈希；`translation_audit.py` 负责确定性检查与最终产物。模型主要翻译和复核，不重复抄录已知源文、定位或完整术语表。
 
-## 1. 读取实际输入与合同
+## 1. 读取合同并建立部分交付
 
-1. 完整读取 `/input/task.md`、`/input/case.json`；若存在 `/input/environment/resources.yaml`，同时读取。bundled 路径相对于该 `environment/` 目录解析，preinstalled 路径按声明使用。
-2. 从实际文件确定论文、目标语言、翻译范围、用户术语表和排除项。不得根据文件名、领域标签或示例补造内容。未指定目标语言且源文为英文时，译为简体中文；其他不明确组合记入 `uncertainty`。
-3. 原样保留 `case_id` 与 `output_contract` 的全部字段和类型。将案例特有字段写入 `/app/work/result-base.json`，不得用本说明中的示例字段替代原合同。
-4. 读取合同后立即在 `/app/output/result.json` 保存最小的诚实部分结果，写明当前状态和尚未完成的步骤；已有类型明确的合同字段按合同填写，未知科学内容保持未决而非编造。
-5. 在 `result-base.json` 同时维护 `coverage`（范围、任务页码、预期段数、排除块、阅读顺序）与 `semantic_review`（复核完成状态、段号和检查项），格式见参考文件。中间文件写入 `/app/work`，最终文件写入 `/app/output`；首批译文后即重新生成可用的部分结果，之后逐批更新。
+1. 完整读取 `/input/task.md`、`/input/case.json`；若存在 `/input/environment/resources.yaml`，同时读取并解析 bundled 与 preinstalled 路径。非平台调用时读取用户实际指定的任务、材料和输出路径。
+2. 从材料确定目标语言、页码或章节范围、排除项和用户术语。未指定目标语言且源文为英文时译为简体中文；其他歧义写入 `uncertainty`，不得猜测。
+3. 原样保留 `case_id` 和 `output_contract` 声明的**全部字段及类型**，包括未列入 JSON Schema `required` 的已声明字段。案例特有字段写入 `/app/work/result-base.json`，不能用示例替代。
+4. 首个检查点就生成 `/app/output/result.json` 和 `bilingual.md`。已有译文但尚未完成复核时标为 `partial`，不得等超时后才保存。
 
-## 2. 提取原文并建立源段清单
+## 2. 在 64 次请求和 900 秒内完成
 
-1. 优先使用案例声明的 PDF 文本工具；可用时使用 `pdftotext`，版面、公式或表格存疑时使用 PDF 渲染工具或 `pdftoppm` 对照页面。扫描件先检查文字层，再使用已声明的 OCR；不得把 OCR 猜测写成确定原文。
-2. 保留页界并检查阅读顺序。跨栏内容按栏接续，跨页但未结束的句子或段落合并为一个源段，定位中列出全部页码。仅在核实为重复页眉、页脚或行号后排除之，并在 `change_records` 记录排除依据。
-3. 按阅读顺序分配唯一源段号 `P0001`、`P0002`……。标题、章节标题、正文、图注、表头及需译表格单元、公式说明和参考文献条目均按任务范围建段；公式本身作为受保护内容保留。
-4. 在 `/app/work/segments.jsonl` 中先保存全部源段，再逐批填入译文。每段包含 `id`、`kind`、`locator`、`source`、`translation`、`alignment`、`status`、`rationale`、`uncertainty`，格式见 `references/translation-format.md`。`coverage.expected_segments` 必须与清单实际段数一致，任务内每页必须由源段或有依据的排除块覆盖；不得通过删除待译段制造“完整”。
-5. 原文以 `[S1]`、`[S2]`……标句，译文以 `[T1]`、`[T2]`……标句；`alignment` 显式记录一对多、多对一或重排。跨页只保留一个段号，不重复输出承接上下文。
+记录实际开始时间，以较严格的平台预算为准。每产生一次工具调用或正文响应都保守计入请求台账。默认上限为：输入、准备与版面核对 8 次；翻译 36 次；分批语义复核 8 次；定向修复 4 次；最终答复 1 次；保留 7 次处理服务或格式失败。脚本生成文件不额外消耗模型请求。
 
-## 3. 建立并真正执行术语表
+- 翻译按语义边界分批，通常每批 1000–1600 个源词；公式、表格或长句密集时减小批次。单批输出应控制在约 12000 tokens 内，为推理和系统开销留余量。
+- 到 600 秒时停止扩展非必要分析，优先完成已提取范围；到 780 秒、剩余请求达到预留量或工具持续失败时，停止新批次并生成 `partial`。不得为追求 `success` 删除待译段或伪造复核。
+- 每批只携带当前章节路径、必要的相邻句、用户锁定术语和本批命中的术语子集；不要重复发送全篇或完整 glossary。新术语按增量合并。
 
-1. 用户给定译名优先。从标题、摘要、章节标题、正文、图注和结论中识别领域术语、缩写及同义形式，写入 `/app/work/glossary.json`。每个条目记录源术语、目标译名、词形或别名、语义、状态、证据段号和译名依据。
-2. 同一源术语在同一语义下全篇使用同一译名；多义词按 `sense` 分条，不机械统一。缩写的首次展开方式服从任务或用户约定，后文保留缩写时在术语例外中说明。
-3. 每批翻译携带当前术语表、当前章节标题和必要的上一段末句作为上下文；上下文只用于消歧，不重复交付。
-4. 后续改译必须写入 `changes`：旧译名、新译名、理由和受影响段号；随后回查并修改全部已译段，再运行一致性检查。不得只改术语表或盲目全局替换。
+## 3. 从真实材料准备源块
 
-## 4. 翻译并保护科学关系
+将本 Skill 所在目录记为 `SKILL_DIR`。对任务声明的每个真实来源运行一次准备命令；多个 `--source` 按命令顺序分配 `D001`、`D002`。仅当任务限定页码时添加 `--pages 2-5,8`。
 
-1. 按语义边界分批，通常每批约 600–1000 个源词；公式、表格密集或句子复杂时减小批次。提取后先估算总词数和批次数，若预计超过 48 个翻译批次，则在响应 token 上限内增大批次并减少非必要重复读取。始终为覆盖核对、语义复核、最终生成和至多两轮错误修复预留约 120 秒及至少 8 次模型请求；无法完成时保存已有译文并标为 `partial`。完整翻译任务范围，不用概述、点评或个人补充替代原文。
-2. 准确保留指代对象、否定及其作用域、限定条件、情态与证据强度、比较对象、因果和让步关系。不得把相关改为因果、把可能改为证实，或省略 only、except、under…conditions 等限制。
-3. 数字、有效数字、正负号、范围、百分比和单位保持原值与原精度；公式、变量、上下标和 LaTeX 原样保留。图表及公式编号不得重排，文献引用标记不得增删或改号。
-4. 图表标签可自然翻译，但编号不变。参考文献中的作者、期刊、DOI 等书目信息不得改写；是否翻译题名服从任务范围，并始终保留原始条目以便核对。
-5. 将必须逐字保留的公式、引用、缩写或复杂数值单位写入该段 `protected`。每段 `rationale` 简述实际译法依据，例如术语选择、指代还原或限定关系处理；无特殊难点时一句即可。
-6. 无法辨认或无法可靠翻译的内容保留原文，`status` 标为 `untranslated`，在 `uncertainty` 指明页码、段号、原因及人工接管点。禁止猜测补齐。
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" prepare \
+  --case /input/case.json \
+  --source /实际路径/论文.pdf \
+  --output-dir /app/work
+```
 
-## 5. 生成主产物并核验
+该命令生成 `source-map.json`、`segments.jsonl`、`glossary.json`、`result-base.json` 和原始提取文本。PDF 使用 `pdftotext`；无文字层时使用案例声明的 OCR，将实际 OCR 的 UTF-8 文本作为 `--source` 准备，并在最终 `--source` 中同时列出原 PDF 与 OCR 文本。准备命令拒绝覆盖已有工作；续跑时读取既有清单，不得重新 prepare 抹掉译文。
 
-将本 Skill 所在目录记为 `SKILL_DIR`。默认使用 Python 标准库脚本生成主产物并执行确定性检查；先检查实际可用的 `python3` 或 `python`：
+源块清单只证明**提取文本**的覆盖，不证明 PDF 视觉版面绝对完整。对跨栏、跨页、表格、公式或阅读顺序存疑处，使用已声明的版面提取、`pdftotext -layout` 或 `pdftoppm` 核对。翻译前完成以下修正：
+
+```bash
+# 仅合并未翻译的相邻段；保留全部 source_block_ids，并重排源句号
+python3 "$SKILL_DIR/scripts/translation_io.py" merge \
+  --segments /app/work/segments.jsonl --result-base /app/work/result-base.json \
+  --segment-id P0003 --segment-id P0004
+
+# 仅排除实际核实过的未译单块段；正文不得冒充页眉排除
+python3 "$SKILL_DIR/scripts/translation_io.py" exclude \
+  --segments /app/work/segments.jsonl --source-map /app/work/source-map.json \
+  --result-base /app/work/result-base.json --source-block-id D001-B0002 \
+  --exclusion-type repeated_header_footer --reason "多页完全相同的运行页眉" --verified
+```
+
+完成版面核对后才将 `coverage.reading_order_checked` 设为 `true`。无法可靠清理时保留原文并记录不确定性，不能猜测。
+
+## 4. 建立可执行术语表
+
+`glossary.json` 的每个条目包含 `source_term`、`target_term`、`aliases`、`sense`、`status`、`source_ids`、`rationale`。用户译名优先；`source_ids` 列出该义项实际出现的段号。多义词按 `sense` 分条，并在相关段写入 `term_senses`，例如 `{"bank":"river"}`；未消歧前保持 `partial`。
+
+同一义项全篇使用同一译名。缩写的首次展开、后文省略或保留原文须有依据；合理例外写入该段 `term_exceptions`，包含 `source_term`、`reason`、`occurrences` 和复核后的 `reviewed:true`。后续改译写入 `changes`，回查所有 `source_ids` 并实际回填；只改术语表不算完成。
+
+## 5. 只提交译文增量
+
+从 `segments.jsonl` 读取下一批源段，写入 `/app/work/batch-NNN.json`。模型输出仅含以下必要字段，不回显 `source`、`locator` 或 `source_block_ids`：
+
+```json
+{"items":[{"id":"P0002","translation":"[T1] 完整译文。","rationale":"简洁说明术语、指代或限定关系处理","uncertainty":[]}]}
+```
+
+- 一一对应时可省略 `alignment`，合并工具自动生成；一对多、多对一或重排必须显式给出 `{"S1":["T1","T2"]}`。
+- 每段 `rationale` 用一句有实际内容的话说明译法依据，不写模板化自我评价。未核验内容使用 `status:"draft"`；无法翻译使用 `untranslated` 并给出具体原因。`draft` 可接管但不计入完成数。
+- 准确保留否定及作用域、限定条件、指代对象、比较对象、因果与让步、情态和证据强度。数字、有效数字、Unicode/ASCII 正负号、上下标、单位、公式、图表编号和引用不得增删改号。
+- 公式、LaTeX 引用和常见数值单位由审计器自动检查；特殊 token 才加入 `protected`。确需改变数字或单位出现顺序时，在 `order_exceptions` 中分别记录 `reason` 与 `reviewed:true`，并确认对象绑定不变。
+
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" apply \
+  --segments /app/work/segments.jsonl \
+  --batch /app/work/batch-NNN.json \
+  --result-base /app/work/result-base.json
+```
+
+`apply` 先验证整批，再原子写入；未知段号、重复段号或非法对齐不会破坏最近检查点。修改译文、对齐或复核记录会使相应旧复核失效。
+
+## 6. 检查点与实际语义复核
+
+首批译文后立即运行最终生成命令，之后至少每 5 批或约 120 秒运行一次，始终保留可用 `partial`。机器检查不能判断全部语义；在翻译过程中按批复读源文与译文，检查 `completeness`、`terminology`、`anaphora`、`negation`、`qualification`、`causality`、`comparison`、`modality`、`cross_references`、`number_object_relation`。确实不存在的项目才列入 `not_applicable`。
+
+只有实际完成所列复核后，才记录当前内容哈希：
+
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" review \
+  --segments /app/work/segments.jsonl --glossary /app/work/glossary.json \
+  --result-base /app/work/result-base.json \
+  --segment-id P0001 --segment-id P0002 \
+  --checks completeness terminology anaphora negation qualification causality comparison modality cross_references number_object_relation
+```
+
+全部正式译文均实际复核后才使用 `--all-translated --complete`。该命令只是绑定复核时的源文、译文、对齐与术语表哈希，不能替代阅读；之后任何相关修改都必须重新复核。
+
+## 7. 生成、修复与最终合同
 
 ```bash
 python3 "$SKILL_DIR/scripts/translation_audit.py" \
@@ -52,22 +107,13 @@ python3 "$SKILL_DIR/scripts/translation_audit.py" \
   --segments /app/work/segments.jsonl \
   --glossary /app/work/glossary.json \
   --result-base /app/work/result-base.json \
+  --source-map /app/work/source-map.json \
   --source /实际路径/论文.pdf \
   --output-dir /app/output
 ```
 
-多个 `--source` 可重复使用。脚本生成 `bilingual.md`、`translation.json`、`audit.json` 和 `result.json`，检查段号唯一性、句级对应、数字、常见数值单位、数值型与上标引用、LaTeX 片段及公式环境、受保护 token、锁定术语、覆盖/语义复核记录和原始合同字段。存在核验错误时返回非零；先修正再重跑。脚本不可用时，按同一格式直接生成四个文件并记录工具限制，不得因此省略译文。
+多个 `--source` 可重复使用，必须与准备阶段的实际文件一致。脚本生成 `bilingual.md`、`translation.json`、`audit.json` 和 `result.json`，检查原始源块分配、源文哈希、段号、连续非空句号、显式对齐、数字及顺序、常见单位、Unicode 上下标、公式环境、数值与 LaTeX 引用、受保护 token 次数、术语义项与出现次数、覆盖记录、复核哈希及原始合同。错误按段号定向修复后重跑，不重译整篇。输出逐文件原子替换，`result.json` 最后提交并带 `generation_id`。
 
-机器检查不能判断全部语义。最后逐段回读源文与译文，专项核对否定、限定、指代、因果/让步、术语语境和图表交叉引用，并在 `semantic_review` 记录实际复核段号；已完成且合理的术语例外标为 `reviewed: true`，未复核例外仍保留为人工确认项。对脚本误报只在有明确原文依据时记录具体例外。
+`bilingual.md` 同时给出整段原文、正式译文和逐句相邻对照；草稿、待译与无法翻译分别标注。仅当任务范围全部翻译、源块闭环、阅读顺序和语义复核完成、合同完整且无错误或 unresolved 项时使用 `success`。已有可用译文但仍有缺口时使用 `partial`；全部内容因材料或语义问题无法可靠翻译时使用 `unable_to_determine`。输入失败也尽可能留下最小接管结果。
 
-## 6. 最终合同与状态
-
-`/app/output/result.json` 必须保留原始 `case_id` 和全部 `output_contract` 字段，并包含：
-
-- 主结果：完整 `translation` 段列表及 `glossary`，而非仅给文件说明；
-- 证据：`sources` 的实际路径与 SHA-256，段内页码/章节/段落定位及句级对应；
-- 状态：`success`、`partial`、`unable_to_determine` 或实际失败/拒答状态及具体原因；
-- 边界：合并后的 `uncertainty`，逐项关联段号；
-- 追踪：`change_records`、产物相对路径和核验摘要。
-
-仅当任务范围全部翻译、覆盖清单一致、语义复核完成、合同完整、核验无错误且无未解决不确定性时使用 `success`。部分译文可用但仍有缺口时使用 `partial`；无法判断与材料缺失、工具失败分别记录原因。最终回复简要说明完成范围、状态、主要产物路径和需人工确认的位置，不宣称未实际获得的评测增益或分数。
+最终回复只说明实际完成范围、状态、产物路径和人工接管点。不得宣称未测得的平台分数、相对基础 Agent 的增益或视觉版面绝对无误。详细字段和合成示例见 `references/translation-format.md`。

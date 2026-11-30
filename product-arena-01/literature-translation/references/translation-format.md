@@ -1,32 +1,99 @@
-# 数据格式、调用与维护说明
+# 数据格式、调用与维护说明（v2）
 
-本文件定义 `literature-translation` 的可复用输入中间格式、输出约定和最小合成示例。所有示例均为合成内容，不是平台正式案例、白皮书或预生成答案。
+本文件定义 `literature-translation` 的可复用源块、增量翻译、复核与输出格式。所有示例均为合成内容，不是平台固定案例、白板或预生成答案。
 
-## 依赖与路径
+## 依赖、路径与可靠性
 
-脚本仅使用 Python 3.9 或更高版本的标准库，无需安装第三方包。PDF 提取、渲染和 OCR 使用案例 `resources.yaml` 声明的工具；这些工具不是 Python 脚本的依赖。脚本路径相对于本 Skill 安装目录解析，输入和输出路径必须显式给出，因此可从任意工作目录调用。
+两个脚本均只使用 Python 3.9 或更高版本的标准库。PDF 提取另需任务环境声明的 `pdftotext`；扫描件使用环境声明的 OCR。脚本使用显式绝对路径，可从任意工作目录调用。准备、合并、排除、应用和最终写出均使用同目录临时文件及 `os.replace`；`result.json` 最后写出。准备命令拒绝覆盖既有 `source-map.json` 或 `segments.jsonl`，续跑时必须复用已有工作目录。
 
-## `segments.jsonl`
+## 1. 准备：`source-map.json` 与 `segments.jsonl`
 
-每行一个 JSON 对象，每行对应一个源文块，顺序与原文阅读顺序一致。字段如下：
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" prepare \
+  --case /input/case.json \
+  --source /input/environment/materials/example.pdf \
+  --pages 1-3 \
+  --output-dir /app/work
+```
 
-| 字段 | 类型 | 约定 |
-|---|---|---|
-| `id` | string | 唯一、稳定的源段号，推荐 `P0001` 递增 |
-| `kind` | string | `title`、`heading`、`paragraph`、`caption`、`table`、`equation`、`reference` 或 `other` |
-| `locator` | object | 至少含 `pages`、`section`、`paragraph` 之一；`pages` 为整数数组，可表示跨页 |
-| `source` | string | 完整原文，句边界标为 `[S1]`、`[S2]` |
-| `translation` | string | 完整译文，句边界标为 `[T1]`、`[T2]`；未译时为空字符串 |
-| `alignment` | object | 键为源句号，值为目标句号数组，如 `{"S1":["T1","T2"]}` |
-| `status` | string | `translated`、`pending` 或 `untranslated` |
-| `rationale` | string | 本段译法依据；已译段必填，简洁说明术语或关系处理 |
-| `uncertainty` | string[] | 未解决的具体问题；无则为空数组 |
-| `protected` | string[] | 可选，必须在原文和译文中逐字出现的公式、引用或复杂单位 token |
-| `term_exceptions` | object[] | 可选，每项含 `source_term`、`reason` 和复核后的 `reviewed: true`，用于有依据的术语省略或缩写保留 |
+`--pages` 仅在任务实际限定页码时使用，可省略；`--source` 可重复。每个文档分配 `document_id=D001…`，每个不可变提取块分配 `source_block_id=D001-B0001…`。源块包含：
 
-`pending` 表示尚未处理，`untranslated` 表示已尝试但因原文残缺、图像模糊或语义无法确定而未译。两者都不能算作完成。跨页段只在清单出现一次，`locator.pages` 例如 `[2,3]`。
+| 字段 | 含义 |
+|---|---|
+| `id`、`document_id`、`order_index` | 稳定源块标识、文档和提取顺序 |
+| `pages`、`in_scope` | 来源页码与是否在任务范围 |
+| `raw_text`、`text` | 原始提取块与清洗文本 |
+| `text_sha256` | 规范化清洗文本的 SHA-256 |
+| `clean_operations` | 换行、ligature、行尾词内连字符等实际清洗记录 |
 
-## `glossary.json`
+`documents` 保存实际来源路径、来源 SHA-256、原始提取文本路径及其哈希。默认 `pdftotext` 的阅读顺序仍需版面核对；源块闭环只证明提取文本均被分配，不证明视觉提取无遗漏。
+
+每个初始段包含：
+
+| 字段 | 约定 |
+|---|---|
+| `id` | 稳定段号 `P0001…`；合并或排除后允许编号有空缺 |
+| `kind` | `title`、`heading`、`paragraph`、`caption`、`table`、`equation`、`reference`、`other` |
+| `document_id`、`source_block_ids` | 段所对应的文档和全部源块；跨页段按阅读顺序列多个块 |
+| `locator` | 非空定位；`pages` 必须等于源块页码并集 |
+| `source` | 完整清洗源文，句边界为连续 `[S1]`、`[S2]`，每句非空 |
+| `translation` | 完整译文，连续 `[T1]`、`[T2]`；未译时为空 |
+| `alignment` | `{"S1":["T1","T2"]}`；允许一对多、多对一和重排 |
+| `status` | `translated`、`draft`、`pending`、`untranslated` |
+| `rationale` | 正式译文必填的一句实际译法依据 |
+| `uncertainty` | 非空字符串数组；无未解决项时为 `[]` |
+| `protected` | 可选特殊 token；源文与译文出现次数必须一致 |
+| `term_senses` | 可选多义词消歧，如 `{"bank":"river"}` |
+| `term_exceptions` | 可选术语例外，含 `source_term`、`reason`、`occurrences`、`reviewed` |
+| `order_exceptions` | 可选数字或单位重排例外，按 `numbers`、`units` 分键，各含 `reason`、`reviewed:true` |
+
+`draft` 表示可编辑但尚未核验的译文；不会作为正式译文展示或计入完成数。`pending` 是尚未处理，`untranslated` 是实际尝试后仍无法可靠翻译；二者均需具体原因。
+
+### 版面修正
+
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" merge \
+  --segments /app/work/segments.jsonl --result-base /app/work/result-base.json \
+  --segment-id P0003 --segment-id P0004
+
+python3 "$SKILL_DIR/scripts/translation_io.py" exclude \
+  --segments /app/work/segments.jsonl --source-map /app/work/source-map.json \
+  --result-base /app/work/result-base.json --source-block-id D001-B0002 \
+  --exclusion-type repeated_header_footer --reason "多页完全相同的运行页眉" --verified
+```
+
+`merge` 只处理 `pending` 段，按给定顺序合并源块和源句，保留第一个段号。`exclude` 只处理未翻译的单块段；任务内排除必须含匹配原文哈希、真实理由、类型和实际核实标记。`repeated_header_footer` 与 `duplicate` 还需存在至少两个同哈希源块。这些操作均使相关复核失效。
+
+## 2. 增量译文：`batch-NNN.json`
+
+输入可以是非空数组，或 `{"items":[...]}`。每项必须含稳定 `id`；正式译文还需 `translation` 和简洁 `rationale`。一一对应时省略 `alignment`，工具自动生成；非一一对应必须显式提供。
+
+```json
+{
+  "items": [
+    {
+      "id": "P0001",
+      "translation": "[T1] 相分离在 37 °C 下发生，但仅在存在 ATP 时发生 [1]。",
+      "rationale": "相分离采用锁定译名；only 的限定作用域完整保留。",
+      "uncertainty": [],
+      "protected": ["[1]"]
+    }
+  ]
+}
+```
+
+应用命令：
+
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" apply \
+  --segments /app/work/segments.jsonl \
+  --batch /app/work/batch-001.json \
+  --result-base /app/work/result-base.json
+```
+
+整批验证通过后才原子替换段清单。未知或重复段号、空正式译文、非连续句号、缺少非一一对应映射、空未完成原因均拒绝写入。不得通过批次修改源文或源块分配。
+
+## 3. 术语表：`glossary.json`
 
 ```json
 {
@@ -38,7 +105,7 @@
       "sense": "物理化学过程",
       "status": "locked",
       "source_ids": ["P0001"],
-      "rationale": "依据标题语境确定，不用“相位分离”。"
+      "rationale": "依据标题语境确定，不用‘相位分离’。"
     }
   ],
   "changes": [
@@ -53,83 +120,46 @@
 }
 ```
 
-`status` 可为 `locked` 或 `provisional`。后者表示仍需人工确认，因此最终结果不得标为完全成功。`aliases` 用于单复数、连字符变体或缩写。术语检查先识别源术语或任一名义上的 alias，再检查对应目标译名；确有语法省略、后文仅保留缩写等情形时，必须在该源段的 `term_exceptions` 中写明理由，并在语义复核后设置 `reviewed: true`。未复核例外会阻止 `success`。
+`status` 为 `locked` 或 `provisional`；后者是未解决项。`sense` 必填，`source_ids` 列出该义项的实际证据段。审计按段内义项和出现次数检查，不因另一种同形义项或一次正确出现而误判通过。术语例外可用 `occurrences` 表示合理省略次数；未复核例外仍阻止 `success`。改译必须回填全部受影响段。
 
-## `result-base.json`
+## 4. 结果基座与内容哈希复核
 
-该文件保存案例特有结果及原始 `output_contract` 字段，并维护下述 `coverage` 与 `semantic_review`。`translation`、`glossary`、`sources` 是由实际输入派生的保留字段，脚本始终以段清单、术语表和 `--source` 重新生成，防止旧 base 与主稿不一致。缺少合同字段或字段类型不符会报错。
+`result-base.json` 保存 `case_id`、原始 `output_contract` 的案例特有字段、`coverage` 与 `semantic_review`。`translation`、`glossary`、`sources` 由实际工作文件派生，旧 base 不得覆盖它们。
 
 ```json
 {
   "case_id": "SYNTH-001",
   "coverage": {
-    "scope": "合成示例的全部两段",
+    "scope": "合成示例的全部源块",
     "expected_segments": 2,
-    "pages_in_scope": [1, 2],
-    "excluded_blocks": [
-      {"pages": [2], "text": "Repeated running header", "reason": "核实为重复页眉"}
-    ],
+    "pages_in_scope": [1],
+    "excluded_blocks": [],
     "reading_order_checked": true
   },
   "semantic_review": {
     "completed": true,
     "reviewed_segment_ids": ["P0001", "P0002"],
-    "checks": ["terminology", "anaphora", "negation", "qualification", "causality", "cross_references"],
+    "reviewed_segment_hashes": {"P0001": "由 review 命令计算", "P0002": "由 review 命令计算"},
+    "checks": ["completeness", "terminology", "anaphora", "negation", "qualification", "causality", "comparison", "modality", "cross_references", "number_object_relation"],
     "not_applicable": []
   }
 }
 ```
 
-`expected_segments` 等于源段清单行数。`pages_in_scope` 列出任务要求的页码；源段定位与 `excluded_blocks.pages` 的并集必须恰好覆盖这些页。空白页、重复页眉等排除项需给出真实理由，不能用排除块跳过难译正文。`reading_order_checked` 只有实际检查跨页、跨栏顺序后才设为 `true`。
+实际文件中的哈希必须是 64 位当前内容哈希，上述中文仅为字段示意。不要手工编造哈希；实际阅读源文和译文后运行：
 
-`semantic_review.checks` 的固定覆盖键为 `terminology`、`anaphora`、`negation`、`qualification`、`causality`、`cross_references`；确实不存在的项目列入 `not_applicable`。`reviewed_segment_ids` 必须覆盖全部已译段。脚本检查这些记录的一致性，但不能替代实际阅读，也不能独立证明 Agent 未遗漏源文。
-
-合同检查支持常见字段列表/字段映射和 JSON Schema 风格的 `type`、`properties`、`required`、`items`、`enum`、`const`；其他约束不视为已验证。遇到不兼容的合同结构应保留部分结果并按原合同手工生成最终文件，而不是静默忽略。
-
-`--source` 必须指向真实存在且实际阅读的材料，可重复传入。脚本为其计算 SHA-256；页码、章节、段落和句级证据保留在各 `translation` 项中。
-
-## 输出文件
-
-- `bilingual.md`：可读主稿，依次列出术语表和每段原文、译文、定位、句级对应、译法依据及不确定性。
-- `translation.json`：完整结构化译文、术语表、覆盖与语义复核记录、源文件摘要和变更记录。
-- `audit.json`：逐条错误、警告和计数摘要，不包含虚构的基线提升值。
-- `result.json`：原始合同字段、完整主结果、来源、状态、不确定性、变更记录及上述产物的相对路径。
-
-脚本发现内容或合同错误时仍保存可供人工接管的结果，但以退出码 `2` 表示需要修正；输入缺失、JSON 无法解析或源文件不存在时以退出码 `1` 失败并输出可读错误。合法的部分翻译可正常生成，`status` 不会自动提升为 `success`。
-
-## 最小合成调用示例
-
-### 输入
-
-`/input/case.json` 的合成片段：
-
-```json
-{
-  "case_id": "SYNTH-001",
-  "output_contract": {
-    "type": "object",
-    "properties": {
-      "case_id": {"type": "string"},
-      "translation": {"type": "array"},
-      "glossary": {"type": "array"},
-      "status": {"type": "string"},
-      "sources": {"type": "array"},
-      "uncertainty": {"type": "array"},
-      "change_records": {"type": "array"}
-    }
-  }
-}
+```bash
+python3 "$SKILL_DIR/scripts/translation_io.py" review \
+  --segments /app/work/segments.jsonl --glossary /app/work/glossary.json \
+  --result-base /app/work/result-base.json \
+  --segment-id P0001 --segment-id P0002 \
+  --checks completeness terminology anaphora negation qualification causality comparison modality cross_references number_object_relation \
+  --complete
 ```
 
-`segments.jsonl` 的一行合成记录：
+`--complete` 要求每个正式译文段都有当前哈希。`checks` 与 `not_applicable` 不得重叠，未知段号、重复段号、缺失或过期哈希均报错。早期部分结果允许 `completed:false`，但最终仍为 `partial`。
 
-```json
-{"id":"P0001","kind":"paragraph","locator":{"pages":[1],"section":"Results","paragraph":1},"source":"[S1] Phase separation occurs at 37 °C, but only when ATP is present [1].","translation":"[T1] 相分离在 37 °C 下发生，但仅在存在 ATP 时发生 [1]。","alignment":{"S1":["T1"]},"status":"translated","rationale":"相分离采用锁定译名；only 的限定作用域完整保留。","uncertainty":[],"protected":["[1]"]}
-```
-
-### 调用
-
-将本 Skill 所在目录记为 `SKILL_DIR`，然后调用：
+## 5. 最终审计与输出
 
 ```bash
 python3 "$SKILL_DIR/scripts/translation_audit.py" \
@@ -137,14 +167,40 @@ python3 "$SKILL_DIR/scripts/translation_audit.py" \
   --segments /app/work/segments.jsonl \
   --glossary /app/work/glossary.json \
   --result-base /app/work/result-base.json \
+  --source-map /app/work/source-map.json \
   --source /input/environment/materials/example.pdf \
   --output-dir /app/output
 ```
 
-### 示意输出
+输出如下：
 
-以下是格式示意，不是正式案例结果：`result.json` 的 `case_id` 为 `SYNTH-001`，`translation[0].id` 为 `P0001`，`translation[0].locator.pages` 为 `[1]`，`status` 只有在所有合同与质量检查通过时才为 `success`。`bilingual.md` 同时显示上述源句、译句及 `S1 → T1`，因此可从译文回到具体源段和源句。
+- `bilingual.md`：来源、术语状态、段定位、整段原文/正式译文、逐句相邻对照、每段译法依据和具体未完成原因。
+- `translation.json`：完整结构化译文、术语表、覆盖与复核记录、来源摘要和变更记录。
+- `audit.json`：逐项错误、警告、计数、输入清单和 `generation_id`。
+- `result.json`：原始合同全部字段、完整主结果、来源、状态、不确定性、变更记录、产物路径、输入清单和核验摘要。
 
-## 限制与维护
+确定性检查包括：源块完整分配与排除证据、源文规范化一致性、文档与页码对应、段号和定位、连续非空句号与对齐、数字及顺序、常见数值单位、Unicode 正负号和上下标、LaTeX 数学环境、数值与 LaTeX 引用、受保护 token 次数、术语义项和次数、复核哈希、合同类型及常见约束。`$ref`、`allOf`、`anyOf` 等未支持约束会明确报错，不能据此宣称完全验证。
 
-文字层缺失、复杂多栏、图片公式和表格仍需渲染或 OCR 辅助；数字与 token 一致不代表语义必然正确。术语检查不能替代领域专家判断，多义词必须依靠语境分条。新增术语只修改实际案例的 `glossary.json`；改译时追加 `changes` 并回填所有受影响段。若修改字段结构，应同步更新本说明、脚本与测试，不得留下不同版本混用的格式。
+脚本发现内容或合同错误时保存可接管结果并返回 `2`；输入、JSON 或来源不可读时返回 `1`，并尽可能写最小 `result.json` 与 `audit.json`。合法部分结果可返回 `0`，但状态仍为 `partial`；退出码只表示工具执行与审计结果，不等于翻译完成度。
+
+## 6. 最小合成端到端示例
+
+合成 `case.json`：
+
+```json
+{"case_id":"SYNTH-001","output_contract":{"type":"object","properties":{"case_id":{"type":"string"},"translation":{"type":"array"},"glossary":{"type":"array"},"status":{"type":"string"},"sources":{"type":"array"},"uncertainty":{"type":"array"},"change_records":{"type":"array"}}}}
+```
+
+合成 `paper.txt`：
+
+```text
+Results
+
+Phase separation occurs at 37 °C. ATP is present [1].
+```
+
+依次运行 `prepare`，将两个段的译文写入批次，建立 `phase separation → 相分离` 的合成术语条目，运行 `apply` 和实际复核后的 `review --complete`，最后运行审计。示意结果是两个正式译文段、两个已分配源块、三个源句和三个译句；只有全部检查通过才为 `success`。该示例不包含任何正式案例内容。
+
+## 7. 限制与维护
+
+默认 PDF 提取可能错序复杂多栏、表格、脚注和图片公式，必须借助版面或页面渲染核对。断词和句边界规则是保守启发式，不应删除科学符号；无法可靠拆句时可保留较大单元并记录复核。数字与 token 一致不代表语义正确，语义复核记录也不能替代实际阅读。新增字段时须同步更新 `SKILL.md`、本说明、两个脚本与合成测试，禁止混用 v1/v2 格式。

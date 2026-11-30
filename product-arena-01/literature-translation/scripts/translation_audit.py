@@ -10,13 +10,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 ALLOWED_KINDS = {
     "title",
     "heading",
@@ -27,14 +28,15 @@ ALLOWED_KINDS = {
     "reference",
     "other",
 }
-ALLOWED_SEGMENT_STATUS = {"translated", "pending", "untranslated"}
+ALLOWED_SEGMENT_STATUS = {"translated", "draft", "pending", "untranslated"}
 ALLOWED_TERM_STATUS = {"locked", "provisional"}
 
-NUMBER_VALUE = r"[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?"
+NUMBER_VALUE = r"[+\-−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+\-−]?\d+)?"
 NUMBER_CORE = NUMBER_VALUE + r"%?"
 NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])" + NUMBER_CORE)
 CITATION_RE = re.compile(
-    r"\[\s*\d+(?:\s*(?:,|;|–|—|-)\s*\d+)*\s*\]"
+    r"\[\s*\d+(?:\s*(?:,|;|–|—|-)\s*\d+)*\s*\]|"
+    r"\\(?:cite|citep|citet|ref|eqref)\{[^}\n]+\}"
 )
 MATH_RE = re.compile(
     r"\$\$.*?\$\$|(?<!\$)\$[^$\n]+?\$(?!\$)|\\\(.*?\\\)|\\\[.*?\\\]|"
@@ -45,14 +47,14 @@ MATH_RE = re.compile(
 UNIT_PATTERN = (
     r"(?:°C|°F|μmol|µmol|mmol|mol|μg|µg|ng|pg|mg|kg|g|"
     r"μm|µm|nm|pm|mm|cm|dm|km|mM|μM|µM|nM|pM|mL|μL|µL|dL|"
-    r"kHz|MHz|GHz|Hz|kPa|MPa|GPa|Pa|kV|mV|kA|mA|kW|MW|W|"
+    r"kDa|Da|kHz|MHz|GHz|Hz|kPa|MPa|GPa|Pa|kV|mV|kA|mA|kW|MW|W|"
     r"kJ|MJ|J|keV|MeV|GeV|TeV|eV|min|ms|μs|µs|ns|ps|"
     r"m|K|M|L|V|A|s|h|d|%)"
 )
 UNIT_RE = re.compile(
     r"(?<![A-Za-z0-9_])" + NUMBER_VALUE + r"\s*" + UNIT_PATTERN + r"(?![A-Za-z])"
 )
-SUPERSCRIPT_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
+SUPERSCRIPT_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+")
 SENTENCE_RE = re.compile(r"\[([ST]\d+)\]")
 
 
@@ -93,8 +95,13 @@ def read_jsonl(path: Path) -> List[Dict[str, Any]]:
 
 
 def write_text(path: Path, content: str) -> None:
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    with temporary.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(content)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -150,6 +157,45 @@ def marker_ids(text: str, prefix: str) -> List[str]:
     return [item for item in SENTENCE_RE.findall(text) if item.startswith(prefix)]
 
 
+def sentence_texts(text: str, prefix: str) -> Dict[str, str]:
+    matches = [match for match in SENTENCE_RE.finditer(text) if match.group(1).startswith(prefix)]
+    result: Dict[str, str] = {}
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        result[match.group(1)] = text[match.end():end].strip()
+    return result
+
+
+def valid_marker_sequence(text: str, prefix: str) -> bool:
+    markers = marker_ids(text, prefix)
+    expected = [f"{prefix}{index}" for index in range(1, len(markers) + 1)]
+    contents = sentence_texts(text, prefix)
+    return markers == expected and bool(markers) and all(contents.get(marker, "").strip() for marker in markers)
+
+
+def normalized_text(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"\[S\d+\]", "", text)).strip()
+
+
+def count_term(text: str, term: str) -> int:
+    if not term:
+        return 0
+    pattern = r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])"
+    return len(re.findall(pattern, text, flags=re.IGNORECASE))
+
+
+def review_hash(segment: Dict[str, Any], glossary: Dict[str, Any]) -> str:
+    payload = {
+        "id": segment.get("id"),
+        "source": segment.get("source"),
+        "translation": segment.get("translation"),
+        "alignment": segment.get("alignment"),
+        "glossary": glossary,
+    }
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def counter_delta(expected: Iterable[str], actual: Iterable[str]) -> Tuple[Dict[str, int], Dict[str, int]]:
     expected_counter = Counter(expected)
     actual_counter = Counter(actual)
@@ -170,8 +216,8 @@ def audit_token_family(
     expected = list(extractor(source))
     actual = list(extractor(translation))
     if normalize:
-        expected = [re.sub(r"\s+", "", token) for token in expected]
-        actual = [re.sub(r"\s+", "", token) for token in actual]
+        expected = [re.sub(r"\s+", "", token).replace("−", "-").replace("µ", "μ") for token in expected]
+        actual = [re.sub(r"\s+", "", token).replace("−", "-").replace("µ", "μ") for token in actual]
     missing, extra = counter_delta(expected, actual)
     if missing or extra:
         add_issue(
@@ -180,6 +226,14 @@ def audit_token_family(
             f"源文与译文 token 不一致；缺少={missing}，新增={extra}",
             segment_id,
         )
+
+
+def order_exception_allowed(segment: Dict[str, Any], family: str) -> bool:
+    exceptions = segment.get("order_exceptions", {})
+    if not isinstance(exceptions, dict):
+        return False
+    item = exceptions.get(family)
+    return isinstance(item, dict) and item.get("reviewed") is True and isinstance(item.get("reason"), str) and bool(item.get("reason", "").strip())
 
 
 def exception_for(segment: Dict[str, Any], source_term: str, matched_alias: str) -> Optional[Dict[str, Any]]:
@@ -296,6 +350,19 @@ def validate_contract_value(
             add_issue(errors, "output_contract", f"{path} 的 enum 定义不是数组")
         elif value not in allowed:
             add_issue(errors, "output_contract", f"{path} 的值不在合同 enum 中")
+    unsupported = sorted({"$ref", "allOf", "anyOf", "oneOf", "not", "patternProperties"} & set(specification))
+    if unsupported:
+        add_issue(errors, "output_contract", f"{path} 含尚未支持的约束 {unsupported}，不能据此宣称完全验证")
+    if isinstance(value, str):
+        if isinstance(specification.get("minLength"), int) and len(value) < specification["minLength"]:
+            add_issue(errors, "output_contract", f"{path} 不满足 minLength")
+        if isinstance(specification.get("maxLength"), int) and len(value) > specification["maxLength"]:
+            add_issue(errors, "output_contract", f"{path} 不满足 maxLength")
+    if isinstance(value, list):
+        if isinstance(specification.get("minItems"), int) and len(value) < specification["minItems"]:
+            add_issue(errors, "output_contract", f"{path} 不满足 minItems")
+        if isinstance(specification.get("maxItems"), int) and len(value) > specification["maxItems"]:
+            add_issue(errors, "output_contract", f"{path} 不满足 maxItems")
     if isinstance(value, dict):
         required = specification.get("required", [])
         if not isinstance(required, list) or not all(isinstance(item, str) for item in required):
@@ -311,6 +378,10 @@ def validate_contract_value(
         for name, nested in properties.items():
             if name in value:
                 validate_contract_value(value[name], nested, f"{path}.{name}", errors)
+        if specification.get("additionalProperties") is False:
+            extras = sorted(set(value) - set(properties))
+            if extras:
+                add_issue(errors, "output_contract", f"{path} 含 additionalProperties:false 禁止的字段 {extras}")
     if isinstance(value, list) and "items" in specification:
         for index, item in enumerate(value):
             validate_contract_value(item, specification["items"], f"{path}[{index}]", errors)
@@ -364,6 +435,7 @@ def render_bilingual(
         "",
         f"- Case ID：`{case_id}`",
         f"- 运行状态：`{status}`",
+        f"- 段落计数：已译 {sum(item.get('status') == 'translated' for item in segments)}；草稿 {sum(item.get('status') == 'draft' for item in segments)}；待译 {sum(item.get('status') == 'pending' for item in segments)}；无法翻译 {sum(item.get('status') == 'untranslated' for item in segments)}",
         "- 说明：段号和句号均指向源文；公式、数字及引用按源文核对。",
         "",
         "## 来源",
@@ -376,7 +448,7 @@ def render_bilingual(
             "",
             "## 术语表",
             "",
-            "| 源术语 | 锁定译名 | 语义 | 状态 | 证据段 | 依据 |",
+            "| 源术语 | 目标译名 | 语义 | 状态 | 证据段 | 依据 |",
             "|---|---|---|---|---|---|",
         ]
     )
@@ -398,37 +470,44 @@ def render_bilingual(
     lines.extend(["", "## 逐段对照", ""])
     for segment in segments:
         segment_id = str(segment.get("id", "UNKNOWN"))
+        segment_status = str(segment.get("status", "pending"))
         locator = segment.get("locator") if isinstance(segment.get("locator"), dict) else {}
         lines.extend(
             [
-                f"### {segment_id} · {segment.get('kind', 'other')} · {locator_text(locator)}",
+                f"### {segment_id} · {segment.get('kind', 'other')} · {locator_text(locator)} · {segment_status}",
                 "",
                 "**Source / 原文**",
                 "",
                 str(segment.get("source", "")),
                 "",
-                "**Target / 译文**",
-                "",
             ]
         )
-        translation = segment.get("translation")
-        if segment.get("status") == "translated" and isinstance(translation, str) and translation.strip():
-            lines.append(translation)
+        translation = segment.get("translation") if isinstance(segment.get("translation"), str) else ""
+        if segment_status == "translated" and translation.strip():
+            lines.extend(["**Target / 正式译文**", "", translation, ""])
+        elif segment_status == "draft" and translation.strip():
+            lines.extend(["**Draft / 草稿（尚未复核，不作为最终译文）**", "", translation, ""])
         else:
-            lines.append("【未译；见本段不确定性】")
+            label = "待翻译" if segment_status == "pending" else "无法可靠翻译"
+            lines.extend([f"**{label}**", ""])
         alignment = segment.get("alignment") if isinstance(segment.get("alignment"), dict) else {}
-        lines.extend(
-            [
-                "",
-                f"**句级对应**：{alignment_text(alignment) or '未建立'}",
-                "",
-                f"**译法依据**：{segment.get('rationale') or '未提供'}",
-                "",
-            ]
-        )
+        lines.extend(["**逐句相邻对照**", ""])
+        source_sentences = sentence_texts(str(segment.get("source", "")), "S")
+        target_sentences = sentence_texts(translation, "T")
+        if alignment and translation.strip() and segment_status in {"translated", "draft"}:
+            for source_marker, targets in alignment.items():
+                target_list = [str(value) for value in targets] if isinstance(targets, list) else []
+                lines.append(f"- `{source_marker} → {', '.join(target_list)}`")
+                lines.append(f"  - 原文：{source_sentences.get(source_marker, '未找到源句')}")
+                for target_marker in target_list:
+                    lines.append(f"  - 译文 `{target_marker}`：{target_sentences.get(target_marker, '未找到译句')}")
+            lines.append("")
+        else:
+            lines.extend(["未建立；该段不能标为完整翻译。", ""])
+        lines.extend([f"**译法依据**：{segment.get('rationale') or '未提供'}", ""])
         segment_uncertainty = string_list(segment.get("uncertainty"))
         if segment_uncertainty:
-            lines.extend(["**不确定性**：" + "；".join(segment_uncertainty), ""])
+            lines.extend(["**本段状态与不确定性**：" + "；".join(segment_uncertainty), ""])
     lines.extend(["## 汇总不确定性", ""])
     if uncertainty:
         lines.extend(f"- {item}" for item in uncertainty)
@@ -460,11 +539,16 @@ def audit_segments(
         if not isinstance(kind, str) or kind not in ALLOWED_KINDS:
             add_issue(errors, "kind", f"未知或缺失的段类型：{kind!r}", segment_id)
         locator = segment.get("locator")
-        if not isinstance(locator, dict) or not any(
-            locator.get(key) is not None for key in ("pages", "section", "paragraph", "field")
-        ):
-            add_issue(errors, "locator", "缺少页码、章节、段落或字段定位", segment_id)
-        elif "pages" in locator:
+        locator_valid = isinstance(locator, dict) and any(
+            (isinstance(locator.get(key), list) and bool(locator.get(key))) or
+            (isinstance(locator.get(key), str) and bool(locator.get(key).strip())) or
+            (isinstance(locator.get(key), int) and not isinstance(locator.get(key), bool))
+            for key in ("pages", "section", "paragraph", "field")
+        )
+        if not locator_valid:
+            add_issue(errors, "locator", "缺少非空页码、章节、段落或字段定位", segment_id)
+            locator = {}
+        if isinstance(locator, dict) and "pages" in locator:
             pages = locator["pages"]
             if not isinstance(pages, list) or not pages or not all(
                 isinstance(page, int) and not isinstance(page, bool) and page > 0 for page in pages
@@ -475,25 +559,24 @@ def audit_segments(
         if not isinstance(source, str) or not source.strip():
             add_issue(errors, "source", "源文为空或不是字符串", segment_id)
             source = ""
+        source_markers = marker_ids(source, "S")
+        if not valid_marker_sequence(source, "S"):
+            add_issue(errors, "sentence_markers", "源句号必须从 S1 连续递增且每句含非空文本", segment_id)
         status = segment.get("status")
         if not isinstance(status, str) or status not in ALLOWED_SEGMENT_STATUS:
             add_issue(errors, "status", f"未知或缺失的段状态：{status!r}", segment_id)
             status = "pending"
-        segment_uncertainty = string_list(segment.get("uncertainty"))
-        if not isinstance(segment.get("uncertainty"), list) or not all(
-            isinstance(item, str) for item in segment.get("uncertainty", [])
-        ):
-            add_issue(errors, "uncertainty", "uncertainty 必须为字符串数组", segment_id)
+        raw_uncertainty = segment.get("uncertainty", [])
+        if not isinstance(raw_uncertainty, list) or not all(isinstance(item, str) and item.strip() for item in raw_uncertainty):
+            add_issue(errors, "uncertainty", "uncertainty 必须为非空字符串数组", segment_id)
+        segment_uncertainty = string_list(raw_uncertainty)
         for item in segment_uncertainty:
             unresolved.append(f"{segment_id}：{item}")
 
-        translation = segment.get("translation")
-        if translation is None:
-            translation = ""
+        translation = segment.get("translation", "")
         if not isinstance(translation, str):
             add_issue(errors, "translation", "译文必须为字符串", segment_id)
             translation = ""
-
         term_exceptions = segment.get("term_exceptions", [])
         if not isinstance(term_exceptions, list):
             add_issue(errors, "term_exceptions", "term_exceptions 必须为对象数组", segment_id)
@@ -506,53 +589,8 @@ def audit_segments(
                     add_issue(errors, "term_exceptions", "术语例外必须含 source_term 和非空 reason", segment_id)
                 if "reviewed" in exception and not isinstance(exception["reviewed"], bool):
                     add_issue(errors, "term_exceptions", "术语例外 reviewed 必须为布尔值", segment_id)
-
-        if status != "translated":
-            if translation.strip():
-                add_issue(errors, "translation", "非 translated 段含有未核验草稿；双语主稿不得将其作为正式译文", segment_id)
-            if not segment_uncertainty:
-                message = f"{segment_id}：段状态为 {status}，但未说明未完成原因。"
-                unresolved.append(message)
-                add_issue(warnings, "incomplete_reason", message, segment_id)
-            continue
-        if not translation.strip():
-            add_issue(errors, "translation", "已标记 translated 但译文为空", segment_id)
-            continue
-        rationale = segment.get("rationale")
-        if not isinstance(rationale, str) or not rationale.strip():
-            add_issue(errors, "rationale", "已译段缺少译法依据", segment_id)
-
-        source_markers = marker_ids(source, "S")
-        target_markers = marker_ids(translation, "T")
-        if not source_markers or len(source_markers) != len(set(source_markers)):
-            add_issue(errors, "sentence_markers", "源句号为缺失或重复", segment_id)
-        if not target_markers or len(target_markers) != len(set(target_markers)):
-            add_issue(errors, "sentence_markers", "译文句号为缺失或重复", segment_id)
-        alignment = segment.get("alignment")
-        if not isinstance(alignment, dict):
-            add_issue(errors, "alignment", "alignment 必须为对象", segment_id)
-            alignment = {}
-        if set(alignment) != set(source_markers):
-            add_issue(errors, "alignment", "alignment 键未恰好覆盖全部源句号", segment_id)
-        aligned_targets: List[str] = []
-        for source_marker, targets in alignment.items():
-            if not isinstance(targets, list) or not targets or not all(
-                isinstance(target, str) for target in targets
-            ):
-                add_issue(errors, "alignment", f"{source_marker} 的目标句号必须为非空字符串数组", segment_id)
-            else:
-                aligned_targets.extend(targets)
-        if set(aligned_targets) != set(target_markers):
-            add_issue(errors, "alignment", "目标句号未恰好覆盖全部译文句号", segment_id)
-        for source_marker, targets in alignment.items():
-            if isinstance(targets, list) and len(targets) != len(set(targets)):
-                add_issue(errors, "alignment", f"{source_marker} 内重复映射同一目标句号", segment_id)
-
-        audit_token_family(segment_id, "numbers", source, translation, NUMBER_RE.findall, errors)
-        audit_token_family(segment_id, "citations", source, translation, CITATION_RE.findall, errors, normalize=True)
-        audit_token_family(segment_id, "math", source, translation, MATH_RE.findall, errors)
-        audit_token_family(segment_id, "units", source, translation, UNIT_RE.findall, errors, normalize=True)
-        audit_token_family(segment_id, "superscripts", source, translation, SUPERSCRIPT_RE.findall, errors)
+                if "occurrences" in exception and (not isinstance(exception["occurrences"], int) or isinstance(exception["occurrences"], bool) or exception["occurrences"] < 1):
+                    add_issue(errors, "term_exceptions", "术语例外 occurrences 必须为正整数", segment_id)
 
         protected = segment.get("protected", [])
         if not isinstance(protected, list):
@@ -564,9 +602,60 @@ def audit_segments(
                 continue
             if token not in source:
                 add_issue(errors, "protected", "受保护 token 不在源文中", segment_id, token)
-            if token not in translation:
-                add_issue(errors, "protected", "译文未逐字保留受保护 token", segment_id, token)
 
+        if status in {"pending", "untranslated"}:
+            if translation.strip():
+                add_issue(errors, "translation", "pending/untranslated 段不得含正式或草稿译文；未核验草稿应标为 draft", segment_id)
+            if not segment_uncertainty:
+                message = f"{segment_id}：段状态为 {status}，但未说明未完成原因。"
+                unresolved.append(message)
+                add_issue(warnings, "incomplete_reason", message, segment_id)
+            continue
+        if not translation.strip():
+            add_issue(errors, "translation", f"状态为 {status} 但译文为空", segment_id)
+            continue
+        rationale = segment.get("rationale")
+        if status == "translated" and (not isinstance(rationale, str) or not rationale.strip()):
+            add_issue(errors, "rationale", "正式译文段缺少简洁译法依据", segment_id)
+
+        target_markers = marker_ids(translation, "T")
+        if not valid_marker_sequence(translation, "T"):
+            add_issue(errors, "sentence_markers", "译文句号必须从 T1 连续递增且每句含非空文本", segment_id)
+        alignment = segment.get("alignment")
+        if not isinstance(alignment, dict):
+            add_issue(errors, "alignment", "alignment 必须为对象", segment_id)
+            alignment = {}
+        if set(alignment) != set(source_markers):
+            add_issue(errors, "alignment", "alignment 键未恰好覆盖全部源句号", segment_id)
+        aligned_targets: List[str] = []
+        for source_marker, targets in alignment.items():
+            if not isinstance(targets, list) or not targets or not all(isinstance(target, str) for target in targets):
+                add_issue(errors, "alignment", f"{source_marker} 的目标句号必须为非空字符串数组", segment_id)
+            else:
+                aligned_targets.extend(targets)
+                if len(targets) != len(set(targets)):
+                    add_issue(errors, "alignment", f"{source_marker} 内重复映射同一目标句号", segment_id)
+        if set(aligned_targets) != set(target_markers):
+            add_issue(errors, "alignment", "目标句号未恰好覆盖全部译文句号", segment_id)
+
+        audit_token_family(segment_id, "numbers", source, translation, NUMBER_RE.findall, errors)
+        source_numbers = NUMBER_RE.findall(source)
+        target_numbers = NUMBER_RE.findall(translation)
+        if Counter(source_numbers) == Counter(target_numbers) and source_numbers != target_numbers and not order_exception_allowed(segment, "numbers"):
+            add_issue(errors, "number_order", "数字仅发生顺序交换；须恢复数值与对象的对应或记录明确复核例外", segment_id)
+        audit_token_family(segment_id, "citations", source, translation, CITATION_RE.findall, errors, normalize=True)
+        audit_token_family(segment_id, "math", source, translation, MATH_RE.findall, errors)
+        audit_token_family(segment_id, "units", source, translation, UNIT_RE.findall, errors, normalize=True)
+        source_units = [re.sub(r"\s+", "", item).replace("−", "-").replace("µ", "μ") for item in UNIT_RE.findall(source)]
+        target_units = [re.sub(r"\s+", "", item).replace("−", "-").replace("µ", "μ") for item in UNIT_RE.findall(translation)]
+        if Counter(source_units) == Counter(target_units) and source_units != target_units and not order_exception_allowed(segment, "units"):
+            add_issue(errors, "unit_order", "数值单位仅发生顺序交换；须核对数值与对象的绑定", segment_id)
+        audit_token_family(segment_id, "superscripts", source, translation, SUPERSCRIPT_RE.findall, errors)
+        for token in protected:
+            if isinstance(token, str) and token and source.count(token) != translation.count(token):
+                add_issue(errors, "protected", "受保护 token 出现次数不一致", segment_id, token)
+
+        candidates = []
         for entry in entries:
             if not isinstance(entry, dict):
                 continue
@@ -574,24 +663,49 @@ def audit_segments(
             target_term = entry.get("target_term")
             if not isinstance(source_term, str) or not isinstance(target_term, str):
                 continue
-            aliases = [source_term] + string_list(entry.get("aliases"))
-            matched = next((alias for alias in aliases if contains_term(source, alias)), None)
-            if matched is None or target_term.casefold() in translation.casefold():
+            evidence_ids = string_list(entry.get("source_ids"))
+            if evidence_ids and segment_id not in evidence_ids:
                 continue
-            exception = exception_for(segment, source_term, matched)
-            if exception:
-                if exception.get("reviewed") is not True:
-                    message = f"{segment_id}：术语 {source_term} 的例外尚未复核：{exception.get('reason', '')}"
+            aliases = [source_term] + string_list(entry.get("aliases"))
+            source_count = sum(count_term(source, alias) for alias in set(aliases))
+            if source_count:
+                candidates.append((entry, source_count))
+        if not candidates:
+            continue
+        grouped: Dict[str, List[Any]] = {}
+        for entry, source_count in candidates:
+            grouped.setdefault(str(entry.get("source_term")).casefold(), []).append((entry, source_count))
+        term_senses = segment.get("term_senses", {})
+        if not isinstance(term_senses, dict):
+            add_issue(errors, "terminology", "term_senses 必须为对象", segment_id)
+            term_senses = {}
+        sense_lookup = {str(key).casefold(): value for key, value in term_senses.items()}
+        for group in grouped.values():
+            selected = group
+            if len(group) > 1:
+                requested = sense_lookup.get(str(group[0][0].get("source_term")).casefold())
+                selected = [item for item in group if str(item[0].get("sense", "")).casefold() == str(requested).casefold()]
+                if requested is None or len(selected) != 1:
+                    message = f"{segment_id}：多义术语 {group[0][0].get('source_term')} 必须在 term_senses 选择唯一义项。"
                     unresolved.append(message)
-                    add_issue(warnings, "term_exception", message, segment_id, matched)
-            else:
-                add_issue(
-                    errors,
-                    "terminology",
-                    f"源文含 {matched!r}，译文未使用锁定译名 {target_term!r}；如属合理省略须记录例外",
-                    segment_id,
-                    matched,
-                )
+                    add_issue(warnings, "terminology_sense", message, segment_id)
+                    continue
+            for entry, source_count in selected:
+                source_term = entry["source_term"]
+                target_term = entry["target_term"]
+                target_count = count_term(translation, target_term)
+                matched_alias = next((alias for alias in [source_term] + string_list(entry.get("aliases")) if contains_term(source, alias)), source_term)
+                exception = exception_for(segment, source_term, matched_alias)
+                waived = 0
+                if exception:
+                    raw_waived = exception.get("occurrences", source_count)
+                    waived = raw_waived if isinstance(raw_waived, int) and not isinstance(raw_waived, bool) and raw_waived > 0 else 0
+                    if exception.get("reviewed") is not True:
+                        message = f"{segment_id}：术语 {source_term} 的例外尚未复核：{exception.get('reason', '')}"
+                        unresolved.append(message)
+                        add_issue(warnings, "term_exception", message, segment_id, matched_alias)
+                if target_count + waived < source_count:
+                    add_issue(errors, "terminology", f"源术语 {matched_alias!r} 出现 {source_count} 次，目标译名 {target_term!r} 仅出现 {target_count} 次；合理省略须记录带次数的复核例外", segment_id, matched_alias)
     return errors, warnings, unresolved
 
 
@@ -618,6 +732,8 @@ def audit_glossary(
         source_term = entry.get("source_term")
         target_term = entry.get("target_term")
         sense = entry.get("sense", "")
+        if not isinstance(sense, str) or not sense.strip():
+            add_issue(errors, "glossary", f"术语 {source_term} 缺少非空 sense；多义词必须分义项")
         if not isinstance(source_term, str) or not source_term.strip():
             add_issue(errors, "glossary", f"术语条目 {index} 缺少 source_term")
             continue
@@ -670,15 +786,22 @@ def audit_glossary(
     return errors, warnings, unresolved, entries, changes
 
 
-REVIEW_CHECKS = {"terminology", "anaphora", "negation", "qualification", "causality", "cross_references"}
+REVIEW_CHECKS = {
+    "completeness", "terminology", "anaphora", "negation", "qualification",
+    "causality", "comparison", "modality", "cross_references", "number_object_relation",
+}
 
 
 def audit_coverage_and_review(
-    base: Dict[str, Any], segments: List[Dict[str, Any]]
+    base: Dict[str, Any], segments: List[Dict[str, Any]], glossary: Dict[str, Any], source_map: Optional[Dict[str, Any]]
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str], Dict[str, Any], Dict[str, Any]]:
     errors: List[Dict[str, Any]] = []
     warnings: List[Dict[str, Any]] = []
     unresolved: List[str] = []
+    out_of_scope_ids = {
+        block.get("id") for block in (source_map or {}).get("blocks", [])
+        if isinstance(block, dict) and block.get("in_scope") is False
+    } if isinstance(source_map, dict) else set()
     coverage_value = base.get("coverage")
     coverage = dict(coverage_value) if isinstance(coverage_value, dict) else {}
     if not isinstance(coverage_value, dict):
@@ -712,6 +835,8 @@ def audit_coverage_and_review(
                 continue
             if not isinstance(block.get("reason"), str) or not block.get("reason", "").strip():
                 add_issue(errors, "coverage", f"排除块 {index} 缺少 reason")
+            if block.get("source_block_id") in out_of_scope_ids:
+                continue
             block_pages = block.get("pages")
             if not isinstance(block_pages, list) or not block_pages or not all(
                 isinstance(page, int) and not isinstance(page, bool) and page > 0 for page in block_pages
@@ -743,25 +868,61 @@ def audit_coverage_and_review(
     review_value = base.get("semantic_review")
     review = dict(review_value) if isinstance(review_value, dict) else {}
     has_translated = any(segment.get("status") == "translated" for segment in segments)
-    if has_translated:
-        if not isinstance(review_value, dict) or review.get("completed") is not True:
-            message = "已有译文但 semantic_review.completed 尚未确认为 true。"
-            unresolved.append(message)
+    reviewed_value = review.get("reviewed_segment_ids", [])
+    if not isinstance(reviewed_value, list) or not all(isinstance(item, str) and item for item in reviewed_value):
+        add_issue(errors, "semantic_review", "reviewed_segment_ids 必须为非空字符串数组")
+        reviewed_value = []
+    if len(reviewed_value) != len(set(reviewed_value)):
+        add_issue(errors, "semantic_review", "reviewed_segment_ids 不得重复")
+    expected_review = {
+        segment.get("id") for segment in segments
+        if segment.get("status") == "translated" and isinstance(segment.get("id"), str)
+    }
+    unknown_review = sorted(set(reviewed_value) - expected_review)
+    if unknown_review:
+        add_issue(errors, "semantic_review", f"复核记录含未知或非正式译文段号：{unknown_review}")
+    hashes = review.get("reviewed_segment_hashes", {})
+    if not isinstance(hashes, dict):
+        add_issue(errors, "semantic_review", "reviewed_segment_hashes 必须为对象")
+        hashes = {}
+    current_hashes = {
+        segment["id"]: review_hash(segment, glossary) for segment in segments
+        if segment.get("status") == "translated" and isinstance(segment.get("id"), str)
+    }
+    stale = sorted(key for key in set(hashes) & set(current_hashes) if hashes.get(key) != current_hashes[key])
+    if has_translated and review.get("completed") is not True:
+        message = "已有正式译文但语义复核尚未完成；当前结果只能作为部分交付。"
+        unresolved.append(message)
+        add_issue(warnings, "semantic_review", message)
+    if stale:
+        message = f"以下段在复核后修改了译文、对齐或术语表，旧复核已失效：{stale}"
+        unresolved.append(message)
+        if review.get("completed") is True:
+            add_issue(errors, "semantic_review", message)
+        else:
             add_issue(warnings, "semantic_review", message)
-        reviewed_value = review.get("reviewed_segment_ids")
-        if not isinstance(reviewed_value, list) or not all(isinstance(item, str) for item in reviewed_value):
-            add_issue(errors, "semantic_review", "reviewed_segment_ids 必须为字符串数组")
-            reviewed_value = []
-        expected_review = {
-            segment.get("id")
-            for segment in segments
-            if segment.get("status") == "translated" and isinstance(segment.get("id"), str)
-        }
+    if has_translated and review.get("completed") is True:
         missing_review = sorted(expected_review - set(reviewed_value))
         if missing_review:
             add_issue(errors, "semantic_review", f"以下已译段未完成语义复核：{missing_review}")
-        checks = set(string_list(review.get("checks")))
-        not_applicable = set(string_list(review.get("not_applicable", [])))
+        missing_hashes = sorted(expected_review - set(hashes))
+        if missing_hashes:
+            add_issue(errors, "semantic_review", f"以下已译段缺少内容哈希复核记录：{missing_hashes}")
+        if set(reviewed_value) != set(hashes):
+            add_issue(errors, "semantic_review", "reviewed_segment_ids 与 reviewed_segment_hashes 的键集合不一致")
+        checks_value = review.get("checks")
+        na_value = review.get("not_applicable", [])
+        if not isinstance(checks_value, list) or not all(isinstance(item, str) for item in checks_value):
+            add_issue(errors, "semantic_review", "checks 必须为字符串数组")
+            checks_value = []
+        if not isinstance(na_value, list) or not all(isinstance(item, str) for item in na_value):
+            add_issue(errors, "semantic_review", "not_applicable 必须为字符串数组")
+            na_value = []
+        checks = set(checks_value)
+        not_applicable = set(na_value)
+        overlap = sorted(checks & not_applicable)
+        if overlap:
+            add_issue(errors, "semantic_review", f"checks 与 not_applicable 不得重叠：{overlap}")
         missing_checks = sorted(REVIEW_CHECKS - checks - not_applicable)
         if missing_checks:
             message = f"语义复核未覆盖检查项：{missing_checks}"
@@ -770,16 +931,153 @@ def audit_coverage_and_review(
     return errors, warnings, unresolved, coverage, review
 
 
+def audit_source_map(
+    source_map: Optional[Dict[str, Any]],
+    segments: List[Dict[str, Any]],
+    coverage: Dict[str, Any],
+    case_id: str,
+    source_info: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[str]]:
+    errors: List[Dict[str, Any]] = []
+    warnings: List[Dict[str, Any]] = []
+    unresolved: List[str] = []
+    if not isinstance(source_map, dict):
+        message = "未提供 source-map.json；只能做自报覆盖检查，不能宣称源块闭环完整。"
+        unresolved.append(message)
+        add_issue(warnings, "source_map", message)
+        return errors, warnings, unresolved
+    if source_map.get("schema_version") != "literature-translation-source-map/v2":
+        add_issue(errors, "source_map", "source-map schema_version 必须为 literature-translation-source-map/v2")
+    if source_map.get("case_id") != case_id:
+        add_issue(errors, "source_map", "source-map 与 case.json 的 case_id 不一致")
+    blocks_value = source_map.get("blocks")
+    if not isinstance(blocks_value, list) or not blocks_value:
+        add_issue(errors, "source_map", "source-map.blocks 必须为非空数组")
+        return errors, warnings, unresolved
+    blocks: Dict[str, Dict[str, Any]] = {}
+    for index, block in enumerate(blocks_value, 1):
+        if not isinstance(block, dict) or not isinstance(block.get("id"), str) or not block.get("id", "").strip():
+            add_issue(errors, "source_map", f"源块 {index} 缺少非空 id")
+            continue
+        block_id = block["id"]
+        if block_id in blocks:
+            add_issue(errors, "source_map", f"源块 id 重复：{block_id}")
+            continue
+        if not isinstance(block.get("text"), str) or not block.get("text", "").strip():
+            add_issue(errors, "source_map", f"源块 {block_id} 缺少 text")
+        expected_hash = hashlib.sha256(normalized_text(str(block.get("text", ""))).encode("utf-8")).hexdigest()
+        if block.get("text_sha256") != expected_hash:
+            add_issue(errors, "source_map", f"源块 {block_id} 的规范化文本哈希不匹配")
+        blocks[block_id] = block
+    required = {key for key, block in blocks.items() if block.get("in_scope") is True}
+    out_of_scope = {key for key, block in blocks.items() if block.get("in_scope") is False}
+    if not required:
+        add_issue(errors, "source_map", "没有 in_scope=true 的源块")
+    used: Dict[str, str] = {}
+    translated_used = set()
+    for segment in segments:
+        segment_id = str(segment.get("id", "UNKNOWN"))
+        ids_value = segment.get("source_block_ids")
+        if not isinstance(ids_value, list) or not ids_value or not all(isinstance(item, str) and item for item in ids_value):
+            add_issue(errors, "source_map", f"段 {segment_id} 必须含非空 source_block_ids 字符串数组", segment_id)
+            continue
+        if len(ids_value) != len(set(ids_value)):
+            add_issue(errors, "source_map", f"段 {segment_id} 内源块 id 重复", segment_id)
+        if segment.get("status") == "translated":
+            translated_used.update(item for item in ids_value if item in blocks)
+        for block_id in ids_value:
+            block = blocks.get(block_id)
+            if block is None:
+                add_issue(errors, "source_map", f"段 {segment_id} 引用未知源块 {block_id}", segment_id)
+                continue
+            if block_id in out_of_scope:
+                add_issue(errors, "source_map", f"段 {segment_id} 不应翻译任务范围外源块 {block_id}", segment_id)
+            if block_id in used:
+                add_issue(errors, "source_map", f"源块 {block_id} 同时分配给 {used[block_id]} 与 {segment_id}", segment_id)
+            else:
+                used[block_id] = segment_id
+        known = [blocks[item] for item in ids_value if item in blocks]
+        if known:
+            expected_source = normalized_text(" ".join(str(block.get("text", "")) for block in known))
+            actual_source = normalized_text(str(segment.get("source", "")))
+            if expected_source != actual_source:
+                add_issue(errors, "source_map", f"段 {segment_id} 的源文与所引用源块规范化文本不一致", segment_id)
+            expected_pages_set = set()
+            for block in known:
+                block_pages = block.get("pages", [])
+                if not isinstance(block_pages, list):
+                    add_issue(errors, "source_map", f"源块 {block.get('id')} 的 pages 必须为数组", segment_id)
+                    continue
+                expected_pages_set.update(page for page in block_pages if isinstance(page, int) and not isinstance(page, bool))
+            expected_pages = sorted(expected_pages_set)
+            locator = segment.get("locator") if isinstance(segment.get("locator"), dict) else {}
+            actual_pages = sorted(locator.get("pages", [])) if isinstance(locator.get("pages"), list) else []
+            if expected_pages != actual_pages:
+                add_issue(errors, "source_map", f"段 {segment_id} 的页码与源块页码并集不一致", segment_id)
+            document_ids = {block.get("document_id") for block in known}
+            if len(document_ids) == 1 and segment.get("document_id") not in document_ids:
+                add_issue(errors, "source_map", f"段 {segment_id} 的 document_id 与源块不一致", segment_id)
+    excluded_value = coverage.get("excluded_blocks", [])
+    excluded_value = excluded_value if isinstance(excluded_value, list) else []
+    excluded_ids = set()
+    for index, exclusion in enumerate(excluded_value, 1):
+        if not isinstance(exclusion, dict):
+            continue
+        block_id = exclusion.get("source_block_id")
+        if block_id not in blocks:
+            add_issue(errors, "source_map", f"排除块 {index} 缺少有效 source_block_id")
+            continue
+        if block_id in excluded_ids:
+            add_issue(errors, "source_map", f"源块 {block_id} 被重复排除")
+        excluded_ids.add(block_id)
+        block = blocks[block_id]
+        if block_id in used:
+            add_issue(errors, "source_map", f"源块 {block_id} 同时被翻译和排除")
+        expected_hash = hashlib.sha256(normalized_text(str(block.get("text", ""))).encode("utf-8")).hexdigest()
+        if exclusion.get("text_sha256") != expected_hash:
+            add_issue(errors, "source_map", f"排除块 {block_id} 缺少匹配的原文哈希")
+        if block_id in required:
+            exclusion_type = exclusion.get("exclusion_type")
+            if exclusion_type not in {"repeated_header_footer", "duplicate", "non_text_decoration"}:
+                add_issue(errors, "source_map", f"任务内源块 {block_id} 的 exclusion_type 无依据")
+            if exclusion.get("verified") is not True:
+                add_issue(errors, "source_map", f"任务内源块 {block_id} 必须实际核实后才能排除")
+            if exclusion_type in {"repeated_header_footer", "duplicate"}:
+                same_text = sum(other.get("text_sha256") == block.get("text_sha256") for other in blocks.values())
+                if same_text < 2:
+                    add_issue(errors, "source_map", f"源块 {block_id} 没有重复文本证据，不能按 {exclusion_type} 排除")
+    missing = sorted(required - set(used) - excluded_ids)
+    extra_exclusions = sorted(excluded_ids - required - out_of_scope)
+    if missing:
+        add_issue(errors, "source_map", f"任务内源块未进入译文或有依据排除：{missing}")
+    if extra_exclusions:
+        add_issue(errors, "source_map", f"排除记录引用未知范围：{extra_exclusions}")
+    coverage["expected_source_blocks"] = len(required)
+    coverage["assigned_source_blocks"] = len(set(used) & required)
+    coverage["translated_source_blocks"] = len(translated_used & required)
+    coverage["excluded_source_blocks"] = len(excluded_ids & required)
+    coverage["coverage_basis"] = "extracted source_block_id closure; visual/layout review remains separate"
+    documents = source_map.get("documents", [])
+    if isinstance(documents, list):
+        actual_by_path = {item.get("path"): item.get("sha256") for item in source_info}
+        for document in documents:
+            if isinstance(document, dict) and actual_by_path.get(document.get("path")) != document.get("sha256"):
+                add_issue(errors, "source_map", f"文档 {document.get('document_id')} 与 --source 的实际文件哈希不一致")
+    return errors, warnings, unresolved
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", required=True, type=Path, help="实际 case.json")
     parser.add_argument("--segments", required=True, type=Path, help="段落级 JSONL")
     parser.add_argument("--glossary", required=True, type=Path, help="术语表 JSON")
     parser.add_argument("--result-base", type=Path, help="含原始合同字段的 JSON 对象")
+    parser.add_argument("--source-map", type=Path, help="translation_io.py prepare 生成的源块清单")
     parser.add_argument("--source", required=True, action="append", type=Path, help="实际阅读材料，可重复")
     parser.add_argument("--output-dir", required=True, type=Path, help="最终输出目录")
     args = parser.parse_args(argv)
 
+    case_id: Optional[str] = None
     try:
         case = read_json(args.case)
         case_id = case.get("case_id")
@@ -788,6 +1086,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         segments = read_jsonl(args.segments)
         glossary = read_json(args.glossary)
         base = read_json(args.result_base) if args.result_base else {}
+        source_map = read_json(args.source_map) if args.source_map else None
         source_info = [file_info(path) for path in args.source]
         input_manifest = {
             "case": file_info(args.case),
@@ -797,8 +1096,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         }
         if args.result_base:
             input_manifest["result_base"] = file_info(args.result_base)
+        if args.source_map:
+            input_manifest["source_map"] = file_info(args.source_map)
     except InputError as exc:
         print(f"输入错误：{exc}", file=sys.stderr)
+        try:
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            failure: Dict[str, Any] = {
+                "status": "unable_to_determine",
+                "status_reason": f"输入或来源不可用：{exc}",
+                "translation": [],
+                "glossary": [],
+                "sources": [],
+                "uncertainty": [str(exc)],
+                "change_records": [],
+            }
+            if case_id:
+                failure["case_id"] = case_id
+            write_json(args.output_dir / "audit.json", {
+                "schema_version": "literature-translation-audit/v2",
+                "tool_version": VERSION,
+                "status": "unable_to_determine",
+                "errors": [{"check": "input", "message": str(exc)}],
+                "warnings": [],
+            })
+            write_json(args.output_dir / "result.json", failure)
+        except OSError as output_exc:
+            print(f"输出错误：{output_exc}", file=sys.stderr)
         return 1
 
     segment_ids = {segment.get("id") for segment in segments if isinstance(segment.get("id"), str)}
@@ -807,10 +1131,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     segment_errors, segment_warnings, segment_unresolved = audit_segments(segments, entries)
     coverage_errors, coverage_warnings, coverage_unresolved, coverage, semantic_review = audit_coverage_and_review(
-        base, segments
+        base, segments, glossary, source_map
     )
-    errors = glossary_errors + segment_errors + coverage_errors
-    warnings = glossary_warnings + segment_warnings + coverage_warnings
+    map_errors, map_warnings, map_unresolved = audit_source_map(
+        source_map, segments, coverage, case_id, source_info
+    )
+    errors = glossary_errors + segment_errors + coverage_errors + map_errors
+    warnings = glossary_warnings + segment_warnings + coverage_warnings + map_warnings
 
     result = dict(base)
     if "case_id" in result and result["case_id"] != case_id:
@@ -851,7 +1178,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     result["change_records"] = base_changes + changes
     result["input_manifest"] = input_manifest
 
-    unresolved = unique_strings(base_uncertainty + glossary_unresolved + segment_unresolved + coverage_unresolved)
+    unresolved = unique_strings(base_uncertainty + glossary_unresolved + segment_unresolved + coverage_unresolved + map_unresolved)
     translated_count = sum(segment.get("status") == "translated" for segment in segments)
     untranslated_count = sum(segment.get("status") == "untranslated" for segment in segments)
     if not errors and not warnings and not unresolved and translated_count == len(segments):
@@ -885,7 +1212,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         "segments_total": len(segments),
         "segments_translated": translated_count,
         "segments_pending": sum(segment.get("status") == "pending" for segment in segments),
+        "segments_draft": sum(segment.get("status") == "draft" for segment in segments),
         "segments_untranslated": untranslated_count,
+        "source_blocks_expected": coverage.get("expected_source_blocks"),
+        "source_blocks_assigned": coverage.get("assigned_source_blocks"),
+        "source_blocks_translated": coverage.get("translated_source_blocks"),
         "glossary_entries": len(entries),
         "glossary_locked": sum(entry.get("status") == "locked" for entry in entries if isinstance(entry, dict)),
         "source_sentences": sum(len(marker_ids(str(segment.get("source", "")), "S")) for segment in segments),
@@ -894,25 +1225,34 @@ def main(argv: Optional[List[str]] = None) -> int:
         "warnings": len(warnings),
     }
     result["audit_summary"] = summary
+    generation_payload = json.dumps({"translation": segments, "glossary": entries, "inputs": input_manifest}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    generation_id = hashlib.sha256(generation_payload.encode("utf-8")).hexdigest()
+    result["generation_id"] = generation_id
 
     contract_error_start = len(errors)
     contract = case.get("output_contract")
     contract_fields = parse_contract(contract)
     if contract is not None and not isinstance(contract, (dict, list)):
         add_issue(errors, "output_contract", "不支持的 output_contract 顶层类型")
-    if isinstance(contract, dict):
-        required_top = contract.get("required", [])
-        if isinstance(required_top, list):
-            for field in required_top:
-                if isinstance(field, str) and field not in result:
-                    add_issue(errors, "output_contract", f"缺少合同必填字段：{field}")
-        elif required_top:
-            add_issue(errors, "output_contract", "合同 required 必须为字符串数组")
-    for field, specification in contract_fields.items():
-        if field not in result:
-            add_issue(errors, "output_contract", f"缺少原始 output_contract 字段：{field}")
-        else:
-            validate_contract_value(result[field], specification, field, errors)
+    if isinstance(contract, dict) and isinstance(contract.get("properties"), dict):
+        for field in contract["properties"]:
+            if field not in result:
+                add_issue(errors, "output_contract", f"缺少原始 output_contract 字段：{field}")
+        validate_contract_value(result, contract, "result", errors)
+    else:
+        if isinstance(contract, dict):
+            required_top = contract.get("required", [])
+            if isinstance(required_top, list):
+                for field in required_top:
+                    if isinstance(field, str) and field not in result:
+                        add_issue(errors, "output_contract", f"缺少合同必填字段：{field}")
+            elif required_top:
+                add_issue(errors, "output_contract", "合同 required 必须为字符串数组")
+        for field, specification in contract_fields.items():
+            if field not in result:
+                add_issue(errors, "output_contract", f"缺少原始 output_contract 字段：{field}")
+            else:
+                validate_contract_value(result[field], specification, field, errors)
     if len(errors) > contract_error_start:
         status = "partial"
         result["status"] = status
@@ -927,8 +1267,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     summary["warnings"] = len(warnings)
     result["audit_summary"] = summary
     audit = {
-        "schema_version": "literature-translation-audit/v1",
+        "schema_version": "literature-translation-audit/v2",
         "tool_version": VERSION,
+        "generation_id": generation_id,
         "case_id": case_id,
         "status": status,
         "summary": summary,
@@ -941,6 +1282,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     structured = {
         "case_id": case_id,
         "status": status,
+        "generation_id": generation_id,
         "translation": result["translation"],
         "glossary": result["glossary"],
         "sources": result["sources"],
