@@ -9,13 +9,14 @@
 - Attempt / Job：均为 `null`，尚未创建。
 - 资源 ZIP SHA-256：`aa676582b937242353d97b7069008e4072fd329418d4486b2b8734bf71b53415`。
 - 正式 bundle / native trace SHA-256：均为 `null`，尚未生成。
-- 源码 commit：`null`；公开仓库读取和发布尚未完成。
+- 源码 commit：`4269aa07b870b056b0047d2465c32b539505ea25`；远端 `main` 与该 commit 一致，四个运行文件的远端 SHA-256 均已核验。
+- GitHub：<https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-01/literature-translation>。
 
 ## 逐次记录
 
 | 次序 | 版本 | Attempt | Job | ZIP SHA-256 | 正式状态 | 正式分数 | 处置 |
 |---|---|---:|---:|---|---|---|---:|---|
-| 尚未提交 | v1.0-bold-baseline | null | null | aa676582b937242353d97b7069008e4072fd329418d4486b2b8734bf71b53415 | 本地验证完成，外部发布/提交阻塞 | null | 验证 GitHub 与提交工具后再作为第一次候选 |
+| 尚未提交 | v1.0-bold-baseline | null | null | aa676582b937242353d97b7069008e4072fd329418d4486b2b8734bf71b53415 | 本地验证与 GitHub 发布完成，提交工具/凭据注入阻塞 | null | 核验 bundle 与 trace 后作为第一次候选 |
 
 ## 三次提交策略
 

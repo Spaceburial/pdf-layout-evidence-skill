@@ -13,14 +13,14 @@
   "best_attempt_id": null,
   "target_reached": false,
   "monitoring_stopped": true,
-  "stop_reason": "Blocked before first submission: public GitHub publication and submission tooling/credentials are unavailable in this session.",
+  "stop_reason": "Blocked before first submission: secure token injection and official submission bundle/trace generation remain unavailable.",
   "github_url": "https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-01/literature-translation",
-  "github_public_access_verified": false,
-  "source_commit": null,
+  "github_public_access_verified": true,
+  "source_commit": "4269aa07b870b056b0047d2465c32b539505ea25",
+  "remote_runtime_hashes_verified": true,
   "attempts": [],
   "blockers": [
-    "playground command is not available on PATH and PLAYGROUND_TOKEN is not present in the session environment.",
-    "Git clone with Schannel failed with SEC_E_NO_CREDENTIALS; OpenSSL retry failed with connection reset; direct curl returned network status 000.",
+    "playground command is not available on PATH and PLAYGROUND_TOKEN has not been securely injected into a submission process.",
     "No native submission trace or final ARM bundle has been generated."
   ],
   "local_validation": {
