@@ -1,0 +1,33 @@
+{
+  "schema_version": "literature-translation-monitoring-summary/v1",
+  "challenge_id": "product-arena-01-5a9928c1",
+  "target_score": 75.0,
+  "submission_limit": 3,
+  "submissions_used": 0,
+  "submissions_remaining": 3,
+  "selected_version": "v1.0-bold-baseline",
+  "resource_zip_sha256": "aa676582b937242353d97b7069008e4072fd329418d4486b2b8734bf71b53415",
+  "latest_attempt_id": null,
+  "latest_status": "not_submitted",
+  "best_valid_score": null,
+  "best_attempt_id": null,
+  "target_reached": false,
+  "monitoring_stopped": true,
+  "stop_reason": "Blocked before first submission: public GitHub publication and submission tooling/credentials are unavailable in this session.",
+  "github_url": "https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-01/literature-translation",
+  "github_public_access_verified": false,
+  "source_commit": null,
+  "attempts": [],
+  "blockers": [
+    "playground command is not available on PATH and PLAYGROUND_TOKEN is not present in the session environment.",
+    "Git clone with Schannel failed with SEC_E_NO_CREDENTIALS; OpenSSL retry failed with connection reset; direct curl returned network status 000.",
+    "No native submission trace or final ARM bundle has been generated."
+  ],
+  "local_validation": {
+    "synthetic_tests_passed": 22,
+    "synthetic_tests_total": 22,
+    "unpacked_positive_status": "success",
+    "unpacked_missing_source_exit_code": 1,
+    "official_cases_run": 0
+  }
+}
