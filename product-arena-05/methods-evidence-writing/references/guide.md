@@ -139,6 +139,17 @@ command=python train.py --config config.json --seed 7
 
 工作台账将学习率定位到 `config.json:/training/learning_rate`，将种子、基线和命令分别定位到 `run.log` 第 1—3 行；默认由 `result.sources[].output` 关联示意输出的对应句子，选择严格证据输出时再由 `mappings` 关联 `fact_ids`。结果状态为 `partial`，缺失条件进入 `uncertainty`，而不是补写常见硬件或重复次数。
 
+## 复现清单（合成示例）
+
+合同允许时，将已知复现条件压缩为清单，并保留来源映射；以下为合成示例而非实测记录：
+
+- 数据：Toy-1 v1.0，训练/测试样本数为 80/20（`config.json:/dataset`）。
+- 随机种子：7；对照：ToyBaseline-0.2（`run.log` 第 1—2 行）。
+- 材料记录命令：`python train.py --config config.json --seed 7`（`run.log` 第 3 行）；不得称为本次已执行。
+- 待确认：代码版本、运行环境、重复次数、数据获取与划分随机方式。
+
+清单只汇总关键复现条件，不替代连续正文。未知项同时进入 `uncertainty`，清单各项通过 `sources[].output` 或可选 `evidence.mappings` 关联最终位置。
+
 ## 自查与维护
 
 交付前重新读取稿件和 `result.json`，并在生成时重新读取 `evidence.json`；核对任务格式、六类覆盖、逐项来源、正文映射、数值、推导记录、确认项和修改差异。Office、幻灯片和可编辑图形必须同时检查真实 PDF/PNG 预览。适用边界是“只能写材料支持的事实”；材料之外的信息只能作为明确标注的待确认问题。维护修改应保持本说明、主指令与审计脚本一致，并用新的合成正向、缺失、冲突和不触发用例复测。

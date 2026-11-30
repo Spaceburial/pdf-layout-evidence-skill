@@ -275,6 +275,10 @@ def validate_static(failures):
         failures.append("domain-adaptive coverage rule missing")
     if "研究类型自适应" not in guide or "不得为了形式一致而编造" not in guide:
         failures.append("domain-adaptive guidance missing")
+    if "简洁**复现清单**" not in text or "材料记录命令" not in text:
+        failures.append("reproduction-checklist delivery rule missing")
+    if "复现清单（合成示例）" not in guide or "不得称为本次已执行" not in guide:
+        failures.append("reproduction-checklist example missing")
     print("PASS static structure, UTF-8/LF, resource and credential scan" if not failures else "STATIC CHECK COMPLETED")
 
 
