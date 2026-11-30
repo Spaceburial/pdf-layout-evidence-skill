@@ -83,6 +83,18 @@ v2.1 正式结果为 59.6667/100（attempt 127886，final/completed/scoreIsFinal
 
 v3.0 正式结果为 62/100（attempt 127958，final/completed/scoreIsFinal=true），低于 v2.0 的 65.6667，已回退到完整 v2.0 运行文件。自包含精简策略不保留为最佳。
 
+## v2.2：研究类型自适应候选
+
+唯一主要变量是六类覆盖的跨域映射：保留六类键，但按计算/机器学习、物理/化学/工程、观测/临床研究的实际阶段和术语撰写；仪器、校准、样本、统计与伦理信息只来自材料，未知项进入确认清单。主稿优先、证据策略、状态语义和审计脚本不变。
+
+工作副本回归 12/12；ZIP 解包正向测试通过、负例按预期退出 1。
+
+候选 ZIP：`dist/methods-evidence-writing-v2.2.zip`
+
+候选 ZIP SHA-256：`cf651f4a1cf3ee4ded8f420abbbd986827e7d57af4fd3c3bbf5c519a1bf4b881`
+
+正式结果待平台终态；超过 65.6667 才替换最佳，达到 70 后冻结。
+
 ## 工具与限制
 
 Playground CLI 0.1.58 使用官方固定包，包 SHA-256 为 `ac03c8ec2490eeda43d904673e552c364590a523d9a7c370d4383ce5c0694146`。因沙箱禁止 npm 派生安装脚本，直接解包并以 Node.js 运行；`--version` 与 `--help` 已实际通过。Skill 自身审计只使用 Python 3 标准库，无第三方依赖。

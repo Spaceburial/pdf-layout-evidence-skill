@@ -270,6 +270,11 @@ def validate_static(failures):
                 failures.append(f"CRLF: {path}")
             if b"asp_" in data:
                 failures.append(f"credential-like string: {path}")
+    guide = (SKILL / "references" / "guide.md").read_text(encoding="utf-8")
+    if "六类是要素维度" not in text or "仪器设置与校准" not in text:
+        failures.append("domain-adaptive coverage rule missing")
+    if "研究类型自适应" not in guide or "不得为了形式一致而编造" not in guide:
+        failures.append("domain-adaptive guidance missing")
     print("PASS static structure, UTF-8/LF, resource and credential scan" if not failures else "STATIC CHECK COMPLETED")
 
 
