@@ -24,13 +24,19 @@ def sha256(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--github-url", required=True)
+    parser.add_argument("--version", default="v1.0")
+    parser.add_argument("--submission-dir", default="submission")
     args = parser.parse_args()
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+(?:[.-][A-Za-z0-9-]+)?", args.version):
+        raise SystemExit("invalid version label")
+    if Path(args.submission_dir).name != args.submission_dir:
+        raise SystemExit("submission-dir must be a single directory name")
     if not re.fullmatch(r"https://github\.com/[^\s]+", args.github_url):
         raise SystemExit("GITHUB_URL must be a public HTTPS GitHub URL")
 
     root = Path(__file__).resolve().parent
     source = root / "methods-evidence-writing"
-    submission = root / "submission"
+    submission = root / args.submission_dir
     dist = root / "dist"
     build = root / "build"
     for directory in (
@@ -79,7 +85,7 @@ def main():
         if path.suffix not in ALLOWED_SUFFIXES or path.is_symlink():
             raise SystemExit(f"disallowed formal member: {path}")
 
-    zip_path = dist / "methods-evidence-writing-v1.0.zip"
+    zip_path = dist / f"methods-evidence-writing-{args.version}.zip"
     if zip_path.exists():
         raise SystemExit(f"refusing to overwrite existing ZIP: {zip_path}")
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -97,6 +103,7 @@ def main():
 
     manifest = {
         "schema_version": "methods-skill-build/v1",
+        "version": args.version,
         "challenge_id": "product-arena-05-64faa4a2",
         "files": records,
         "file_count": len(records),
@@ -106,7 +113,7 @@ def main():
         "zip_bytes": zip_path.stat().st_size,
         "github_url": args.github_url,
     }
-    manifest_path = build / "resource-manifest.json"
+    manifest_path = build / f"resource-manifest-{args.version}.json"
     if manifest_path.exists():
         raise SystemExit(f"refusing to overwrite existing manifest: {manifest_path}")
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

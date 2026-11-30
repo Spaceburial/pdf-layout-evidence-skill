@@ -220,8 +220,6 @@ def audit_common_result(result, output_root, mapping, errors):
             errors.append("success result must contain sources")
         if not values["changes"]:
             errors.append("success result must contain change/addition records")
-        if values["uncertainty"]:
-            errors.append("success cannot retain open uncertainty; use partial or resolve the items")
     if status in {"partial", "failed"} and not values["uncertainty"]:
         errors.append(f"{status} result must identify uncertainty or failure details")
 
@@ -332,7 +330,6 @@ def audit_evidence(evidence, common, case_id, input_root, output_root, errors):
         item.get("id") for item in common["uncertainty"]
         if isinstance(item, dict) and item.get("id")
     }
-    unresolved = []
     for category in CATEGORIES:
         entry = coverage.get(category)
         if not isinstance(entry, dict):
@@ -354,7 +351,6 @@ def audit_evidence(evidence, common, case_id, input_root, output_root, errors):
         if state == "not_applicable" and not entry.get("note"):
             errors.append(f"coverage.{category} not_applicable needs a reason")
         if state in {"missing", "conflict"}:
-            unresolved.append(category)
             refs = entry.get("uncertainty_ids")
             if not isinstance(refs, list) or not refs:
                 errors.append(f"coverage.{category} {state} needs uncertainty_ids")
@@ -362,8 +358,6 @@ def audit_evidence(evidence, common, case_id, input_root, output_root, errors):
                 for ref in refs:
                     if ref not in uncertainty_ids:
                         errors.append(f"coverage.{category} references unknown uncertainty id: {ref}")
-    if common["status"] == "success" and unresolved:
-        errors.append("success conflicts with missing/conflict coverage: " + ", ".join(unresolved))
 
     mapped_fact_ids = set()
     output_root = Path(output_root).resolve()

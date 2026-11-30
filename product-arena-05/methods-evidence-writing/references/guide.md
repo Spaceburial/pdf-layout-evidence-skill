@@ -74,7 +74,7 @@
 }
 ```
 
-原始 `output_contract` 中的字段必须全部保留，以上字段不能替代合同要求的业务字段；合同使用其他字段名或限制额外字段时，以原合同为准并在审计中提供映射。`status` 取 `success`、`partial`、`failed`；`uncertainty.kind` 取 `missing`、`conflict`、`unverifiable`、`execution`。`success` 不允许仍带未处置的不确定性；非阻塞的适用边界应作为有依据的限制事实写入正文，而不是隐藏为开放问题。`partial` 的确认项须含 `id`、`kind`、`affects` 和具体 `question` 或 `detail`，已完成的可用部分由产物和变更记录明确体现。材料缺失是输入问题，无法判断是证据不足或语义不明，执行失败是工具、权限或写入异常，三者不得混写。
+原始 `output_contract` 中的字段必须全部保留，以上字段不能替代合同要求的业务字段；合同使用其他字段名或限制额外字段时，以原合同为准并在审计中提供映射。`status` 取 `success`、`partial`、`failed`；`uncertainty.kind` 取 `missing`、`conflict`、`unverifiable`、`execution`。`success` 允许保留已明确披露且不妨碍请求目标的材料缺口或不确定性；若这些缺口导致被要求的内容或产物无法完成，则使用 `partial`。所有开放项仍须含 `id`、`kind`、`affects` 和具体 `question` 或 `detail`，已完成的可用部分由产物和变更记录明确体现。材料缺失是输入问题，无法判断是证据不足或语义不明，执行失败是工具、权限或写入异常，三者不得混写。
 
 ## 审计命令与失败处理
 
