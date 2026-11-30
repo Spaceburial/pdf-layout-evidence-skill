@@ -296,7 +296,7 @@ def main():
         result = json.loads(result_path.read_text(encoding="utf-8"))
         result["status"] = "success"
         write_json(result_path, result)
-        expect("fully disclosed conflict can complete writing task", run_audit(input_root, output, unrelated), 0, failures)
+        expect("conflict cannot claim success", run_audit(input_root, output, unrelated), 1, failures)
 
         positive_result = positive / "output" / "result.json"
         result = json.loads(positive_result.read_text(encoding="utf-8"))
