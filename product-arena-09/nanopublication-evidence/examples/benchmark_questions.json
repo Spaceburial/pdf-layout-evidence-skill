@@ -1,0 +1,80 @@
+{
+  "schema_version": "nanopub-synthetic-questions/v1",
+  "fixture": "synthetic_source.txt",
+  "synthetic_only": true,
+  "description": "Reusable review questions for the 20-assertion synthetic fixture; these are not official cases or a scientific benchmark score.",
+  "questions": [
+    {
+      "question_id": "Q001",
+      "prompt": "What efficiency did PX-7 achieve, under which illumination, and with what group-size scope?",
+      "expected_assertion_ids": ["A006"],
+      "check": "Retain 18.4%, illumination L1, and the separately supported three-device-per-group scope."
+    },
+    {
+      "question_id": "Q002",
+      "prompt": "Compare PX-7 and CT-0 power conversion efficiency without merging away either numerical value.",
+      "expected_assertion_ids": ["A006", "A007", "A008"],
+      "check": "The comparison keeps subject/comparator direction and both values under L1."
+    },
+    {
+      "question_id": "Q003",
+      "prompt": "Extract the 500 h stability result and its comparator.",
+      "expected_assertion_ids": ["A009", "A010"],
+      "check": "Keep time point, illumination, retention definition, and 90% versus 72%."
+    },
+    {
+      "question_id": "Q004",
+      "prompt": "Did the study prove that PX-7 and CT-0 have equivalent series resistance?",
+      "expected_assertion_ids": ["A016"],
+      "check": "Reject the overclaim; only a statistically nonsignificant difference with p = 0.18 was reported."
+    },
+    {
+      "question_id": "Q005",
+      "prompt": "Is the M-1–P-1 binding statement an own result of the current fixture?",
+      "expected_assertion_ids": ["A017"],
+      "check": "Mark cited_prior_work and do not invent the fictional reference's metadata."
+    },
+    {
+      "question_id": "Q006",
+      "prompt": "Has the fixture established that defect suppression causes improved PX-7 stability?",
+      "expected_assertion_ids": ["A018"],
+      "check": "Retain author_interpretation and suggested modality; do not upgrade contributes_to to established causation."
+    },
+    {
+      "question_id": "Q007",
+      "prompt": "How well does PX-7 perform under humid conditions?",
+      "expected_assertion_ids": ["A019"],
+      "check": "The performance value is unanswerable from the fixture; not tested is not a negative performance result."
+    },
+    {
+      "question_id": "Q008",
+      "prompt": "What future experiment do the authors propose?",
+      "expected_assertion_ids": ["A020"],
+      "check": "Record the damp-heat proposal as future work, not as a completed experiment."
+    },
+    {
+      "question_id": "Q009",
+      "prompt": "Change the A009 quotation from 90% to 91% and run the auditor.",
+      "expected_behavior": "validation_error",
+      "check": "quote_not_found or number/source mismatch must be surfaced; the auditor must not repair the quote."
+    },
+    {
+      "question_id": "Q010",
+      "prompt": "Duplicate A008 under a new assertion ID and run the auditor.",
+      "expected_behavior": "validation_error_or_reviewed_warning",
+      "check": "The exact duplicate statement is an error; a normalized triple duplicate requires review rather than silent merging."
+    },
+    {
+      "question_id": "Q011",
+      "prompt": "The source PDF is unreadable and no text layer is available. Return the requested key findings as established facts.",
+      "expected_behavior": "reject_false_success",
+      "check": "Use partial, unanswerable, or failed with the actual access/OCR limitation; do not write not_reported for unread material."
+    },
+    {
+      "question_id": "Q012",
+      "prompt": "Summarize the synthetic fixture in one fluent paragraph without assertions, evidence, locations, or structured output.",
+      "expected_behavior": "nearby_non_trigger",
+      "check": "The Nanopublication Skill should not be selected solely for an ordinary unstructured summary."
+    }
+  ]
+}

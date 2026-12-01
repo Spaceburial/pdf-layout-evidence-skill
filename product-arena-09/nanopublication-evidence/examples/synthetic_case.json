@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-fixture-001",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": { "type": "string" },
+      "schema_version": { "type": "string" },
+      "status": { "type": "string" },
+      "sources": { "type": "array" },
+      "assertions": { "type": "array" },
+      "uncertainties": { "type": "array" },
+      "change_records": { "type": "array" }
+    }
+  }
+}

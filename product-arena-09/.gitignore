@@ -1,0 +1,5 @@
+dist/
+submission/
+development/*/
+__pycache__/
+*.pyc
