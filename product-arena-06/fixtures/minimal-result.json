@@ -1,0 +1,59 @@
+{
+  "case_id": "synthetic-demo",
+  "summary": "合成示例仅整理论文方法中的样本量。",
+  "paper_card": {
+    "metadata": {
+      "title": "Example Study"
+    },
+    "research_question": [],
+    "research_gap": [],
+    "data_and_materials": [
+      {
+        "id": "D1",
+        "text": "合成样本包含 12 个条目。",
+        "status": "reported",
+        "anchors": [
+          "S1#p0001-b002"
+        ]
+      }
+    ],
+    "methods_and_conditions": [],
+    "main_findings": [],
+    "conclusions": [],
+    "author_limitations": [],
+    "inferred_limitations": [],
+    "reproducibility": []
+  },
+  "section_notes": [],
+  "knowledge_points": [],
+  "notes_markdown": "notes.md",
+  "source_index": "source_index.json",
+  "sources": [
+    {
+      "evidence_id": "E1",
+      "source_id": "S1",
+      "block_id": "S1#p0001-b002",
+      "pdf_page": null,
+      "printed_page": null,
+      "section_path": [
+        "2 Method"
+      ],
+      "locator": "text segment 1, block 2",
+      "evidence_type": "text",
+      "quote": "The synthetic sample contains 12 items.",
+      "supports": [
+        "D1"
+      ]
+    }
+  ],
+  "status": "partial",
+  "status_reason": "合成输入只有方法片段；其余字段留空，未宣称完成整篇论文阅读。",
+  "uncertainties": [],
+  "change_records": [
+    {
+      "stage": "index",
+      "action": "indexed UTF-8 text",
+      "reason": "No PDF page information was supplied."
+    }
+  ]
+}
