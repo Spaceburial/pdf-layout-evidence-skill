@@ -1,0 +1,5 @@
+甲[1, 2]，乙[2]。
+x=[0,1]
+
+[1] Synthetic B
+[2] Synthetic A

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+build/
+dist/
+submission-*/
+public-repo/
+tests/runtime/*
+!tests/runtime/synthetic-manuscript.txt
+!tests/runtime/unrelated/
+!tests/runtime/unrelated/README.md
