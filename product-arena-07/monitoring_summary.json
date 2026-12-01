@@ -4,26 +4,42 @@
   "target_score": null,
   "target_description": "maximum real platform score under three user-authorized submissions",
   "submission_limit": 3,
-  "submissions_used": 0,
-  "submissions_remaining": 3,
-  "own_attempts_api_count": 0,
+  "submissions_used": 1,
+  "submissions_remaining": 2,
+  "own_attempts_api_count": 1,
   "selected_version": null,
-  "candidate_version": "v1.0-prepublication",
-  "candidate_status": "local_dry_run",
-  "resource_zip_sha256": "b8cb0258336ecfd79737fe7fce159ecb4ccddadc756f90c061700ae69328a5f3",
-  "candidate_bundle_sha256": "a6abfb7a58bfb2c98f279021806105b7ecfb8aa7bbd4dea60228e2f513d5a9b6",
-  "latest_attempt_id": null,
-  "latest_job_id": null,
-  "latest_status": "local_dry_run",
+  "candidate_version": "v1.0-final",
+  "candidate_status": "submitted_queued",
+  "resource_zip_sha256": "e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75",
+  "candidate_bundle_sha256": "7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893",
+  "latest_attempt_id": 132543,
+  "latest_job_id": 104336,
+  "latest_status": "queued",
   "best_valid_score": null,
   "best_attempt_id": null,
-  "attempts": [],
+  "github_url": "https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-07/latex-build-evidence",
+  "source_remote_commit": "67791249770bb28be62b7281f9606c43fd3d624f",
+  "source_remote_tree": "a7f906171444f74207317833e588d8c0a5d1c536",
+  "remote_runtime_hashes_verified": true,
+  "attempts": [
+    {
+      "ordinal": 1,
+      "version": "v1.0-final",
+      "attempt_id": 132543,
+      "job_id": 104336,
+      "bundle_sha256": "7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893",
+      "native_trace_sha256": "edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6",
+      "state": "queued",
+      "scoreIsFinal": false,
+      "score": null
+    }
+  ],
   "local_validation": {
     "synthetic_tests_passed": 23,
     "synthetic_tests_total": 23,
     "unpacked_positive_audit": "completed_with_expected_undefined_citation",
     "trace_valid": true,
-    "trace_events": 7,
+    "trace_events": 11,
     "arm_dry_run": true,
     "bundle_crc_passed": true,
     "bundle_secret_matches": 0,
@@ -31,11 +47,15 @@
     "tex_compiler_version": "Tectonic 0.16.9",
     "tex_compilation_executed": false,
     "tex_compilation_blocker": "official default bundle network fetch failed with exit 101; no PDF generated",
-    "official_cases_run": 0
+    "official_cases_run": 0,
+    "fresh_agent_trial_v1_0": "completed_outputs_inspected; preserved contract but removed unsupported reference sentence",
+    "next_candidate": "v1.1-preserve-reference",
+    "fresh_agent_trial_v1_1": "completed; preserved sentence/reference and contract, 55 checks reported by trial Agent; not submitted"
   },
+  "worker_plaintext_risk_explicitly_accepted": true,
   "blockers": [
     "Local Tectonic compilation cannot fetch the official default macro bundle in this network environment.",
-    "Default Worker plaintext credential transport requires an explicit pending user decision.",
-    "GitHub publication is authorized but remote fast-forward and hash verification have not yet completed."
+    "Formal score for attempt 132543 is pending in a long queue; queued score zero is not a valid result.",
+    "Do not spend either remaining submission until the first formal terminal score is available."
   ]
 }

@@ -5,3 +5,7 @@
 {"role":"tool","content":"本地真实工具结果：23/23 项合成 Python 回归通过，覆盖正向递归工程、缺文件、重复标签、未定义引用/引文、环境错配、graphicspath、后端日志、XeTeX 输出、基线差异、路径越界、输出碰撞、非有限参数、无关工作目录与 UTF-8。尚未进行本机 TeX 编译，未运行官方隐藏案例。"}
 {"role":"tool","content":"本地构建结果：v1.0 allowlist 含 SKILL.md、scripts/latex_audit.py、references/method.md、references/minimal-example.md，共 4 个 UTF-8/LF 文本文件、51358 字节；ZIP CRC 与逐文件 SHA-256 通过。资源 ZIP SHA-256=b8cb0258336ecfd79737fe7fce159ecb4ccddadc756f90c061700ae69328a5f3。此结果不是平台分数。"}
 {"role":"assistant","content":"正式提交前仍需用户确认本期开放时点、Worker 明文凭据传输风险与 GitHub 发布方式；未创建 attempt，未消耗提交机会。此 JSONL 为脱敏可见对话导出，不是完整 native session log。"}
+{"role":"user","content":"用户授权便携式 Tectonic 验证、立即提交，并允许使用本机 GitHub 凭据向现有公开仓库 fast-forward 发布；随后明确接受官方默认 Worker 的明文 HTTP 凭据传输风险。本导出不含任何令牌。"}
+{"role":"tool","content":"Tectonic 0.16.9 可执行文件经 npm registry SHA-512 核验并实际启动；缓存路径修复后，官方默认宏包 bundle 网络获取失败，进程退出 101，未生成 PDF。因此真实编译仍受依赖网络阻塞，未宣称编译通过。"}
+{"role":"tool","content":"GitHub HTTPS API 发布完成：Spaceburial/pdf-layout-evidence-skill 的 product-arena-07 新目录，远端 commit=67791249770bb28be62b7281f9606c43fd3d624f，tree=a7f906171444f74207317833e588d8c0a5d1c536；15 个文件均通过匿名 raw URL 的 SHA-256 核验，未覆盖其他题目。"}
+{"role":"assistant","content":"最终 v1.0 资源包加入已公开验证的 GITHUB_URL.txt，共 5 个文本文件、51463 字节；资源 ZIP SHA-256=e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75。正式提交前执行最终 CLI dry-run 和 bundle 审计。"}
