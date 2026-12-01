@@ -134,7 +134,7 @@ class TranslationV2Tests(unittest.TestCase):
         segments = IO.read_jsonl(self.root / "work" / "segments.jsonl")
         source_map = IO.read_json(self.root / "work" / "source-map.json")
         self.assertEqual(len(segments), 3)
-        self.assertIn("separation", segments[1]["source"])
+        self.assertIn("sepa- ration", segments[1]["source"])
         self.assertEqual(len(segments[1]["source_block_ids"]), 1)
         self.assertIn("\nE=mc^2\n", segments[2]["source"])
         self.assertEqual(len(source_map["blocks"]), 3)

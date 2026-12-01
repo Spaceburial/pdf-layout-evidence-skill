@@ -19,11 +19,11 @@ description: >-
 
 ## 2. 在 64 次请求和 900 秒内完成
 
-记录实际开始时间，以较严格的平台预算为准。每产生一次工具调用或正文响应都保守计入请求台账。默认上限为：输入、准备与版面核对 8 次；翻译 36 次；分批语义复核 8 次；定向修复 4 次；最终答复 1 次；保留 7 次处理服务或格式失败。脚本生成文件不额外消耗模型请求。
+记录实际开始时间，以较严格的平台预算为准。64 次请求必须覆盖输入、生成批次、写入/apply、必要读取、检查点和最终响应，不能只计算译文生成。初始上限为：输入、准备与版面核对 8 次；完整翻译批次最多 24 次；分批语义复核 8 次；定向修复 4 次；最终答复 1 次；其余用于读取、检查点、服务或格式失败。首批后按实际消耗重新估算剩余完整批次数，不能机械用完 24 次。准备命令的 120 秒×来源数也计入 900 秒总时限。
 
 - 翻译按语义边界分批，通常每批 1000–1600 个源词；公式、表格或长句密集时减小批次。单批输出应控制在约 12000 tokens 内，为推理和系统开销留余量。
 - 到 600 秒时停止扩展非必要分析，优先完成已提取范围；到 780 秒、剩余请求达到预留量或工具持续失败时，停止新批次并生成 `partial`。不得为追求 `success` 删除待译段或伪造复核。
-- 每批只携带当前章节路径、必要的相邻句、用户锁定术语和本批命中的术语子集；不要重复发送全篇或完整 glossary。新术语按增量合并。
+- 每批只携带当前章节路径、必要的相邻句、用户锁定术语和本批命中的术语子集；不要重复发送全篇或完整 glossary。新术语按增量合并。离线对照分析只在平台评测之外使用，不占用本流程预算。
 
 ## 3. 从真实材料准备源块
 
@@ -37,6 +37,8 @@ python3 "$SKILL_DIR/scripts/translation_io.py" prepare \
 ```
 
 该命令生成 `source-map.json`、`segments.jsonl`、`glossary.json`、`result-base.json` 和原始提取文本。PDF 使用 `pdftotext`；无文字层时使用案例声明的 OCR，将实际 OCR 的 UTF-8 文本作为 `--source` 准备，并在最终 `--source` 中同时列出原 PDF 与 OCR 文本。准备命令拒绝覆盖已有工作；续跑时读取既有清单，不得重新 prepare 抹掉译文。
+
+`source-map.json` 的 `page_ledger` 逐页记录块数和字符数。任务内零文字页进入 `coverage.page_reviews`，初始 `resolved:false`，不得静默省略；渲染核实后将 `resolution` 设为 `blank_page`、`visual_content_accounted` 或 `ocr_text_added`，填写实际 `evidence`，并把对应页面排除项更新为已核实的 `blank_page` 或 `visual_only_page`。OCR 补入的文本还必须实际进入源块与译文，不能只改状态。高置信表格块保留行边界；无法恢复行列时保留线性原文并说明，不编造表格结构。
 
 源块清单只证明**提取文本**的覆盖，不证明 PDF 视觉版面绝对完整。对跨栏、跨页、表格、公式或阅读顺序存疑处，使用已声明的版面提取、`pdftotext -layout` 或 `pdftoppm` 核对。翻译前完成以下修正：
 
@@ -53,7 +55,7 @@ python3 "$SKILL_DIR/scripts/translation_io.py" exclude \
   --exclusion-type repeated_header_footer --reason "多页完全相同的运行页眉" --verified
 ```
 
-完成版面核对后才将 `coverage.reading_order_checked` 设为 `true`。无法可靠清理时保留原文并记录不确定性，不能猜测。
+完成版面核对后才将 `coverage.reading_order_checked` 设为 `true`。普通边界默认 `space`；若已渲染确认页尾 `experi-` 与次页 `mental` 是同一词，可在上述 merge 命令添加 `--boundary-action dehyphenate --verified`。真实复合词硬连字符使用 `keep-hyphen --verified`，不得一律删除。多个边界按顺序重复 `--boundary-action`。所有非默认操作写入 `boundary_operations`，由审计器重放核对。无法可靠清理时保留原文并记录不确定性，不能猜测。
 
 ## 4. 建立可执行术语表
 
@@ -70,6 +72,7 @@ python3 "$SKILL_DIR/scripts/translation_io.py" exclude \
 ```
 
 - 一一对应时可省略 `alignment`，合并工具自动生成；一对多、多对一或重排必须显式给出 `{"S1":["T1","T2"]}`。
+- 内部句标只使用 `[S数字]`、`[T数字]`。原文自身的补充引文 `[S1]` 已转义为 `\[S1]`，译文必须原样保留该转义形式，不能把它误当句标重编号。参考文献条目按整项翻译，不按作者首字母或期刊缩写拆成碎片。
 - 每段 `rationale` 用一句有实际内容的话说明译法依据，不写模板化自我评价。未核验内容使用 `status:"draft"`；无法翻译使用 `untranslated` 并给出具体原因。`draft` 可接管但不计入完成数。
 - 准确保留否定及作用域、限定条件、指代对象、比较对象、因果与让步、情态和证据强度。数字、有效数字、Unicode/ASCII 正负号、上下标、单位、公式、图表编号和引用不得增删改号。
 - 公式、LaTeX 引用和常见数值单位由审计器自动检查；特殊 token 才加入 `protected`。确需改变数字或单位出现顺序时，在 `order_exceptions` 中分别记录 `reason` 与 `reviewed:true`，并确认对象绑定不变。
@@ -97,7 +100,7 @@ python3 "$SKILL_DIR/scripts/translation_io.py" review \
   --checks completeness terminology anaphora negation qualification causality comparison modality cross_references number_object_relation
 ```
 
-全部正式译文均实际复核后才使用 `--all-translated --complete`。该命令只是绑定复核时的源文、译文、对齐与术语表哈希，不能替代阅读；之后任何相关修改都必须重新复核。
+全部正式译文均实际复核后才使用 `--all-translated --complete`。该命令只是绑定复核时的源文、译文、对齐与该段实际相关术语的哈希，不能替代阅读；新增无关术语不会使全篇过期，之后修改本段译文、对齐或相关术语仍必须重新复核。
 
 ## 7. 生成、修复与最终合同
 
@@ -112,8 +115,8 @@ python3 "$SKILL_DIR/scripts/translation_audit.py" \
   --output-dir /app/output
 ```
 
-多个 `--source` 可重复使用，必须与准备阶段的实际文件一致。脚本生成 `bilingual.md`、`translation.json`、`audit.json` 和 `result.json`，检查原始源块分配、源文哈希、段号、连续非空句号、显式对齐、数字及顺序、常见单位、Unicode 上下标、公式环境、数值与 LaTeX 引用、受保护 token 次数、术语义项与出现次数、覆盖记录、复核哈希及原始合同。错误按段号定向修复后重跑，不重译整篇。输出逐文件原子替换，`result.json` 最后提交并带 `generation_id`。
+多个 `--source` 可重复使用，必须与准备阶段的实际文件一致。脚本生成 `bilingual.md`、`translation.json`、`audit.json` 和 `result.json`，检查原始源块分配、源文哈希与边界重放、段号、连续非空句号、显式对齐、数字及顺序、常见单位、Unicode 上下标、公式环境、数值/转义补充/LaTeX 引用、受保护 token 次数、术语义项与出现次数、零文字页核验、覆盖记录、复核哈希及原始合同。错误按段号定向修复后重跑，不重译整篇。输出逐文件原子替换，`result.json` 最后提交并带 `generation_id`。
 
 `bilingual.md` 同时给出整段原文、正式译文和逐句相邻对照；草稿、待译与无法翻译分别标注。仅当任务范围全部翻译、源块闭环、阅读顺序和语义复核完成、合同完整且无错误或 unresolved 项时使用 `success`。已有可用译文但仍有缺口时使用 `partial`；全部内容因材料或语义问题无法可靠翻译时使用 `unable_to_determine`。输入失败也尽可能留下最小接管结果。
 
-最终回复只说明实际完成范围、状态、产物路径和人工接管点。不得宣称未测得的平台分数、相对基础 Agent 的增益或视觉版面绝对无误。详细字段和合成示例见 `references/translation-format.md`。
+最终回复只说明实际完成范围、状态、产物路径和人工接管点。不得宣称未测得的平台分数、相对基础 Agent 的增益或视觉版面绝对无误。详细字段和合成示例见 `references/translation-format.md`。公开方法借鉴、可复用题集口径、公平对照和评分表见 `references/evaluation-protocol.md`；`scripts/compare_runs.py` 仅用于评测结束后的真实双运行比较，不是本案例的额外代理步骤。

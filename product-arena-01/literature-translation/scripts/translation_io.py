@@ -17,13 +17,14 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable
 
-SCHEMA_VERSION = "literature-translation-source-map/v2"
+SCHEMA_VERSION = "literature-translation-source-map/v3"
 LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "­": ""})
-SENTENCE_RE = re.compile(r"\[([ST]\d+)\]")
+SENTENCE_RE = re.compile(r"(?<!\\)\[([ST]\d+)\]")
 ABBREVIATIONS = re.compile(
-    r"\b(?:Fig|Figs|Eq|Eqs|Dr|Prof|Mr|Mrs|Ms|No|Ref|Refs|Sec|Secs|vs|ca|approx|i\.e|e\.g|et al)\.",
+    r"\b(?:Fig|Figs|Eq|Eqs|Dr|Prof|Mr|Mrs|Ms|No|Ref|Refs|Sec|Secs|vs|ca|approx|i\.e|e\.g|et al|Phys|Rev|Lett|Proc|Natl|Acad|Sci|Technol|Comput|Methods|Med|Res|Int|Vol|pp)\.",
     re.IGNORECASE,
 )
+INITIALS_RE = re.compile(r"(?<!\S)[A-Z]\.(?=\s|$)")
 
 
 def canonical_json(value: Any) -> str:
@@ -83,13 +84,45 @@ def normalize_clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def source_content_text(text: str) -> str:
+    without_markers = re.sub(r"(?<!\\)\[S\d+\]", "", text)
+    without_markers = re.sub(r"\\(\[[ST]\d+(?:\s*(?:,|;|–|—|-)\s*[ST]?\d+)*\])", r"\1", without_markers)
+    return re.sub(r"\s+", " ", without_markers).strip()
+
+
+def relevant_glossary(segment: dict[str, Any], glossary: dict[str, Any]) -> dict[str, Any]:
+    segment_id = segment.get("id")
+    source = source_content_text(str(segment.get("source", "")))
+    entries = []
+    relevant_terms = set()
+    for entry in glossary.get("entries", []):
+        if not isinstance(entry, dict):
+            continue
+        source_ids = entry.get("source_ids", [])
+        raw_aliases = entry.get("aliases", [])
+        aliases = [entry.get("source_term", "")] + ([item for item in raw_aliases if isinstance(item, str)] if isinstance(raw_aliases, list) else [])
+        occurs = any(alias and re.search(r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])", source, re.IGNORECASE) for alias in aliases)
+        if (isinstance(source_ids, list) and segment_id in source_ids) or occurs:
+            entries.append(entry)
+            if isinstance(entry.get("source_term"), str):
+                relevant_terms.add(entry["source_term"])
+    changes = []
+    for change in glossary.get("changes", []):
+        if not isinstance(change, dict):
+            continue
+        updated = change.get("updated_segment_ids", [])
+        if (isinstance(updated, list) and segment_id in updated) or change.get("source_term") in relevant_terms:
+            changes.append(change)
+    return {"entries": entries, "changes": changes}
+
+
 def review_hash(segment: dict[str, Any], glossary: dict[str, Any]) -> str:
     payload = {
         "id": segment.get("id"),
         "source": segment.get("source"),
         "translation": segment.get("translation"),
         "alignment": segment.get("alignment"),
-        "glossary": glossary,
+        "glossary": relevant_glossary(segment, glossary),
     }
     return sha256_bytes(canonical_json(payload).encode("utf-8"))
 
@@ -131,9 +164,21 @@ def extract_text(path: Path) -> tuple[str, str]:
     return text, "pdftotext default reading order; visual/layout verification still required"
 
 
-def classify_block(text: str, page: int, position: int) -> str:
+def table_like(text: str) -> bool:
+    lines = [line for line in text.splitlines() if line.strip()]
+    if len(lines) < 2:
+        return False
+    structured = sum(bool(re.search(r"\S(?:\s{2,}|\|)\S", line)) for line in lines)
+    return structured >= max(2, int((len(lines) + 1) / 2))
+
+
+def classify_block(text: str, page: int, position: int, table_hint: bool = False, in_references: bool = False) -> str:
     stripped = text.strip()
     first = stripped.splitlines()[0].strip() if stripped.splitlines() else ""
+    if table_hint:
+        return "table"
+    if in_references:
+        return "reference"
     if page == 1 and position == 0 and len(stripped) < 500:
         return "title"
     if re.match(r"^(?:Figure|Fig\.?|Table|Scheme|图|表)\s*[A-Z]?\d+", first, re.IGNORECASE):
@@ -147,7 +192,7 @@ def classify_block(text: str, page: int, position: int) -> str:
     return "paragraph"
 
 
-def clean_lines(text: str) -> tuple[str, list[str]]:
+def clean_lines(text: str, preserve_lines: bool = False) -> tuple[str, list[str]]:
     operations = []
     normalized = text.replace("\r\n", "\n").replace("\r", "\n").translate(LIGATURES)
     if normalized != text:
@@ -155,15 +200,20 @@ def clean_lines(text: str) -> tuple[str, list[str]]:
     if "\\begin{" in normalized or "$$" in normalized:
         operations.append("preserved display-math line breaks")
         return normalized.strip(), operations
-    dehyphenated, count = re.subn(r"([A-Za-z])-[ \t]*\n([a-z])", r"\1\2", normalized)
+    if preserve_lines:
+        lines = [re.sub(r"[ \t]+", " ", line).strip() for line in normalized.split("\n") if line.strip()]
+        operations.append("preserved table-like row boundaries")
+        return "\n".join(lines), operations
+    dehyphenated, count = re.subn(r"([A-Za-z])-[ \t]*\n([a-z])", r"\1- \2", normalized)
     if count:
-        operations.append(f"joined {count} end-of-line lexical hyphenation(s)")
+        operations.append(f"preserved {count} line-ending hyphen(s) without guessing lexical dehyphenation")
     joined = re.sub(r"[ \t]*\n[ \t]*", " ", dehyphenated)
     joined = re.sub(r"[ \t]+", " ", joined).strip()
     return joined, operations
 
 
 def mark_sentences(text: str, kind: str) -> str:
+    text = re.sub(r"(?<!\\)\[([ST]\d+(?:\s*(?:,|;|–|—|-)\s*[ST]?\d+)*)\]", r"\\[\1]", text)
     if kind in {"title", "heading", "table", "equation", "reference", "other"}:
         return "[S1] " + text
     placeholders: dict[str, str] = {}
@@ -174,6 +224,7 @@ def mark_sentences(text: str, kind: str) -> str:
         return key
 
     protected = ABBREVIATIONS.sub(protect, text)
+    protected = INITIALS_RE.sub(protect, protected)
     parts = re.split(r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])|(?<=[。！？])\s*", protected)
     restored = []
     for part in parts:
@@ -226,6 +277,8 @@ def prepare(args: argparse.Namespace) -> None:
     all_blocks = []
     segments = []
     coverage_exclusions = []
+    page_ledger = []
+    page_reviews = []
     for document_index, source in enumerate(args.source, 1):
         document_id = f"D{document_index:03d}"
         raw_text, extraction = extract_text(source)
@@ -249,12 +302,18 @@ def prepare(args: argparse.Namespace) -> None:
             "extraction": extraction,
         })
         order = 0
+        in_references = False
         for page_number, page_text in enumerate(pages, 1):
+            page_block_count = 0
+            page_char_count = 0
             for position, raw_block in enumerate(block_chunks(page_text)):
                 order += 1
-                clean, operations = clean_lines(raw_block)
+                table_hint = table_like(raw_block)
+                clean, operations = clean_lines(raw_block, preserve_lines=table_hint)
                 if not clean:
                     continue
+                page_block_count += 1
+                page_char_count += len(clean)
                 block_id = f"{document_id}-B{order:04d}"
                 in_scope = selected_pages is None or page_number in selected_pages
                 block = {
@@ -277,14 +336,20 @@ def prepare(args: argparse.Namespace) -> None:
                         "reason": "任务页码范围之外；由 prepare --pages 自动标记",
                     })
                     continue
-                kind = classify_block(clean, page_number, position)
+                reference_heading = re.fullmatch(r"(?:\d+\.?\s*)?(?:References|Bibliography|参考文献)", clean, re.IGNORECASE)
+                appendix_heading = re.fullmatch(r"(?:\d+\.?\s*)?(?:Appendix|Appendices|Supplementary(?:\s+Materials?)?|附录|补充材料)", clean, re.IGNORECASE)
+                if reference_heading:
+                    in_references = True
+                elif appendix_heading:
+                    in_references = False
+                kind = "heading" if reference_heading or appendix_heading else classify_block(clean, page_number, position, table_hint, in_references)
                 segment_id = f"P{len(segments) + 1:04d}"
                 segments.append({
                     "id": segment_id,
                     "kind": kind,
                     "document_id": document_id,
                     "source_block_ids": [block_id],
-                    "locator": {"pages": [page_number], "section": "", "paragraph": len(segments) + 1},
+                    "locator": {"pages": [page_number], "section": "References" if in_references and not reference_heading else "", "paragraph": len(segments) + 1},
                     "source": mark_sentences(clean, kind),
                     "translation": "",
                     "alignment": {},
@@ -292,6 +357,12 @@ def prepare(args: argparse.Namespace) -> None:
                     "rationale": "",
                     "uncertainty": ["待翻译"],
                 })
+            if selected_pages is None or page_number in selected_pages:
+                ledger_entry = {"document_id": document_id, "page": page_number, "blocks": page_block_count, "characters": page_char_count, "status": "text_extracted" if page_block_count else "no_text_layer"}
+                page_ledger.append(ledger_entry)
+                if page_block_count == 0:
+                    page_reviews.append({"document_id": document_id, "page": page_number, "resolved": False, "reason": "任务内页面无文字层；需渲染确认空白、视觉内容或 OCR"})
+                    coverage_exclusions.append({"document_id": document_id, "pages": [page_number], "reason": "无文字层，待页面核验", "exclusion_type": "unresolved_page", "verified": False})
         if not page_numbers:
             raise ValueError(f"no pages selected for {source}")
     if not segments:
@@ -301,6 +372,7 @@ def prepare(args: argparse.Namespace) -> None:
         "case_id": case_id,
         "documents": documents,
         "blocks": all_blocks,
+        "page_ledger": page_ledger,
         "coverage_limit": "Coverage is closed over extracted text blocks; visual PDF omissions still require page/layout review.",
     }
     atomic_json(map_path, source_map)
@@ -308,7 +380,7 @@ def prepare(args: argparse.Namespace) -> None:
     glossary_path = output / "glossary.json"
     if not glossary_path.exists():
         atomic_json(glossary_path, {"entries": [], "changes": []})
-    pages_in_scope = sorted({page for block in all_blocks if block["in_scope"] for page in block["pages"]})
+    pages_in_scope = sorted({entry["page"] for entry in page_ledger})
     base = {
         "case_id": case_id,
         "coverage": {
@@ -316,6 +388,7 @@ def prepare(args: argparse.Namespace) -> None:
             "expected_segments": len(segments),
             "pages_in_scope": pages_in_scope,
             "excluded_blocks": coverage_exclusions,
+            "page_reviews": page_reviews,
             "reading_order_checked": False,
         },
         "semantic_review": {
@@ -446,6 +519,18 @@ def source_sentence_parts(text: str) -> list[str]:
     return parts
 
 
+def apply_source_boundary(left: str, right: str, action: str) -> tuple[str, bool]:
+    left = left.strip()
+    right = right.strip()
+    if action == "space":
+        return left + " " + right, True
+    if action == "keep-hyphen":
+        return left + right, True
+    if action == "dehyphenate" and re.search(r"[A-Za-z]-$", left) and re.match(r"^[a-z]", right):
+        return left[:-1] + right, True
+    return left + " " + right, False
+
+
 def invalidate_review(base: dict[str, Any], ids: set[str]) -> None:
     review = base.setdefault("semantic_review", {})
     hashes = review.setdefault("reviewed_segment_hashes", {})
@@ -464,12 +549,43 @@ def merge(args: argparse.Namespace) -> None:
     if any(item.get("status") != "pending" for item in selected):
         raise ValueError("merge only handles pending segments; finish layout correction before translation")
     first = selected[0]
-    source_parts = [part for item in selected for part in source_sentence_parts(str(item.get("source", "")))]
+    boundary_actions = args.boundary_action or ["space"] * (len(selected) - 1)
+    if len(boundary_actions) != len(selected) - 1:
+        raise ValueError("provide exactly one --boundary-action per inter-segment boundary")
+    if any(action != "space" for action in boundary_actions) and not args.verified:
+        raise ValueError("keep-hyphen/dehyphenate boundaries require --verified after source/layout inspection")
+    source_parts = source_sentence_parts(str(selected[0].get("source", "")))
+    first_operations = selected[0].get("boundary_operations", [])
+    if not isinstance(first_operations, list):
+        raise ValueError("existing boundary_operations must be arrays")
+    boundary_operations = list(first_operations)
+    for index, item in enumerate(selected[1:], 1):
+        next_parts = source_sentence_parts(str(item.get("source", "")))
+        action = boundary_actions[index - 1]
+        combined, valid = apply_source_boundary(source_parts[-1], next_parts[0], action)
+        if not valid:
+            raise ValueError(f"invalid {action} boundary before {item['id']}")
+        if action == "space":
+            source_parts.extend(next_parts)
+        else:
+            source_parts[-1] = combined
+            source_parts.extend(next_parts[1:])
+        boundary_operations.append({
+            "left_block_id": selected[index - 1].get("source_block_ids", [None])[-1],
+            "right_block_id": item.get("source_block_ids", [None])[0],
+            "action": action,
+            "verified": args.verified,
+        })
+        existing_operations = item.get("boundary_operations", [])
+        if not isinstance(existing_operations, list):
+            raise ValueError("existing boundary_operations must be arrays")
+        boundary_operations.extend(existing_operations)
     merged = {
         "id": first["id"],
         "kind": first.get("kind") if len({item.get("kind") for item in selected}) == 1 else "paragraph",
         "document_id": first.get("document_id"),
         "source_block_ids": [block for item in selected for block in item.get("source_block_ids", [])],
+        "boundary_operations": boundary_operations,
         "locator": {
             "pages": sorted({page for item in selected for page in item.get("locator", {}).get("pages", [])}),
             "section": first.get("locator", {}).get("section", ""),
@@ -560,6 +676,8 @@ def parser() -> argparse.ArgumentParser:
     merge_parser.add_argument("--segments", required=True, type=Path)
     merge_parser.add_argument("--result-base", required=True, type=Path)
     merge_parser.add_argument("--segment-id", action="append", required=True)
+    merge_parser.add_argument("--boundary-action", action="append", choices=["space", "keep-hyphen", "dehyphenate"])
+    merge_parser.add_argument("--verified", action="store_true")
     merge_parser.set_defaults(function=merge)
     exclude_parser = commands.add_parser("exclude")
     exclude_parser.add_argument("--segments", required=True, type=Path)

@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 ALLOWED_KINDS = {
     "title",
     "heading",
@@ -36,6 +36,7 @@ NUMBER_CORE = NUMBER_VALUE + r"%?"
 NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])" + NUMBER_CORE)
 CITATION_RE = re.compile(
     r"\[\s*\d+(?:\s*(?:,|;|–|—|-)\s*\d+)*\s*\]|"
+    r"\\\[\s*[ST]\d+(?:\s*(?:,|;|–|—|-)\s*[ST]?\d+)*\s*\]|"
     r"\\(?:cite|citep|citet|ref|eqref)\{[^}\n]+\}"
 )
 MATH_RE = re.compile(
@@ -55,7 +56,7 @@ UNIT_RE = re.compile(
     r"(?<![A-Za-z0-9_])" + NUMBER_VALUE + r"\s*" + UNIT_PATTERN + r"(?![A-Za-z])"
 )
 SUPERSCRIPT_RE = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+")
-SENTENCE_RE = re.compile(r"\[([ST]\d+)\]")
+SENTENCE_RE = re.compile(r"(?<!\\)\[([ST]\d+)\]")
 
 
 class InputError(Exception):
@@ -174,7 +175,27 @@ def valid_marker_sequence(text: str, prefix: str) -> bool:
 
 
 def normalized_text(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"\[S\d+\]", "", text)).strip()
+    without_markers = re.sub(r"(?<!\\)\[S\d+\]", "", text)
+    without_markers = re.sub(r"\\(\[[ST]\d+(?:\s*(?:,|;|–|—|-)\s*[ST]?\d+)*\])", r"\1", without_markers)
+    return re.sub(r"\s+", " ", without_markers).strip()
+
+
+def normalized_target_text(text: str) -> str:
+    without_markers = re.sub(r"(?<!\\)\[T\d+\]", "", text)
+    without_markers = re.sub(r"\\(\[[ST]\d+(?:\s*(?:,|;|–|—|-)\s*[ST]?\d+)*\])", r"\1", without_markers)
+    return re.sub(r"\s+", " ", without_markers).strip()
+
+
+def replay_source_boundary(left: str, right: str, action: str) -> Tuple[str, bool]:
+    left = left.strip()
+    right = right.strip()
+    if action == "space":
+        return left + " " + right, True
+    if action == "keep-hyphen":
+        return left + right, True
+    if action == "dehyphenate" and re.search(r"[A-Za-z]-$", left) and re.match(r"^[a-z]", right):
+        return left[:-1] + right, True
+    return left + " " + right, False
 
 
 def count_term(text: str, term: str) -> int:
@@ -184,13 +205,39 @@ def count_term(text: str, term: str) -> int:
     return len(re.findall(pattern, text, flags=re.IGNORECASE))
 
 
+def relevant_glossary(segment: Dict[str, Any], glossary: Dict[str, Any]) -> Dict[str, Any]:
+    segment_id = segment.get("id")
+    source = normalized_text(str(segment.get("source", "")))
+    entries = []
+    relevant_terms = set()
+    for entry in glossary.get("entries", []):
+        if not isinstance(entry, dict):
+            continue
+        source_ids = entry.get("source_ids", [])
+        raw_aliases = entry.get("aliases", [])
+        aliases = [entry.get("source_term", "")] + ([item for item in raw_aliases if isinstance(item, str)] if isinstance(raw_aliases, list) else [])
+        occurs = any(alias and re.search(r"(?<![A-Za-z0-9])" + re.escape(alias) + r"(?![A-Za-z0-9])", source, re.IGNORECASE) for alias in aliases)
+        if (isinstance(source_ids, list) and segment_id in source_ids) or occurs:
+            entries.append(entry)
+            if isinstance(entry.get("source_term"), str):
+                relevant_terms.add(entry["source_term"])
+    changes = []
+    for change in glossary.get("changes", []):
+        if not isinstance(change, dict):
+            continue
+        updated = change.get("updated_segment_ids", [])
+        if (isinstance(updated, list) and segment_id in updated) or change.get("source_term") in relevant_terms:
+            changes.append(change)
+    return {"entries": entries, "changes": changes}
+
+
 def review_hash(segment: Dict[str, Any], glossary: Dict[str, Any]) -> str:
     payload = {
         "id": segment.get("id"),
         "source": segment.get("source"),
         "translation": segment.get("translation"),
         "alignment": segment.get("alignment"),
-        "glossary": glossary,
+        "glossary": relevant_glossary(segment, glossary),
     }
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -655,6 +702,8 @@ def audit_segments(
             if isinstance(token, str) and token and source.count(token) != translation.count(token):
                 add_issue(errors, "protected", "受保护 token 出现次数不一致", segment_id, token)
 
+        term_source = normalized_text(source)
+        term_translation = normalized_target_text(translation)
         candidates = []
         for entry in entries:
             if not isinstance(entry, dict):
@@ -667,7 +716,7 @@ def audit_segments(
             if evidence_ids and segment_id not in evidence_ids:
                 continue
             aliases = [source_term] + string_list(entry.get("aliases"))
-            source_count = sum(count_term(source, alias) for alias in set(aliases))
+            source_count = sum(count_term(term_source, alias) for alias in set(aliases))
             if source_count:
                 candidates.append((entry, source_count))
         if not candidates:
@@ -693,8 +742,8 @@ def audit_segments(
             for entry, source_count in selected:
                 source_term = entry["source_term"]
                 target_term = entry["target_term"]
-                target_count = count_term(translation, target_term)
-                matched_alias = next((alias for alias in [source_term] + string_list(entry.get("aliases")) if contains_term(source, alias)), source_term)
+                target_count = count_term(term_translation, target_term)
+                matched_alias = next((alias for alias in [source_term] + string_list(entry.get("aliases")) if contains_term(term_source, alias)), source_term)
                 exception = exception_for(segment, source_term, matched_alias)
                 waived = 0
                 if exception:
@@ -813,6 +862,20 @@ def audit_coverage_and_review(
             message = "coverage.scope 未说明实际翻译范围。"
             unresolved.append(message)
             add_issue(warnings, "coverage", message)
+        page_reviews = coverage.get("page_reviews", [])
+        if not isinstance(page_reviews, list):
+            add_issue(errors, "coverage", "coverage.page_reviews 必须为对象数组")
+            page_reviews = []
+        for index, page_review in enumerate(page_reviews, 1):
+            if not isinstance(page_review, dict):
+                add_issue(errors, "coverage", f"页面核验 {index} 必须为对象")
+                continue
+            if page_review.get("resolved") is not True:
+                message = f"页面 {page_review.get('document_id')}:{page_review.get('page')} 尚无文字层核验结论：{page_review.get('reason', '')}"
+                unresolved.append(message)
+                add_issue(warnings, "page_review", message)
+            elif page_review.get("resolution") not in {"blank_page", "visual_content_accounted", "ocr_text_added"} or not isinstance(page_review.get("evidence"), str) or not page_review.get("evidence", "").strip():
+                add_issue(errors, "coverage", f"已解决页面 {page_review.get('page')} 必须含 resolution 与非空 evidence")
         expected = coverage.get("expected_segments")
         if not isinstance(expected, int) or isinstance(expected, bool) or expected < 1:
             add_issue(errors, "coverage", "coverage.expected_segments 必须为正整数")
@@ -946,8 +1009,8 @@ def audit_source_map(
         unresolved.append(message)
         add_issue(warnings, "source_map", message)
         return errors, warnings, unresolved
-    if source_map.get("schema_version") != "literature-translation-source-map/v2":
-        add_issue(errors, "source_map", "source-map schema_version 必须为 literature-translation-source-map/v2")
+    if source_map.get("schema_version") not in {"literature-translation-source-map/v2", "literature-translation-source-map/v3"}:
+        add_issue(errors, "source_map", "source-map schema_version 必须为 literature-translation-source-map/v2 或 v3")
     if source_map.get("case_id") != case_id:
         add_issue(errors, "source_map", "source-map 与 case.json 的 case_id 不一致")
     blocks_value = source_map.get("blocks")
@@ -965,7 +1028,7 @@ def audit_source_map(
             continue
         if not isinstance(block.get("text"), str) or not block.get("text", "").strip():
             add_issue(errors, "source_map", f"源块 {block_id} 缺少 text")
-        expected_hash = hashlib.sha256(normalized_text(str(block.get("text", ""))).encode("utf-8")).hexdigest()
+        expected_hash = hashlib.sha256(re.sub(r"\s+", " ", str(block.get("text", ""))).strip().encode("utf-8")).hexdigest()
         if block.get("text_sha256") != expected_hash:
             add_issue(errors, "source_map", f"源块 {block_id} 的规范化文本哈希不匹配")
         blocks[block_id] = block
@@ -998,7 +1061,32 @@ def audit_source_map(
                 used[block_id] = segment_id
         known = [blocks[item] for item in ids_value if item in blocks]
         if known:
-            expected_source = normalized_text(" ".join(str(block.get("text", "")) for block in known))
+            operations = segment.get("boundary_operations", [])
+            if not isinstance(operations, list):
+                add_issue(errors, "source_map", f"段 {segment_id} 的 boundary_operations 必须为数组", segment_id)
+                operations = []
+            if operations and len(operations) != len(known) - 1:
+                add_issue(errors, "source_map", f"段 {segment_id} 的边界操作数必须等于源块边界数", segment_id)
+            expected_raw = str(known[0].get("text", ""))
+            for boundary_index, block in enumerate(known[1:], 1):
+                operation = operations[boundary_index - 1] if boundary_index <= len(operations) else {}
+                if not isinstance(operation, dict):
+                    add_issue(errors, "source_map", f"段 {segment_id} 的边界操作必须为对象", segment_id)
+                    operation = {}
+                action = operation.get("action", "space")
+                if action not in {"space", "keep-hyphen", "dehyphenate"}:
+                    add_issue(errors, "source_map", f"段 {segment_id} 的边界动作无效：{action}", segment_id)
+                    action = "space"
+                expected_left = known[boundary_index - 1].get("id")
+                expected_right = block.get("id")
+                if operation and (operation.get("left_block_id") != expected_left or operation.get("right_block_id") != expected_right):
+                    add_issue(errors, "source_map", f"段 {segment_id} 的边界操作未指向相邻源块", segment_id)
+                if action != "space" and operation.get("verified") is not True:
+                    add_issue(errors, "source_map", f"段 {segment_id} 的非默认边界动作必须实际核实", segment_id)
+                expected_raw, valid = replay_source_boundary(expected_raw, str(block.get("text", "")), action)
+                if not valid:
+                    add_issue(errors, "source_map", f"段 {segment_id} 的 dehyphenate 边界不符合词尾/词首证据", segment_id)
+            expected_source = re.sub(r"\s+", " ", expected_raw).strip()
             actual_source = normalized_text(str(segment.get("source", "")))
             if expected_source != actual_source:
                 add_issue(errors, "source_map", f"段 {segment_id} 的源文与所引用源块规范化文本不一致", segment_id)
@@ -1024,6 +1112,13 @@ def audit_source_map(
         if not isinstance(exclusion, dict):
             continue
         block_id = exclusion.get("source_block_id")
+        if block_id is None:
+            page_type = exclusion.get("exclusion_type")
+            if page_type not in {"unresolved_page", "blank_page", "visual_only_page"}:
+                add_issue(errors, "source_map", f"排除块 {index} 缺少有效 source_block_id 或页面级类型")
+            elif page_type != "unresolved_page" and exclusion.get("verified") is not True:
+                add_issue(errors, "source_map", f"页面级排除 {index} 必须实际核实")
+            continue
         if block_id not in blocks:
             add_issue(errors, "source_map", f"排除块 {index} 缺少有效 source_block_id")
             continue
@@ -1033,7 +1128,7 @@ def audit_source_map(
         block = blocks[block_id]
         if block_id in used:
             add_issue(errors, "source_map", f"源块 {block_id} 同时被翻译和排除")
-        expected_hash = hashlib.sha256(normalized_text(str(block.get("text", ""))).encode("utf-8")).hexdigest()
+        expected_hash = hashlib.sha256(re.sub(r"\s+", " ", str(block.get("text", ""))).strip().encode("utf-8")).hexdigest()
         if exclusion.get("text_sha256") != expected_hash:
             add_issue(errors, "source_map", f"排除块 {block_id} 缺少匹配的原文哈希")
         if block_id in required:
@@ -1057,6 +1152,57 @@ def audit_source_map(
     coverage["translated_source_blocks"] = len(translated_used & required)
     coverage["excluded_source_blocks"] = len(excluded_ids & required)
     coverage["coverage_basis"] = "extracted source_block_id closure; visual/layout review remains separate"
+    page_ledger = source_map.get("page_ledger", [])
+    if not isinstance(page_ledger, list):
+        add_issue(errors, "source_map", "source-map.page_ledger 必须为数组")
+        page_ledger = []
+    page_reviews = coverage.get("page_reviews", [])
+    page_review_by_key = { (item.get("document_id"), item.get("page")): item for item in page_reviews if isinstance(item, dict) } if isinstance(page_reviews, list) else {}
+    page_review_keys = set(page_review_by_key)
+    if isinstance(page_reviews, list) and len(page_review_keys) != len(page_reviews):
+        add_issue(errors, "source_map", "page_reviews 不得对同一文档页重复记录")
+    page_exclusions = {}
+    for exclusion in excluded_value:
+        if not isinstance(exclusion, dict) or exclusion.get("source_block_id") is not None:
+            continue
+        pages = exclusion.get("pages", [])
+        if isinstance(pages, list):
+            for page in pages:
+                page_exclusions.setdefault((exclusion.get("document_id"), page), []).append(exclusion)
+    for entry in page_ledger:
+        if not isinstance(entry, dict):
+            add_issue(errors, "source_map", "page_ledger 条目必须为对象")
+            continue
+        key = (entry.get("document_id"), entry.get("page"))
+        if entry.get("status") == "no_text_layer":
+            review = page_review_by_key.get(key)
+            if review is None:
+                add_issue(errors, "source_map", f"零文字页 {key[0]}:{key[1]} 缺少 page_reviews 记录")
+            elif review.get("resolved") is True:
+                resolution = review.get("resolution")
+                if resolution == "ocr_text_added":
+                    add_issue(errors, "source_map", f"零文字页 {key[0]}:{key[1]} 声称 OCR 已补入但仍无实际源块；须用 OCR 文本重新 prepare")
+                elif resolution in {"blank_page", "visual_content_accounted"}:
+                    expected_type = "blank_page" if resolution == "blank_page" else "visual_only_page"
+                    matching = page_exclusions.get(key, [])
+                    if len(matching) != 1 or matching[0].get("exclusion_type") != expected_type or matching[0].get("verified") is not True:
+                        add_issue(errors, "source_map", f"零文字页 {key[0]}:{key[1]} 的复核结论与页面排除项不一致")
+            else:
+                matching = page_exclusions.get(key, [])
+                if len(matching) != 1 or matching[0].get("exclusion_type") != "unresolved_page" or matching[0].get("verified") is True:
+                    add_issue(errors, "source_map", f"未解决零文字页 {key[0]}:{key[1]} 不得使用已核实页面排除")
+        if entry.get("status") == "text_extracted" and (not isinstance(entry.get("blocks"), int) or entry.get("blocks") < 1):
+            add_issue(errors, "source_map", f"文本页 {entry.get('page')} 的块计数无效")
+    ledger_by_key = {(entry.get("document_id"), entry.get("page")): entry for entry in page_ledger if isinstance(entry, dict)}
+    for key, review in page_review_by_key.items():
+        if review.get("resolved") is not True:
+            continue
+        resolution = review.get("resolution")
+        matching = page_exclusions.get(key, [])
+        if resolution == "ocr_text_added" and matching:
+            add_issue(errors, "source_map", f"OCR 页面 {key[0]}:{key[1]} 已有实际文本责任，必须删除旧页面级排除项")
+        if resolution in {"blank_page", "visual_content_accounted"} and ledger_by_key.get(key, {}).get("status") == "text_extracted":
+            add_issue(errors, "source_map", f"文本页 {key[0]}:{key[1]} 不得残留空白/视觉页结论；请清理旧复核与排除状态")
     documents = source_map.get("documents", [])
     if isinstance(documents, list):
         actual_by_path = {item.get("path"): item.get("sha256") for item in source_info}
@@ -1114,7 +1260,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if case_id:
                 failure["case_id"] = case_id
             write_json(args.output_dir / "audit.json", {
-                "schema_version": "literature-translation-audit/v2",
+                "schema_version": "literature-translation-audit/v3",
                 "tool_version": VERSION,
                 "status": "unable_to_determine",
                 "errors": [{"check": "input", "message": str(exc)}],
@@ -1267,7 +1413,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     summary["warnings"] = len(warnings)
     result["audit_summary"] = summary
     audit = {
-        "schema_version": "literature-translation-audit/v2",
+        "schema_version": "literature-translation-audit/v3",
         "tool_version": VERSION,
         "generation_id": generation_id,
         "case_id": case_id,

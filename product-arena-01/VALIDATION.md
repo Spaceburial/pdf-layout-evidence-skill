@@ -5,15 +5,17 @@
 本记录区分本地合成验证、公开接口读取与正式平台结果。未接触固定案例、白板或标准答案，也未读取到逐案例评分日志。
 
 - Challenge：`product-arena-01-5a9928c1`（阅读03｜文献翻译）。
-- 当前候选：`v2.0-source-closure`。
+- 当前候选：`v3.0-robust-scientific-layout`。
 - 工作副本：`bohrium/literature-translation/`。
-- v2 正式目录：`bohrium/submission-v2/`；v1 正式目录仍为 `bohrium/submission/`。
-- v2 资源 ZIP：`bohrium/dist/v2.0/literature-translation-v2.0.zip`。
-- v2 ZIP SHA-256：`97b91a0ef2546a1463e1556fdbfb9eea806332c4df50edee14e8309248a3a0ae`。
+- v3 正式目录：`bohrium/submission-v3/`；v2、v1 正式目录分别保留在 `bohrium/submission-v2/`、`bohrium/submission/`。
+- v3 资源 ZIP：`bohrium/dist/v3.0/literature-translation-v3.0.zip`。
+- v3 ZIP SHA-256：`b7401d80ad3c4b1a7ec97a289bb444dcb1f13d518e813344a5c4f8ac882ddc34`。
 
 ## 正式平台记录
 
 第一次提交 `v1.0-bold-baseline` 的 attempt 为 `129506`、job 为 `101737`，正式状态满足 `state=final`、`execStatus=completed`、`scoreIsFinal=true`，得分为 **55.6667/100**。平台仅返回 Harbor 总分；逐案例分数不可得，评分日志仅向题目所有者、协作者和管理员开放。因此 v2 的修改依据是官方评分维度、代码审查与合成反例，不能据此断言实际失分归因。
+
+第二次提交 `v2.0-source-closure` 的 attempt 为 `130370`、job 为 `102423`，正式状态同样满足三项终态条件，得分为 **68.0/100**，较 v1 提升 **12.3333**；Harbor errors 为 0。总分提升支持继续沿源块闭环方向改进，但仍不能分解到具体评分维度。
 
 ## v1 已执行验证
 
@@ -33,6 +35,15 @@
 8. **正式包结构**：allowlist 仅 5 个 UTF-8 LF 文本文件，总未压缩大小 115,357 字节；无软链接、缓存、二进制、第三方 Python 依赖或凭据扫描匹配。ZIP CRC、成员顺序和逐文件解包哈希通过。
 9. **解包独立运行**：从 `dist/v2.0/unpacked/` 执行完整合成流程返回 `success`；不存在的 `--source` 返回预期退出码 `1`，并写出 `unable_to_determine` 的最小接管结果与审计文件。
 
+## v3 已执行验证
+
+1. **合成回归：62/62 通过**，包括 22 项兼容性、28 项 v2 和 12 项 v3 测试。新增参考文献首字母与补充引文、跨页断词、连续合并、零文字页/OCR 状态、表格行边界、相关术语哈希、公平比较和缺哈希来源反例。
+2. **独立阻断审查与复核**：先修复补充引文块哈希、连续 merge 边界历史、伪造 OCR 闭环、`S1` 句标/术语冲突和比较来源丢失；复核又修复 OCR 重准备后的旧排除项残留。最终独立探针结论为可打包。
+3. **公开方法借鉴**：检索并阅读 PDFMathTranslate、Bertalign、Bleualign 的公开 GitHub 文档，仅吸收按页 OCR 诊断、公式/表格保护与显式多对应对齐原则，未引入其代码或运行依赖。链接与边界见 `references/evaluation-protocol.md`。
+4. **增益验证资源**：新增 `compare_runs.py` 和离线评分协议；只在同 case_id、相同且完整的来源哈希序列下比较真实运行，缺失指标为 `null`，不计算伪语义准确率。
+5. **正式包结构**：allowlist 为 7 个 UTF-8 LF 文本文件，总未压缩大小 146,941 字节；ZIP CRC、逐文件解包哈希和凭据扫描通过。
+6. **解包独立运行**：从 `dist/v3.0/unpacked/` 执行完整合成流程返回 `success`、0 错误、0 警告；不存在的 `--source` 返回退出码 `1` 和 `unable_to_determine` 接管结果。
+
 ## 触发边界检查（指令审查）
 
 - “将论文 Results 译成中文，给出双语对照和术语表”及“继续翻译上一段并保持术语一致”：符合触发条件。
@@ -43,7 +54,7 @@
 
 ## 未验证限制
 
-- v2 尚未获得正式平台分数；50 项合成测试不能替代固定科研案例的实际翻译质量评价。
+- v3 尚未提交，尚无正式平台分数；62 项合成测试不能替代固定科研案例的实际翻译质量评价。
 - 源块闭环证明提取文本均被分配，不独立证明复杂 PDF 的视觉阅读绝对完整；跨栏、图片公式、表格和 OCR 仍需实际版面核对。
 - `semantic_review` 哈希能防止复核后静默改稿，但不能证明 Agent 真正完成语义阅读；最终状态仍依赖真实执行。
 - 尚未测得相对基础 Agent 的术语一致率、完整率、事实准确率或耗时增益。
