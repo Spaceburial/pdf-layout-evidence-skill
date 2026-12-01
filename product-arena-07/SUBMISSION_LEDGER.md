@@ -4,10 +4,13 @@
 
 - Challenge：`product-arena-07-865de7e4`。
 - 用户限制：最多 3 次正式提交，目标为尽可能高的真实平台分数。
-- 账号只读 API 于 2026-12-01 查询本题初始 attempt 为 0；现已使用 **1/3**，剩余 **2/3**。
+- 账号只读 API 于 2026-12-01 查询本题初始 attempt 为 0；现已使用 **2/3**，剩余 **1/3**。
 - 第一次正式提交：`v1.0-final`，Attempt `132543`，Worker Job `104336`；2026-12-01T08:36:18Z 创建，正式终态 `final/completed`，正式分数 **58.6667**。
 - 正式资源 ZIP SHA-256：`e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75`。
-- 正式 ARM bundle SHA-256：`7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893`；trace SHA-256：`edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6`。
+- v1.0 正式 ARM bundle SHA-256：`7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893`；trace SHA-256：`edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6`。
+- 第二次正式提交：`v2.0-delivery-closure`，Attempt `133581`，Worker Job `105177`；2026-12-01T14:17:56Z 创建，当前 `queued`，正式分数 `null`。
+- v2.0 正式 ARM bundle SHA-256：`537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002`；trace SHA-256：`ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b`。
+- v2.0 公开源码 commit：`6a12ab93e9b5860028b539703f30bdbbbfa13070`；15 个公开文件匿名 SHA-256 核验通过。
 - GitHub 远端 commit：`67791249770bb28be62b7281f9606c43fd3d624f`；tree：`a7f906171444f74207317833e588d8c0a5d1c536`；15 个公开文件匿名 SHA-256 核验通过。
 
 ## 三次提交策略
@@ -27,3 +30,4 @@
 | 次序 | 版本 | Attempt | Job/Worker | Bundle SHA-256 | 正式状态 | 正式分数 | 处置 |
 |---|---|---:|---|---|---|---|---:|---|
 | 1 | v1.0-final | 132543 | 104336 | 7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893 | final/completed | 58.6667 | 当前最佳；评分日志 403，无案例级归因证据 |
+| 2 | v2.0-delivery-closure | 133581 | 105177 | 537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002 | queued | null | 结构性候选，等待终态；不覆盖 v1.0 最佳记录 |

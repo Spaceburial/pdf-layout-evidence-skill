@@ -4,23 +4,24 @@
   "target_score": null,
   "target_description": "maximum real platform score under three user-authorized submissions",
   "submission_limit": 3,
-  "submissions_used": 1,
-  "submissions_remaining": 2,
-  "own_attempts_api_count": 1,
+  "submissions_used": 2,
+  "submissions_remaining": 1,
+  "own_attempts_api_count": 2,
   "selected_version": "v1.0-final",
   "candidate_version": "v2.0-delivery-closure",
-  "candidate_status": "local_validated",
+  "candidate_status": "submitted_queued",
   "resource_zip_sha256": "15a6cb3c13a7911e7dbcf7f2138427aa3634ae78701cf0c9544b547700fcf90e",
   "selected_resource_zip_sha256": "e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75",
-  "candidate_bundle_sha256": null,
-  "latest_attempt_id": 132543,
-  "latest_job_id": 104336,
-  "latest_status": "final",
+  "candidate_bundle_sha256": "537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002",
+  "latest_attempt_id": 133581,
+  "latest_job_id": 105177,
+  "latest_status": "queued",
   "best_valid_score": 58.6667,
   "best_attempt_id": 132543,
   "github_url": "https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-07/latex-build-evidence",
-  "source_remote_commit": "67791249770bb28be62b7281f9606c43fd3d624f",
-  "source_remote_tree": "a7f906171444f74207317833e588d8c0a5d1c536",
+  "source_remote_commit": "6a12ab93e9b5860028b539703f30bdbbbfa13070",
+  "source_remote_tree": "7e620fea0f1fa6a0b0fc9cb99a6deb89569aaaf0",
+  "best_source_remote_commit": "67791249770bb28be62b7281f9606c43fd3d624f",
   "remote_runtime_hashes_verified": true,
   "attempts": [
     {
@@ -34,6 +35,17 @@
       "execStatus": "completed",
       "scoreIsFinal": true,
       "score": 58.6667
+    },
+    {
+      "ordinal": 2,
+      "version": "v2.0-delivery-closure",
+      "attempt_id": 133581,
+      "job_id": 105177,
+      "bundle_sha256": "537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002",
+      "native_trace_sha256": "ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b",
+      "state": "queued",
+      "scoreIsFinal": false,
+      "score": null
     }
   ],
   "local_validation": {
@@ -42,6 +54,7 @@
     "unpacked_positive_audit": "completed_with_expected_undefined_citation",
     "trace_valid": true,
     "trace_events": 11,
+    "candidate_trace_events": 10,
     "arm_dry_run": true,
     "bundle_crc_passed": true,
     "bundle_secret_matches": 0,
@@ -59,6 +72,6 @@
   "blockers": [
     "Local Tectonic compilation cannot fetch the official default macro bundle in this network environment.",
     "Attempt 132543 scored 58.6667; scoring-log access is forbidden for this contestant (HTTP 403), so no case-level score attribution is available.",
-    "One submission remains after the planned second candidate; retain the verified v1.0-final rollback point."
+    "Attempt 133581 is queued; its displayed zero is not a valid score. Reserve the final submission until this candidate reaches a formal terminal state."
   ]
 }
