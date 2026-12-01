@@ -100,3 +100,75 @@ concept_id,source_term,target_term,abbreviation,allowed_variants,forbidden_varia
 10. 最终主稿而非中间块已回读；可用脚本、编译或渲染检查如实记录。
 11. `result.json` 保留全部合同字段、真实路径、来源、不确定性和唯一逐句修改台账，主稿、合同 inline 文本与台账一致。
 12. 必需项未完成时状态为 `partial`，没有以空泛免责声明代替具体缺口。
+
+## 8. 最小编辑示例与反例（合成）
+
+以下示例只说明判断原则，不是替换词表、固定句型或必须执行的润色模板。只有当前文本存在同类、可明确识别的问题时才采用相应修改；词语相似本身不构成修改理由。原句已经准确、清晰且符合指定文体时，零修改优于风格化改写。示例不得覆盖任务术语、作者意图或原始合同。
+
+1. **英文硬错误与限定强度**
+
+   原文：`These preliminary results suggests that the treatment may improve recovery under these conditions.`
+
+   正确处理：`These preliminary results suggest that the treatment may improve recovery under these conditions.`
+
+   理由：仅将 `suggests` 改为 `suggest` 以修复主谓一致；`preliminary`、`may` 和 `under these conditions` 限定不变，不删除条件，也不把可能性改成确定结论。
+
+2. **关联不得升级为因果**
+
+   原文：`These observations suggest an association between X and Y.`
+
+   错误改法：`These observations demonstrate that X causes Y.`
+
+   正确处理：原句保留，除非存在其他可明确定位且与命题无关的语言问题。
+
+   理由：错误改法同时强化了证据等级与因果关系；语言流畅不能成为改变科学主张的依据。
+
+3. **中文文体按任务约束调整**
+
+   原文：`在本实验条件下，我们初步观察到该处理可能有助于提高样品稳定性。`
+
+   正确处理：目标文体明确要求非人称表达时，可改为`在本实验条件下，本研究初步观察到该处理可能有助于提高样品稳定性。`；若目标规范允许第一人称，则原句可保留。
+
+   理由：修改仅涉及人称文体，保留`本实验条件下`、`初步`、`可能`和`有助于`。不得把“我们”列为普遍禁用词，也不得补写“显著”“证实”或“首次”。
+
+4. **中译英调整信息重心而不扩大结论**
+
+   原文：`在本研究选取的样本中，我们观察到A与B相关。`
+
+   正确处理：`Among the samples selected in this study, A was associated with B.`
+
+   理由：采用自然的英文信息结构，保留样本范围和相关关系；不得改为`A determines B`，也不得省略`Among the samples selected in this study`而推广至所有样本。
+
+5. **正确衔接词不因简洁而删除**
+
+   原文：`The method reduced measurement variability. However, the reduction was observed only in the calibration subset.`
+
+   正确处理：两句均保留。
+
+   理由：`However` 正确引出适用范围限制，`only in the calibration subset` 限定结论范围。不得改成 `Therefore`、删除限制，或只为句式变化而合并两句。段间衔接修改同样须先证明存在真实逻辑或指代问题。
+
+6. **LaTeX、图表与引文保护**
+
+   原文：`As shown in Fig.~\ref{fig:calibration}, model may underestimate the response at low temperatures~\cite{demo-key}.`
+
+   正确处理：`As shown in Fig.~\ref{fig:calibration}, the model may underestimate the response at low temperatures~\cite{demo-key}.`
+
+   理由：只补足特指名词所需冠词；`Fig.~\ref{fig:calibration}`、`~\cite{demo-key}`、`may`、`low temperatures`及句子其余部分不变。不得统一替换为 `Figure`、重编号或改写引用键。
+
+7. **被动语态与名词化不是独立错误**
+
+   原文：`The response was measured after calibration of the instrument.`
+
+   正确处理：原句保留。
+
+   理由：句法清晰、时态和测量顺序明确；不得为追求主动语态而补入未知操作者，也不得把既定术语 `calibration` 替换为普通同义词。
+
+8. **歧义无法消解时不得猜测**
+
+   原文：`After the sample contacted the substrate, it was heated.`
+
+   正确处理：若实际材料明确 `it` 的所指，可将 `it` 替换为该名词；若材料不能确定样品还是基底被加热，保留原文并标记 `needs_confirmation`，在确认项中写明两个可能所指。
+
+   理由：指代清晰化必须以事实为依据，不得选择看似更常见但材料未支持的解释。
+
+修改理由应写出具体缺陷、实际修改跨度及关键保留项。`使表达更高级、更流畅`不是充分理由；`修复主谓一致，仅将 suggests 改为 suggest；preliminary、may、实验条件和引用不变`才是可复核理由。示例学习后仍须执行正常的原文—改文回读，检查是否出现不必要改写或主张漂移。
