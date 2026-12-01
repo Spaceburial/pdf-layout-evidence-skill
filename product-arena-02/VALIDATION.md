@@ -27,7 +27,7 @@ python -m unittest discover -s product-arena-02/validation -v
 - 未压缩总字节数：50,037
 - `scripts/polish_audit.py` SHA-256：`b049f8f8bfc88ac5f4e9984ec690aa9812f1908ec9f56ece1de701345f56dcb8`
 
-构建过程检查 UTF-8/LF、frontmatter、文件数量、单文件与总大小、符号链接、ZIP CRC、成员路径、权限和解包哈希。公开仓库中的六个运行文件另以固定 commit 的匿名 raw URL 回读并比较 SHA-256。
+构建过程检查 UTF-8/LF、frontmatter、文件数量、单文件与总大小、符号链接、ZIP CRC、成员路径、权限和解包哈希。公开仓库中的六个运行文件另以固定 commit 的匿名 GitHub Contents API 回读，base64 解码后逐项比较 SHA-256。
 
 ## 限制
 
