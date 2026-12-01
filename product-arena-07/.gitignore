@@ -1,0 +1,8 @@
+dist/
+api/
+tmp/
+tools/
+test-work/
+validation/
+__pycache__/
+*.pyc

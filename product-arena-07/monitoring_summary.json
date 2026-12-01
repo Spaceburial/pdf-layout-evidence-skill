@@ -1,0 +1,41 @@
+{
+  "schema_version": "latex-build-evidence-monitoring-summary/v1",
+  "challenge_id": "product-arena-07-865de7e4",
+  "target_score": null,
+  "target_description": "maximum real platform score under three user-authorized submissions",
+  "submission_limit": 3,
+  "submissions_used": 0,
+  "submissions_remaining": 3,
+  "own_attempts_api_count": 0,
+  "selected_version": null,
+  "candidate_version": "v1.0-prepublication",
+  "candidate_status": "local_dry_run",
+  "resource_zip_sha256": "b8cb0258336ecfd79737fe7fce159ecb4ccddadc756f90c061700ae69328a5f3",
+  "candidate_bundle_sha256": "a6abfb7a58bfb2c98f279021806105b7ecfb8aa7bbd4dea60228e2f513d5a9b6",
+  "latest_attempt_id": null,
+  "latest_job_id": null,
+  "latest_status": "local_dry_run",
+  "best_valid_score": null,
+  "best_attempt_id": null,
+  "attempts": [],
+  "local_validation": {
+    "synthetic_tests_passed": 23,
+    "synthetic_tests_total": 23,
+    "unpacked_positive_audit": "completed_with_expected_undefined_citation",
+    "trace_valid": true,
+    "trace_events": 7,
+    "arm_dry_run": true,
+    "bundle_crc_passed": true,
+    "bundle_secret_matches": 0,
+    "tex_compilation_attempted": true,
+    "tex_compiler_version": "Tectonic 0.16.9",
+    "tex_compilation_executed": false,
+    "tex_compilation_blocker": "official default bundle network fetch failed with exit 101; no PDF generated",
+    "official_cases_run": 0
+  },
+  "blockers": [
+    "Local Tectonic compilation cannot fetch the official default macro bundle in this network environment.",
+    "Default Worker plaintext credential transport requires an explicit pending user decision.",
+    "GitHub publication is authorized but remote fast-forward and hash verification have not yet completed."
+  ]
+}
