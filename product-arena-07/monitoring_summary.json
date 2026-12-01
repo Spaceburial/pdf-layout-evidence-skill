@@ -7,16 +7,17 @@
   "submissions_used": 1,
   "submissions_remaining": 2,
   "own_attempts_api_count": 1,
-  "selected_version": null,
-  "candidate_version": "v1.0-final",
-  "candidate_status": "submitted_queued",
-  "resource_zip_sha256": "e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75",
-  "candidate_bundle_sha256": "7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893",
+  "selected_version": "v1.0-final",
+  "candidate_version": "v2.0-delivery-closure",
+  "candidate_status": "local_validated",
+  "resource_zip_sha256": "15a6cb3c13a7911e7dbcf7f2138427aa3634ae78701cf0c9544b547700fcf90e",
+  "selected_resource_zip_sha256": "e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75",
+  "candidate_bundle_sha256": null,
   "latest_attempt_id": 132543,
   "latest_job_id": 104336,
-  "latest_status": "queued",
-  "best_valid_score": null,
-  "best_attempt_id": null,
+  "latest_status": "final",
+  "best_valid_score": 58.6667,
+  "best_attempt_id": 132543,
   "github_url": "https://github.com/Spaceburial/pdf-layout-evidence-skill/tree/main/product-arena-07/latex-build-evidence",
   "source_remote_commit": "67791249770bb28be62b7281f9606c43fd3d624f",
   "source_remote_tree": "a7f906171444f74207317833e588d8c0a5d1c536",
@@ -29,9 +30,10 @@
       "job_id": 104336,
       "bundle_sha256": "7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893",
       "native_trace_sha256": "edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6",
-      "state": "queued",
-      "scoreIsFinal": false,
-      "score": null
+      "state": "final",
+      "execStatus": "completed",
+      "scoreIsFinal": true,
+      "score": 58.6667
     }
   ],
   "local_validation": {
@@ -49,13 +51,14 @@
     "tex_compilation_blocker": "official default bundle network fetch failed with exit 101; no PDF generated",
     "official_cases_run": 0,
     "fresh_agent_trial_v1_0": "completed_outputs_inspected; preserved contract but removed unsupported reference sentence",
-    "next_candidate": "v1.1-preserve-reference",
-    "fresh_agent_trial_v1_1": "completed; preserved sentence/reference and contract, 55 checks reported by trial Agent; not submitted"
+    "next_candidate": "v2.0-delivery-closure: retain case-specific writing requirements, preserve unresolved references, bind final PDF/log copies into /app/output, and bound intermediate rebuilds",
+    "fresh_agent_trial_v1_1": "completed; preserved sentence/reference and contract, 55 checks reported by trial Agent; not submitted",
+    "fresh_agent_trial_v2_0": "completed; bilingual caption, source fixes, reference preservation, contract types and conditional no-PDF behavior verified; 23/23 regression passed"
   },
   "worker_plaintext_risk_explicitly_accepted": true,
   "blockers": [
     "Local Tectonic compilation cannot fetch the official default macro bundle in this network environment.",
-    "Formal score for attempt 132543 is pending in a long queue; queued score zero is not a valid result.",
-    "Do not spend either remaining submission until the first formal terminal score is available."
+    "Attempt 132543 scored 58.6667; scoring-log access is forbidden for this contestant (HTTP 403), so no case-level score attribution is available.",
+    "One submission remains after the planned second candidate; retain the verified v1.0-final rollback point."
   ]
 }

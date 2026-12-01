@@ -5,7 +5,7 @@
 - Challenge：`product-arena-07-865de7e4`。
 - 用户限制：最多 3 次正式提交，目标为尽可能高的真实平台分数。
 - 账号只读 API 于 2026-12-01 查询本题初始 attempt 为 0；现已使用 **1/3**，剩余 **2/3**。
-- 第一次正式提交：`v1.0-final`，Attempt `132543`，Worker Job `104336`；2026-12-01T08:36:18Z 创建，当前 `queued`，正式分数 `null`。
+- 第一次正式提交：`v1.0-final`，Attempt `132543`，Worker Job `104336`；2026-12-01T08:36:18Z 创建，正式终态 `final/completed`，正式分数 **58.6667**。
 - 正式资源 ZIP SHA-256：`e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75`。
 - 正式 ARM bundle SHA-256：`7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893`；trace SHA-256：`edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6`。
 - GitHub 远端 commit：`67791249770bb28be62b7281f9606c43fd3d624f`；tree：`a7f906171444f74207317833e588d8c0a5d1c536`；15 个公开文件匿名 SHA-256 核验通过。
@@ -18,8 +18,12 @@
 
 只有 `scoringState.state=final`、`scoreIsFinal=true` 且执行完成时才记录正式分数；队列中的零值、查询失败和本地超时均不写成零分。
 
+## 第二次候选假设
+
+`v2.0-delivery-closure` 是一次结构性候选：显式覆盖受众/文体/双语等任务要求，保留无法确认目标的引用原句，减少无诊断价值的中间构建，并将真实终建 PDF 与日志复制、哈希绑定到 `/app/output`。本地 23/23 回归和独立 Agent 合成试跑通过；这些证据不预测平台增分。资源 ZIP SHA-256：`15a6cb3c13a7911e7dbcf7f2138427aa3634ae78701cf0c9544b547700fcf90e`。若正式成绩不高于 58.6667，恢复 v1.0-final 为实际最佳，不宣称 v2 的局部修复有效增分。
+
 ## 逐次记录
 
 | 次序 | 版本 | Attempt | Job/Worker | Bundle SHA-256 | 正式状态 | 正式分数 | 处置 |
 |---|---|---:|---|---|---|---|---:|---|
-| 1 | v1.0-final | 132543 | 104336 | 7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893 | queued | null | 已提交并收到 Worker 回执，等待正式终态 |
+| 1 | v1.0-final | 132543 | 104336 | 7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893 | final/completed | 58.6667 | 当前最佳；评分日志 403，无案例级归因证据 |
