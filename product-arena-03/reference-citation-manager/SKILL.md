@@ -76,7 +76,7 @@ python3 /skills/weekly-skill/scripts/result_contract.py --case /input/case.json 
 
 ## 结果状态与异常
 
-`result.json` 最后更新，包含 `artifacts`、来源、`uncertainty`、`change_records` 和运行状态；若合同已有同义字段则填入原字段，不改变类型。仅当要求动作全部完成、引用审计通过且结果合同有效时用 `success`；可用但有缺料、未核验或歧义时用 `partial` 并逐项说明影响；无法形成可用主产物时用 `failed`。材料缺失、无法判断、工具失败分别记录，不用空泛免责声明代替定位。`--require-pass` 或结果检查未通过时不得宣称完整成功。
+`result.json` 最后更新，包含 `artifacts`、来源、`uncertainty`、`change_records` 和运行状态；若合同已有同义字段则填入原字段，不改变类型。数值制的结果检查还要求审计 `case_id` 与当前案例一致、实际核验过最终文件哈希，且被审计成品属于已交付 `artifacts`。仅当要求动作全部完成、引用审计通过且结果合同有效时用 `success`；可用但有缺料、未核验或歧义时用 `partial` 并逐项说明影响；无法形成可用主产物时用 `failed`。材料缺失、无法判断、工具失败分别记录，不用空泛免责声明代替定位。`--require-pass` 或结果检查未通过时不得宣称完整成功。
 
 ## 最小示例与维护
 

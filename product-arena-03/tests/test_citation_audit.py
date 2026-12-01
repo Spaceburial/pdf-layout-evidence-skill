@@ -132,6 +132,7 @@ class CitationAuditTests(unittest.TestCase):
         result = valid_renumbered()
         self.assertEqual(result["blocks"][0]["text"], "甲[1, 2]，乙[2]。")
         self.assertEqual({item["reference_id"]: item["number"] for item in result["references"]}, {"a": 2, "b": 1})
+        self.assertEqual([(item["reference_id"], item["number"]) for item in result["bibliography_entries"]], [("b", 1), ("a", 2)])
         self.assertEqual(MODULE.audit(result, verify_artifact=True)["status"], "pass")
 
     def test_repeat_renumber_preserves_text_and_links(self) -> None:
@@ -166,14 +167,18 @@ class CitationAuditTests(unittest.TestCase):
 
     def test_inline_exclusion_span_handles_noncitation_range(self) -> None:
         data = base_workspace()
-        text = "Claim[1]; array[2-1]"
+        text = "Claim[2,1]; array[2-1]"
         start = text.index("[2-1]")
         data["blocks"] = [{
             "block_id": "p", "text": text, "parse_numeric_citations": True,
             "exclude_spans": [{"start": start, "end": start + 5, "reason": "array notation"}],
         }]
         prepared = MODULE.prepare(data)
-        self.assertEqual([item["marker"] for item in prepared["citation_occurrences"]], ["[1]"])
+        self.assertEqual([item["marker"] for item in prepared["citation_occurrences"]], ["[2,1]"])
+        prepared["citation_occurrences"][0]["is_citation"] = True
+        result = MODULE.renumber(prepared)
+        self.assertEqual(result["blocks"][0]["text"], "Claim[1, 2]; array[2-1]")
+        self.assertEqual(result["blocks"][0]["exclude_spans"][0]["start"], result["blocks"][0]["text"].index("[2-1]"))
 
     def test_resolved_duplicate_alias_passes(self) -> None:
         data = valid_renumbered()
@@ -303,6 +308,19 @@ class CitationAuditTests(unittest.TestCase):
         data = valid_renumbered()
         data["bibliography_entries"][0]["number"] = 99
         self.assertIn("visible_number_mismatch", {item["code"] for item in MODULE.audit(data)["issues"]})
+
+    def test_visible_bibliography_order_is_enforced(self) -> None:
+        data = valid_renumbered()
+        data["bibliography_entries"].reverse()
+        self.assertIn("visible_bibliography_order", {item["code"] for item in MODULE.audit(data)["issues"]})
+
+    def test_invalid_supplied_identifier_cannot_disappear(self) -> None:
+        data = valid_renumbered()
+        data["references"][0]["doi"] = "not-a-doi"
+        data["references"][0]["verification"]["field_comparisons"].pop("doi")
+        codes = {item["code"] for item in MODULE.audit(data)["issues"]}
+        self.assertIn("invalid_supplied_identifier", codes)
+        self.assertIn("unverified_field_comparison", codes)
 
     def test_artifact_hash_mismatch_is_error(self) -> None:
         data = valid_renumbered()

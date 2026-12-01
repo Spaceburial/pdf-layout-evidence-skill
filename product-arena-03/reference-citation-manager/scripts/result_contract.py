@@ -163,6 +163,7 @@ def validate(case_path: Path, result_path: Path, output_root: Path, citation_aud
     if not paths:
         errors.append("artifacts must locate at least one delivered file")
     root = output_root.resolve()
+    delivered = set()
     for raw_path in paths:
         path = Path(raw_path)
         resolved = (root / path).resolve() if not path.is_absolute() else path.resolve()
@@ -170,16 +171,36 @@ def validate(case_path: Path, result_path: Path, output_root: Path, citation_aud
             errors.append(f"Artifact is outside output root: {raw_path}")
         elif not resolved.is_file():
             errors.append(f"Artifact does not exist: {raw_path}")
+        else:
+            delivered.add(resolved)
 
     if citation_audit is not None:
         audit = load_json(citation_audit)
         audit_status = audit.get("status") if isinstance(audit, dict) else None
+        if not isinstance(audit, dict) or audit.get("schema_version") != "citation-audit/v1":
+            errors.append("Citation audit has the wrong schema")
+        elif audit.get("case_id") != case.get("case_id"):
+            errors.append("Citation audit case_id differs from result case_id")
         if audit_status not in {"pass", "pass_with_warnings", "fail"}:
             errors.append("Citation audit has no recognized status")
         elif audit_status == "fail":
             errors.append("Citation audit reports unresolved errors")
         elif status == "success" and audit_status != "pass":
             errors.append("success requires a citation audit with status=pass")
+        if isinstance(audit, dict) and audit_status in {"pass", "pass_with_warnings"}:
+            source = audit.get("source_artifact")
+            if not isinstance(source, dict) or source.get("checked_against_file") is not True:
+                errors.append("Citation audit has not checked the final artifact file hash")
+            else:
+                binding = source.get("binding")
+                raw_binding = binding.get("path") if isinstance(binding, dict) else None
+                if not isinstance(raw_binding, str) or not raw_binding.strip():
+                    errors.append("Citation audit lacks a final artifact path binding")
+                else:
+                    binding_path = Path(raw_binding)
+                    resolved_binding = (root / binding_path).resolve() if not binding_path.is_absolute() else binding_path.resolve()
+                    if resolved_binding not in delivered:
+                        errors.append("Citation audit artifact is not one of the existing delivered artifacts")
 
     return {
         "schema_version": "result-contract-audit/v1",

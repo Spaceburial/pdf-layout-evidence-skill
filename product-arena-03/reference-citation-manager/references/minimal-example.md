@@ -62,7 +62,7 @@ python3 /skills/weekly-skill/scripts/citation_audit.py renumber \
 合成论断甲[1, 2]，合成论断乙[2]。
 ```
 
-编号映射为 `demo-b: 2→1`、`demo-a: 1→2`，两个可见文献条目的编号也同步更新。`renumber` 会把 `source_artifact` 清空，防止后续误审计旧成品。
+编号映射为 `demo-b: 2→1`、`demo-a: 1→2`，两个可见文献条目的编号也同步更新，可见顺序变为 `demo-b [1]`、`demo-a [2]`。`renumber` 会把 `source_artifact` 清空，防止后续误审计旧成品。
 
 ## 终稿闭环
 

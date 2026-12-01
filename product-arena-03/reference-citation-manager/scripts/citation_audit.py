@@ -217,10 +217,8 @@ def publication_year(reference: dict) -> str:
     return match.group(0) if match else ""
 
 
-def record_identifiers(reference: dict) -> dict[str, str]:
-    identifiers: dict[str, str] = {}
-    direct = (("doi", reference.get("doi")), ("pmid", reference.get("pmid")), ("arxiv", reference.get("arxiv_id")))
-    supplied = list(direct)
+def identifier_inputs(reference: dict) -> list[tuple[str, object]]:
+    supplied = [("doi", reference.get("doi")), ("pmid", reference.get("pmid")), ("arxiv", reference.get("arxiv_id"))]
     extra = reference.get("identifiers", [])
     require(isinstance(extra, list), f"reference {reference['reference_id']}: identifiers must be an array")
     for item in extra:
@@ -229,7 +227,12 @@ def record_identifiers(reference: dict) -> dict[str, str]:
         kind = item["type"].strip().casefold()
         require(kind in {"doi", "pmid", "arxiv"}, f"reference {reference['reference_id']}: unsupported identifier type {kind}")
         supplied.append((kind, item.get("value")))
-    for kind, value in supplied:
+    return supplied
+
+
+def record_identifiers(reference: dict) -> dict[str, str]:
+    identifiers: dict[str, str] = {}
+    for kind, value in identifier_inputs(reference):
         normalized = normalize_identifier(kind, value)
         if normalized:
             previous = identifiers.get(kind)
@@ -483,6 +486,15 @@ def renumber(data: dict) -> dict:
                     f"round-trip changed citation identity at {occurrence['occurrence_id']}: {reparsed} != {new_numbers}")
             expected_new_numbers[occurrence["occurrence_id"]] = new_numbers
             text = text[:occurrence["start"]] + replacement + text[occurrence["end"]:]
+            delta = len(replacement) - (occurrence["end"] - occurrence["start"])
+            for span in block.get("exclude_spans", []):
+                if span["end"] <= occurrence["start"]:
+                    continue
+                if span["start"] >= occurrence["end"]:
+                    span["start"] += delta
+                    span["end"] += delta
+                else:
+                    raise InputError(f"approved citation overlaps an exclusion at {occurrence['occurrence_id']}")
         block["text"] = text
 
     number_map = []
@@ -492,6 +504,7 @@ def renumber(data: dict) -> dict:
         reference["number"] = new
         entries[reference["reference_id"]]["number"] = new
         number_map.append({"reference_id": reference["reference_id"], "old_number": old, "new_number": new})
+    result["bibliography_entries"] = sorted(entries.values(), key=lambda entry: entry["number"])
 
     new_occurrences = extract_occurrences(blocks)
     require(len(new_occurrences) == len(occurrences), "internal error: occurrence count changed during renumbering")
@@ -553,6 +566,10 @@ def audit(data: dict, verify_artifact: bool = False) -> dict:
         reference_id = reference["reference_id"]
         canonical_id = reference.get("canonical_id", reference_id)
         number = reference.get("number")
+        for kind, raw_value in identifier_inputs(reference):
+            if raw_value is not None and str(raw_value).strip() and normalize_identifier(kind, raw_value) is None:
+                issue(issues, "error", "invalid_supplied_identifier",
+                      f"{reference_id} supplies an invalid {kind}: {raw_value}", reference_id=reference_id)
         if reference["in_bibliography"]:
             if number is None:
                 issue(issues, "error", "missing_bibliography_number", f"{reference_id} has no number", reference_id=reference_id)
@@ -570,6 +587,7 @@ def audit(data: dict, verify_artifact: bool = False) -> dict:
                 issue(issues, "error", "missing_merge_evidence",
                       f"alias {reference_id} lacks merge reason and evidence", reference_id=reference_id)
 
+    visible_entries = data.get("bibliography_entries", [])
     visible_by_id: dict[str, dict] = {}
     for entry in data.get("bibliography_entries", []):
         reference_id = entry["reference_id"]
@@ -586,6 +604,10 @@ def audit(data: dict, verify_artifact: bool = False) -> dict:
         reference_id = reference["reference_id"]
         if reference["in_bibliography"] and reference_id not in visible_by_id:
             issue(issues, "error", "missing_visible_bibliography_entry", f"visible bibliography lacks {reference_id}", reference_id=reference_id)
+    visible_sequence = [entry["number"] for entry in visible_entries]
+    if visible_sequence != sorted(visible_sequence):
+        issue(issues, "error", "visible_bibliography_order",
+              f"visible bibliography must be ordered by ascending new number, got {visible_sequence}")
     actual_numbers = sorted(number_map)
     if actual_numbers != list(range(1, len(actual_numbers) + 1)):
         issue(issues, "error", "noncontiguous_bibliography", f"bibliography numbers must be 1..N, got {actual_numbers}")
@@ -632,7 +654,8 @@ def audit(data: dict, verify_artifact: bool = False) -> dict:
                     issue(issues, "error", "incomplete_verification_provenance",
                           f"{reference_id} verified status lacks {field}", reference_id=reference_id)
             comparisons = verification.get("field_comparisons", {})
-            required_comparisons = ["title", "authors", "year", *record_identifiers(reference).keys()]
+            supplied_kinds = {kind for kind, raw in identifier_inputs(reference) if raw is not None and str(raw).strip()}
+            required_comparisons = ["title", "authors", "year", *sorted(supplied_kinds)]
             for field in required_comparisons:
                 if comparisons.get(field) != "match":
                     issue(issues, "error", "unverified_field_comparison",

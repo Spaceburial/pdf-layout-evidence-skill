@@ -20,7 +20,7 @@ SPEC.loader.exec_module(MODULE)
 
 def case_data() -> dict:
     return {
-        "case_id": "synthetic-contract",
+        "case_id": "synthetic-test",
         "output_contract": {
             "properties": {
                 "manuscript": {"type": "string"},
@@ -37,7 +37,7 @@ def case_data() -> dict:
 
 def result_data() -> dict:
     return {
-        "case_id": "synthetic-contract",
+        "case_id": "synthetic-test",
         "status": "success",
         "manuscript": "synthetic-manuscript.txt",
         "details": {"citations": [{"occurrence_id": "p@1"}]},
@@ -51,7 +51,15 @@ def result_data() -> dict:
 
 def citation_audit(status: str = "pass") -> Path:
     path = RUNTIME / f"result-citation-{status}.json"
-    path.write_text(json.dumps({"status": status}), encoding="utf-8")
+    path.write_text(json.dumps({
+        "schema_version": "citation-audit/v1",
+        "case_id": "synthetic-test",
+        "status": status,
+        "source_artifact": {
+            "checked_against_file": True,
+            "binding": {"path": str(RUNTIME / "synthetic-manuscript.txt")},
+        },
+    }), encoding="utf-8")
     return path
 
 
@@ -96,6 +104,32 @@ class ResultContractTests(unittest.TestCase):
     def test_success_rejects_nonempty_citation_errors(self) -> None:
         report = self._validate(result_data(), "fail")
         self.assertEqual(report["status"], "invalid")
+
+    def test_foreign_or_unchecked_citation_audit_is_rejected(self) -> None:
+        case_path = RUNTIME / "result-case.json"
+        result_path = RUNTIME / "result.json"
+        case_path.write_text(json.dumps(case_data()), encoding="utf-8")
+        result_path.write_text(json.dumps(result_data()), encoding="utf-8")
+        foreign = RUNTIME / "foreign-audit.json"
+        foreign.write_text(json.dumps({
+            "schema_version": "citation-audit/v1", "case_id": "other-case", "status": "pass",
+            "source_artifact": {"checked_against_file": False, "binding": {"path": "other.txt"}},
+        }), encoding="utf-8")
+        report = MODULE.validate(case_path, result_path, RUNTIME, foreign)
+        self.assertTrue(any("case_id differs" in error for error in report["errors"]))
+        self.assertTrue(any("not checked" in error for error in report["errors"]))
+
+    def test_audited_artifact_must_be_delivered(self) -> None:
+        audit_path = citation_audit("pass")
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        audit["source_artifact"]["binding"]["path"] = str(RUNTIME / "unrelated" / "README.md")
+        audit_path.write_text(json.dumps(audit), encoding="utf-8")
+        case_path = RUNTIME / "result-case.json"
+        result_path = RUNTIME / "result.json"
+        case_path.write_text(json.dumps(case_data()), encoding="utf-8")
+        result_path.write_text(json.dumps(result_data()), encoding="utf-8")
+        report = MODULE.validate(case_path, result_path, RUNTIME, audit_path)
+        self.assertTrue(any("not one of" in error for error in report["errors"]))
 
     def test_artifact_must_exist_inside_output_root(self) -> None:
         result = result_data()
