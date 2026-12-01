@@ -69,7 +69,7 @@ The results prove that the catalyst was stable at 800 °C, and it may be useful 
 }
 ```
 
-示例完整列出两条内部审计记录；实际任务同样不得省略源句。正式序列化时，嵌套记录键名与类型仍以原始 `output_contract` 为准。
+示例完整列出两条内部审计记录，适用于原合同没有句级修改数组的分支；实际任务同样不得省略源句。若原合同已有 `changes` 等数组，则直接按原嵌套合同填写该唯一台账，不再附加上述完整 `change_records`。
 
 ## 2. 可复用术语与风格配置
 

@@ -210,12 +210,78 @@ def matches_declared_type(value: Any, declared: Any) -> bool | None:
     return isinstance(value, JSON_TYPES[declared])
 
 
+CONTRACT_RECORD_FIELDS = (
+    "change_records", "changes", "sentence_changes", "edits", "revisions", "modifications", "change_list"
+)
+ORIGINAL_KEYS = ("original", "original_text", "before", "source_text", "source")
+REVISED_KEYS = ("revised", "revised_text", "after", "edited", "target_text", "polished")
+
+
+def looks_like_sentence_ledger(value: Any) -> bool:
+    if not isinstance(value, list):
+        return False
+    if not value:
+        return True
+    return any(
+        isinstance(record, dict) and any(key in record for key in ORIGINAL_KEYS)
+        for record in value
+    )
+
+
+def first_value(record: dict[str, Any], keys: tuple[str, ...]) -> Any:
+    for key in keys:
+        if key in record:
+            return record[key]
+    return None
+
+
+def normalize_contract_record(record: Any) -> Any:
+    """Adapt a contract-owned record without changing the delivered contract value."""
+    if not isinstance(record, dict):
+        return record
+    original = first_value(record, ORIGINAL_KEYS)
+    revised = first_value(record, REVISED_KEYS)
+    source_id = first_value(record, ("source_id", "sentence_id", "sourceId", "id"))
+    change_type = record.get("change_type", record.get("type"))
+    if isinstance(change_type, str):
+        change_type = [] if change_type.lower() in {"unchanged", "none", "no_change"} else [change_type]
+    change_status = record.get("status")
+    type_marker = change_type[0].lower() if (
+        isinstance(change_type, list) and len(change_type) == 1 and isinstance(change_type[0], str)
+    ) else ""
+    if change_status in (None, ""):
+        if record.get("needs_confirmation") is True or type_marker == "needs_confirmation":
+            change_status = "needs_confirmation"
+        else:
+            change_status = "unchanged" if original == revised else "changed"
+    evidence = first_value(record, ("evidence", "source_reference", "source_locator", "source"))
+    if evidence in (None, ""):
+        evidence = source_id
+    location = first_value(record, ("location", "source_locator", "locator"))
+    if location in (None, ""):
+        location = evidence
+    return {
+        **record,
+        "source_id": source_id,
+        "location": location,
+        "original": original,
+        "revised": revised,
+        "change_type": change_type,
+        "reason": first_value(record, ("reason", "rationale", "explanation", "change_reason")),
+        "evidence": evidence,
+        "status": change_status,
+    }
+
+
 def resolve_change_records(
     result: dict[str, Any], result_path: Path, contract_names: set[str]
-) -> tuple[list[Any], str | None]:
+) -> tuple[list[Any], str | None, str | None]:
+    for name in CONTRACT_RECORD_FIELDS:
+        if name in contract_names and looks_like_sentence_ledger(result.get(name)):
+            return result[name], None, name
     records = result.get("change_records")
     if "change_records" not in contract_names and isinstance(records, list):
-        return records, None
+        return records, None, None
     pointer = result.get("change_records_path")
     if "change_records" not in contract_names and pointer is None and isinstance(records, str):
         pointer = records
@@ -228,8 +294,8 @@ def resolve_change_records(
             payload = payload.get("change_records")
         if not isinstance(payload, list):
             raise ValueError("external change records must be a JSON array or contain change_records array")
-        return payload, str(external_path)
-    return [], None
+        return payload, str(external_path), None
+    return [], None, None
 
 
 def audit_glossary(path: Path, source: str, revised: str) -> tuple[list[str], list[str], dict[str, int]]:
@@ -366,7 +432,9 @@ def run_audit(args: argparse.Namespace) -> dict[str, Any]:
     if not isinstance(uncertainty, list):
         errors.append("uncertainty or uncertainties must be an array; use [] when empty")
 
-    records, external_records = resolve_change_records(result, result_path, contract_names)
+    records, external_records, ledger_field = resolve_change_records(result, result_path, contract_names)
+    if ledger_field is not None:
+        records = [normalize_contract_record(record) for record in records]
     if not records:
         errors.append("no change_records were found")
     record_counts = {"changed": 0, "unchanged": 0, "needs_confirmation": 0}
@@ -408,7 +476,9 @@ def run_audit(args: argparse.Namespace) -> dict[str, Any]:
             errors.append(f"{prefix} is changed but has no change_type")
     if record_counts["needs_confirmation"] and status == "success":
         errors.append("success cannot contain needs_confirmation records")
-    checks["change_records"] = {"count": len(records), "external_path": external_records, **record_counts}
+    checks["change_records"] = {
+        "count": len(records), "external_path": external_records, "contract_field": ledger_field, **record_counts
+    }
 
     coverage = result_value(result, "coverage", "coverage_audit", dict, contract_names)
     if not isinstance(coverage, dict):
@@ -440,7 +510,19 @@ def run_audit(args: argparse.Namespace) -> dict[str, Any]:
         if not artifact_path.is_file():
             errors.append(f"main_artifact does not exist: {artifact_path}")
         elif artifact_path.resolve() != revised_path:
-            warnings.append("main_artifact and --revised are different files; confirm they are intentionally distinct")
+            errors.append("main_artifact and --revised must identify the same final artifact")
+
+    inline_text_fields = [
+        name for name in ("polished_text", "revised_text", "edited_text", "polished", "edited")
+        if name in contract_names and isinstance(result.get(name), str)
+    ]
+    inline_binding = {}
+    for name in inline_text_fields:
+        matches = result[name] == revised
+        inline_binding[name] = matches
+        if not matches:
+            errors.append(f"contract inline field {name} differs from the final revised artifact")
+    checks["inline_main_text"] = inline_binding
 
     verification = result_value(result, "verification", "verification_audit", dict, contract_names)
     if not isinstance(verification, dict) or not verification:

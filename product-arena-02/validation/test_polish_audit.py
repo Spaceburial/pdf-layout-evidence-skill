@@ -179,6 +179,7 @@ class PolishAuditTests(unittest.TestCase):
         self.assertEqual(self.run_cli().returncode, 0)
 
     def test_external_change_records(self) -> None:
+        self.case.write_text(json.dumps({"case_id": "synthetic-case", "output_contract": {"polished_text": {"type": "string"}}}), encoding="utf-8")
         payload = self.payload()
         del payload["change_records"]
         payload["change_records_path"] = "changes.json"
@@ -228,6 +229,7 @@ class PolishAuditTests(unittest.TestCase):
         self.assertEqual(json.loads(self.report.read_text(encoding="utf-8"))["status"], "error")
 
     def test_missing_change_records_is_error(self) -> None:
+        self.case.write_text(json.dumps({"case_id": "synthetic-case", "output_contract": {"polished_text": {"type": "string"}}}), encoding="utf-8")
         payload = self.payload()
         del payload["change_records"]
         self.save_payload(payload)
@@ -348,9 +350,10 @@ class PolishAuditTests(unittest.TestCase):
 
     def test_record_must_match_actual_artifacts(self) -> None:
         payload = self.payload()
-        payload["change_records"][0]["revised"] = self.source_text
-        payload["change_records"][0]["status"] = "unchanged"
-        payload["change_records"][0]["change_type"] = []
+        del payload["change_records"]
+        payload["changes"][0]["revised"] = self.source_text
+        payload["changes"][0]["status"] = "unchanged"
+        payload["changes"][0]["change_type"] = []
         payload["coverage"] = {"total": 1, "changed": 0, "unchanged": 1, "needs_confirmation": 0, "remaining": 0}
         self.save_payload(payload)
         self.assertEqual(self.run_cli().returncode, 2)
@@ -398,7 +401,8 @@ class PolishAuditTests(unittest.TestCase):
         self.assertEqual(report["glossary"]["forbidden_hits"], 0)
         self.revised.write_text("The écat was observed.", encoding="utf-8")
         payload = self.payload()
-        payload["change_records"][0]["revised"] = "The écat was observed."
+        payload["changes"][0]["revised"] = "The écat was observed."
+        payload["polished_text"] = "The écat was observed."
         self.save_payload(payload)
         self.assertEqual(self.run_cli(glossary).returncode, 0)
 
@@ -546,6 +550,90 @@ class PolishAuditTests(unittest.TestCase):
         report = json.loads(self.report.read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "error")
         self.assertTrue(any("excess columns" in error for error in report["errors"]))
+    def test_contract_ledger_with_string_type_needs_no_internal_copy(self) -> None:
+        payload = self.payload()
+        record = payload["changes"][0]
+        record["type"] = record.pop("change_type")[0]
+        del record["status"]
+        del payload["change_records"]
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(report["checks"]["change_records"]["contract_field"], "changes")
+        self.assertEqual(report["checks"]["change_records"]["changed"], 1)
+        self.assertIsInstance(payload["changes"][0]["type"], str)
+
+    def test_contract_ledger_infers_unchanged_without_status(self) -> None:
+        self.source_text = "The control samples were analyzed under identical conditions."
+        self.revised_text = self.source_text
+        self.records = self.make_records(self.source_text, self.revised_text, "unchanged")
+        self.write_fixture()
+        payload = self.payload()
+        record = payload["changes"][0]
+        record["type"] = "unchanged"
+        del record["change_type"]
+        del record["status"]
+        del payload["change_records"]
+        payload["coverage"] = {"total": 1, "changed": 0, "unchanged": 1, "needs_confirmation": 0, "remaining": 0}
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(report["checks"]["change_records"]["unchanged"], 1)
+
+    def test_nonledger_same_name_contract_still_uses_external_alias(self) -> None:
+        contract = {"polished_text": {"type": "string"}, "change_records": {"type": "array"}}
+        self.case.write_text(json.dumps({"case_id": "synthetic-case", "output_contract": contract}), encoding="utf-8")
+        payload = self.payload()
+        payload["change_records"] = [{"contract_payload": True}]
+        payload["change_records_path"] = "changes.json"
+        self.save_payload(payload)
+        (self.output / "changes.json").write_text(json.dumps(self.records, ensure_ascii=False), encoding="utf-8")
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertIsNone(report["checks"]["change_records"]["contract_field"])
+        self.assertTrue(report["checks"]["change_records"]["external_path"].endswith("changes.json"))
+    def test_contract_needs_confirmation_type_cannot_be_success(self) -> None:
+        self.source_text = "The mechanism requires further evidence."
+        self.revised_text = self.source_text
+        self.records = self.make_records(self.source_text, self.revised_text, "needs_confirmation")
+        self.write_fixture()
+        payload = self.payload()
+        record = payload["changes"][0]
+        record["type"] = "needs_confirmation"
+        del record["change_type"]
+        del record["status"]
+        del payload["change_records"]
+        payload["coverage"] = {"total": 1, "changed": 0, "unchanged": 0, "needs_confirmation": 1, "remaining": 0}
+        payload["uncertainty"] = [{"issue": "mechanism evidence missing", "action": "author confirmation required"}]
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 2, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertIn("success cannot contain needs_confirmation records", report["errors"])
+        self.assertEqual(report["checks"]["change_records"]["needs_confirmation"], 1)
+        payload["status"] = "partial"
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+
+    def test_inline_text_and_main_path_bind_to_final_artifact(self) -> None:
+        payload = self.payload()
+        payload["polished_text"] = "Stale inline text."
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 2, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertIn("contract inline field polished_text differs from the final revised artifact", report["errors"])
+        payload["polished_text"] = self.revised_text
+        payload["main_artifact"] = "../source.md"
+        self.save_payload(payload)
+        completed = self.run_cli()
+        self.assertEqual(completed.returncode, 2, completed.stdout + completed.stderr)
+        report = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertIn("main_artifact and --revised must identify the same final artifact", report["errors"])
 
 
 if __name__ == "__main__":

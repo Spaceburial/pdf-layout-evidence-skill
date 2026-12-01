@@ -48,7 +48,7 @@ description: >-
 
 先修正主谓一致、时态与语态、冠词、介词、单复数、搭配、悬垂修饰、指代、标点及句法歧义，再处理冗余、信息重心和文体。只修改有明确问题的最小跨度；正确句子不得为追求“更高级”或同义替换而改写。不得机械删除被动语态、名词化、限定词或逻辑连接词。
 
-每个源句默认产生一条记录：
+每个源句在**唯一权威台账**中产生一条最终处置记录。若 `output_contract` 已声明 `changes`、`change_records`、`edits` 等句级修改数组，该数组就是唯一完整台账，必须按其嵌套键名和类型直接填写，不再另写一份完整内部 `change_records`。只有合同未包含此类数组时，才使用下述内部结构；长文可写一个真实 `change-records.json` 并由 `change_records_path` 指向，但不得同时内联两份完整台账。去重不得减少源句覆盖、未改句或具体理由。
 
 ```json
 {
@@ -63,15 +63,15 @@ description: >-
 }
 ```
 
-`status` 使用 `changed`、`unchanged` 或 `needs_confirmation`。未改句也保留记录并简述保留原因。上述 `change_type` 是内部审计字段；正式交付必须按 `output_contract` 的嵌套键名和类型投影，例如合同要求 `type: string` 时不得输出数组，也不得以本示例覆盖合同。
+内部台账的 `status` 使用 `changed`、`unchanged` 或 `needs_confirmation`。未改句也保留记录并简述保留原因。上述 `change_type` 仅是合同无句级数组时的内部字段；合同已有台账时保持其原始嵌套形式，例如 `type: string` 不得改成数组。任何格式投影都只是同一处置数据的序列化，不得让模型另写一套理由或以本示例覆盖合同。
 
-拆分或双语一对多时，在一条源句记录中给出完整对应关系。多源句合并时，每个源句仍各有一条记录，分别包含完整原句、共享的完整合并改句、`alignment_group` 和其他源句 ID；不得重复输出主文或丢失覆盖计数。材料不支持所需修改时，主文保留原表述，`status=needs_confirmation`，并写入具体确认项；不得编造事实、引文或实验细节。任何 `needs_confirmation` 记录都使总体状态保持 `partial`，直至其被解决。
+拆分或双语一对多时，在一条源句记录中给出完整对应关系。多源句合并时，每个源句仍各有一条记录，分别包含完整原句、共享的完整合并改句、`alignment_group` 和其他源句 ID；不得重复输出主文或丢失覆盖计数。材料不支持所需修改时，主文保留原表述，将该源句标为 `needs_confirmation`（或合同指定的等价确认标记），并写入具体确认项；不得编造事实、引文或实验细节。任何待确认记录都使总体状态保持 `partial`，直至其被解决。
 
 ### 5. 独立审校与全局回扫
 
 改写后切换到审校通道：只依据原文、实际材料、编辑合同和当前主稿重新核对，不用编辑计划或自我总结代替复核。先逐句检查语义与限定强度，再检查全篇术语、缩写、数字、引用、图表和格式，最后检查语法、文体和句间衔接。
 
-中英互译或双语同步时，对含否定、条件、比较、因果、数字或结论的高风险句执行反向释义或回译检查；两种语言不得呈现不同结论强度。发现漂移时修复具体跨度并重新检查，不进行无目标的反复同义改写。重复润色已经合格的文本应尽量保持不变。
+中英互译或双语同步时，对含否定、条件、比较、因果、数字或结论的高风险句执行反向释义或回译检查；两种语言不得呈现不同结论强度。发现漂移时修复具体跨度并同步更新主稿与唯一台账，再重新检查；不进行无目标的反复同义改写。重复润色已经合格的文本应尽量保持不变。
 
 可运行可选审计脚本检查确定性不变量和合同完整性；脚本不能判断语义等价，也不得自动“修复”文本：
 
@@ -79,21 +79,21 @@ description: >-
 python3 <skill-dir>/scripts/polish_audit.py --source <source-file> --revised <polished-file> --case <case.json> --result <result.json> --report <qa_report.json>
 ```
 
-使用填写后的术语表时增加 `--glossary <terminology.csv>`。脚本核验顶层合同字段和常见保护项，不替代嵌套记录 schema、语义等价或科学正确性的人工复核。先检查实际可用的 `python3` 或 `python`；工具不可用或失败时按参考规范手工检查，并在 `verification` 中记录 `not_run` 或失败原因。不得让可选脚本成为完成主稿的前置阻塞。
+使用填写后的术语表时增加 `--glossary <terminology.csv>`。脚本可读取原合同句级数组、内部数组或外部记录指针，核验顶层合同字段和常见保护项；不替代嵌套记录 schema、语义等价或科学正确性的人工复核。先检查实际可用的 `python3` 或 `python`；工具不可用、失败或无法解释合同特有结构时按参考规范手工检查，并在 `verification` 中记录 `not_run`、`unsupported` 或失败原因。不得为运行脚本而复制第二份台账，也不得让可选脚本成为完成主稿的前置阻塞。
 
 ### 6. 保存、验证与交付
 
-从第一组可用改稿开始，成对保存主稿片段、逐句记录和检查点；随后尽快形成完整主稿。每个检查点都同步更新 `/app/output` 中当前可编辑主稿、实际修改记录和诚实的 `partial` 版 `result.json`，写明剩余 ID、覆盖和不确定性。使用同目录临时文件，写入后 flush、fsync、关闭并重新解析 JSON，确认转义、换行和 LaTeX 反斜杠无误，再用 `os.replace` 原子发布；先发布带版本号的主稿和记录，最后原子替换指向它们的 `result.json`，在完整新检查点验证前保留上一份一致快照。不得以非法占位 JSON 充当检查点。预算不足时，已完成部分必须保持“改稿＋记录”成对完整，并列出剩余源句 ID，不得用无记录的整篇重写冒充完成。
+从第一组可用改稿开始，优先更新 `/app/output` 中当前可编辑主稿，并保存轻量源句状态（ID、对应改文跨度、处置和待确认项）；随后尽快形成完整主稿并完成全局审校，再在唯一权威台账中补齐具体类型、理由和证据。只有主稿与逐句台账都完整才可交付 `success`。每个检查点同步保存当前主稿、已处理记录和诚实的 `partial` 版 `result.json`，写明剩余 ID、覆盖和不确定性。使用同目录临时文件，写入后 flush、fsync、关闭并重新解析 JSON，确认转义、换行和 LaTeX 反斜杠无误，再用 `os.replace` 原子发布；先发布带版本号的主稿和记录，最后原子替换指向它们的 `result.json`，在完整新检查点验证前保留上一份一致快照。不得以非法占位 JSON 充当检查点。预算不足时，已完成部分必须保持“改稿＋记录”成对完整，并列出剩余源句 ID，不得用无记录的整篇重写冒充完成。
 
 正式案例至少交付：
 
 - 与输入格式相容的完整可编辑主稿，除非合同另指定格式；
-- `/app/output/result.json`，包含全部原始合同字段及以下无冲突字段：`case_id`、`status`、`main_artifact`、`sources`、`uncertainty`、`change_records`、`coverage`、`verification`。若原合同占用同名字段，保持其原始类型和语义，并分别改用 `delivery_status`、`main_artifact_path`、`source_records`、`uncertainties`、`change_records_path`、`coverage_audit`、`verification_audit`；不得为通过审计而覆盖合同值。
+- `/app/output/result.json`，包含全部原始合同字段、唯一逐句台账及以下无冲突字段：`case_id`、`status`、`main_artifact`、`sources`、`uncertainty`、`coverage`、`verification`。合同没有句级数组时使用 `change_records`，长文可改用 `change_records_path` 指向真实 JSON。若原合同占用同名元数据字段，保持其原始类型和语义，并分别改用 `delivery_status`、`main_artifact_path`、`source_records`、`uncertainties`、`change_records_path`、`coverage_audit`、`verification_audit`；不得为通过审计而覆盖合同值。合同要求的 inline 主文本必须与最终主稿逐字一致。
 - 任务要求时交付独立术语表、双语对照、差异清单或其他产物。Office、幻灯片或图形产物还须按合同生成真实 PDF/PNG 预览。
 
 `sources`（或 `source_records`）指向实际读取的文件及可定位的章节、段落、页码或源句；`uncertainty`（或 `uncertainties`）列出具体缺口、影响和所需人工动作，无缺口时使用空数组。`verification`（或 `verification_audit`）分开报告人工语义复核、确定性脚本、格式编译和渲染检查；未运行不得写成通过。`coverage`（或 `coverage_audit`）至少给出总数、已改、保留、待确认和剩余数量。
 
-总体运行状态（`status`，冲突时 `delivery_status`）为 `success` 仅当全部必需范围完成、合同有效且无待确认记录；可用但存在材料缺口、未完成范围或任何 `needs_confirmation` 记录时为 `partial`，无可用主产物时为 `failed`。材料缺失、无法判断和运行失败分别以具体错误类型说明。先在早期保存诚实的 `partial` 结果，再随实际进度更新；最终写入前重新读取主稿和 `result.json`，确认二者内容一致。
+总体运行状态（`status`，冲突时 `delivery_status`）为 `success` 仅当完整主稿和唯一逐句台账均完成、合同有效且无待确认记录；可用但存在材料缺口、未完成范围或任何待确认记录时为 `partial`，无可用主产物时为 `failed`。材料缺失、无法判断和运行失败分别以具体错误类型说明。先在早期保存诚实的 `partial` 结果，再随实际进度更新；最终写入前重新读取主稿、台账和 `result.json`，确认三者内容一致。
 
 ## 异常处理与完成条件
 
@@ -104,4 +104,4 @@ python3 <skill-dir>/scripts/polish_audit.py --source <source-file> --revised <po
 - 术语冲突或事实冲突：指出冲突双方及来源，保留可确认文本并请求具体人工判断。
 - 工具失败：使用手工回退路径并保留失败记录；不得伪造脚本、编译或渲染结果。
 
-完成前确认：主稿覆盖全部指定范围；每句有来源与处置；修改确有类型和理由；数字、单位、引用、图表和结论强度经回读核对；原始合同字段无缺失；所有路径指向真实文件；所有未完成事项均进入 `partial` 和 `uncertainty`。
+完成前确认：主稿覆盖全部指定范围；每句在唯一台账中恰有一项最终处置；修改确有类型和理由；数字、单位、引用、图表和结论强度经回读核对；原始合同字段无缺失；所有路径指向真实文件；所有未完成事项均进入 `partial` 和 `uncertainty`。
