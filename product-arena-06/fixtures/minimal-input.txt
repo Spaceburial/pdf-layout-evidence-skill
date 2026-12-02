@@ -1,4 +1,10 @@
 Example Study
 
+Abstract
+This study asks whether a synthetic counter works. The study evaluates one fixed sample.
+
 2 Method
-The synthetic sample contains 12 items.
+The synthetic sample contains 12 items. We count each item once.
+
+3 Results
+The synthetic score was 1.5 units. We conclude the counter works for this sample. External validity was not tested.

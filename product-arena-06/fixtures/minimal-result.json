@@ -1,59 +1,42 @@
 {
   "case_id": "synthetic-demo",
-  "summary": "合成示例仅整理论文方法中的样本量。",
+  "summary": "合成示例按原文章节整理研究问题、样本、计数方法、结果、结论与限制。",
   "paper_card": {
-    "metadata": {
-      "title": "Example Study"
-    },
-    "research_question": [],
-    "research_gap": [],
-    "data_and_materials": [
-      {
-        "id": "D1",
-        "text": "合成样本包含 12 个条目。",
-        "status": "reported",
-        "anchors": [
-          "S1#p0001-b002"
-        ]
-      }
+    "metadata": {"title": "Example Study"},
+    "research_question": [
+      {"id":"Q1","text":"研究合成计数器是否有效。","status":"reported","anchors":["S1#p0001-b002"]}
     ],
-    "methods_and_conditions": [],
-    "main_findings": [],
-    "conclusions": [],
-    "author_limitations": [],
-    "inferred_limitations": [],
-    "reproducibility": []
+    "data_and_materials": [
+      {"id":"D1","text":"合成样本包含 12 个条目。","status":"reported","anchors":["S1#p0001-b003"]}
+    ],
+    "methods_and_conditions": [
+      {"id":"M1","text":"每个条目计数一次。","status":"reported","anchors":["S1#p0001-b003"]}
+    ],
+    "main_findings": [
+      {"id":"F1","text":"合成得分为 1.5 单位。","status":"reported","anchors":["S1#p0001-b004"]}
+    ],
+    "conclusions": [
+      {"id":"C1","text":"作者仅对该样本得出计数器有效的结论。","status":"reported","anchors":["S1#p0001-b004"]}
+    ],
+    "author_limitations": [
+      {"id":"L1","text":"作者明确说明未检验外部效度。","status":"reported","anchors":["S1#p0001-b004"]}
+    ]
   },
-  "section_notes": [],
+  "section_notes": [
+    {"section_id":"SEC1","title":"Abstract","order":1,"coverage":"summarized","summary":"研究关注合成计数器是否有效，并评估一个固定样本。","anchors":["S1#p0001-b002"]},
+    {"section_id":"SEC2","title":"2 Method","order":2,"coverage":"summarized","summary":"方法使用 12 个合成条目，每个条目计数一次。","anchors":["S1#p0001-b003"]},
+    {"section_id":"SEC3","title":"3 Results","order":3,"coverage":"summarized","summary":"合成得分为 1.5 单位；作者得出样本内有效结论，同时指出未检验外部效度。","anchors":["S1#p0001-b004"]}
+  ],
   "knowledge_points": [],
   "notes_markdown": "notes.md",
   "source_index": "source_index.json",
   "sources": [
-    {
-      "evidence_id": "E1",
-      "source_id": "S1",
-      "block_id": "S1#p0001-b002",
-      "pdf_page": null,
-      "printed_page": null,
-      "section_path": [
-        "2 Method"
-      ],
-      "locator": "text segment 1, block 2",
-      "evidence_type": "text",
-      "quote": "The synthetic sample contains 12 items.",
-      "supports": [
-        "D1"
-      ]
-    }
+    {"evidence_id":"E1","source_id":"S1","block_id":"S1#p0001-b002","pdf_page":null,"printed_page":null,"section_path":["Abstract"],"locator":"text segment 1, abstract","evidence_type":"text","quote":"This study asks whether a synthetic counter works.","supports":["Q1","SEC1"]},
+    {"evidence_id":"E2","source_id":"S1","block_id":"S1#p0001-b003","pdf_page":null,"printed_page":null,"section_path":["2 Method"],"locator":"text segment 1, method block","evidence_type":"text","quote":"The synthetic sample contains 12 items.","supports":["D1","M1","SEC2"]},
+    {"evidence_id":"E3","source_id":"S1","block_id":"S1#p0001-b004","pdf_page":null,"printed_page":null,"section_path":["3 Results"],"locator":"text segment 1, results block","evidence_type":"text","quote":"External validity was not tested.","supports":["F1","C1","L1","SEC3"]}
   ],
-  "status": "partial",
-  "status_reason": "合成输入只有方法片段；其余字段留空，未宣称完成整篇论文阅读。",
+  "status": "success",
+  "status_reason": "合成输入的三个章节和六类核心科学字段均已处理；独立知识点不属于本示例任务范围。",
   "uncertainties": [],
-  "change_records": [
-    {
-      "stage": "index",
-      "action": "indexed UTF-8 text",
-      "reason": "No PDF page information was supplied."
-    }
-  ]
+  "change_records": []
 }

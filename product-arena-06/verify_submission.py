@@ -10,9 +10,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-ARCHIVE = ROOT / "dist" / "literature-evidence-notes-v1.0.zip"
-UNPACKED = ROOT / "dist" / "unpacked-v1.0"
-RUN = ROOT / "dist" / "unpacked-run-v1.0"
+SHORT_VERSION = "v2.0"
+ARCHIVE = ROOT / "dist" / f"literature-evidence-notes-{SHORT_VERSION}.zip"
+UNPACKED = ROOT / "dist" / f"unpacked-{SHORT_VERSION}"
+RUN = ROOT / "dist" / f"unpacked-run-{SHORT_VERSION}"
 EXPECTED = {"SKILL.md", "GITHUB_URL.txt", "references/NOTE_CONTRACT.md", "scripts/paper_notes.py"}
 
 
@@ -66,7 +67,7 @@ def main():
         "symlink_scan": "passed",
         "utf8_lf_scan": "passed by builder",
     }
-    output = ROOT / "dist" / "package-validation-v1.0.json"
+    output = ROOT / "dist" / f"package-validation-{SHORT_VERSION}.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

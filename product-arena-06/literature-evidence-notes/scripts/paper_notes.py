@@ -49,6 +49,10 @@ CARD_FIELDS = (
     ("inferred_limitations", "笔记推断限制"),
     ("reproducibility", "复现资源与条件"),
 )
+CORE_CARD_FIELDS = (
+    "research_question", "data_and_materials", "methods_and_conditions",
+    "main_findings", "conclusions", "author_limitations",
+)
 
 
 def normalized(value):
@@ -402,6 +406,20 @@ def iter_claim_objects(root):
                 yield point
 
 
+def iter_lightweight_sections(root):
+    sections = root.get("section_notes")
+    if not isinstance(sections, list):
+        return
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        summary = section.get("summary")
+        anchors = section.get("anchors")
+        section_id = section.get("section_id")
+        if isinstance(summary, str) and summary.strip() and isinstance(anchors, list) and isinstance(section_id, str) and section_id:
+            yield section_id, {anchor for anchor in anchors if isinstance(anchor, str)}
+
+
 def relink_sources(args):
     result_path = Path(args.result).resolve()
     result = load_json(result_path)
@@ -416,6 +434,7 @@ def relink_sources(args):
         anchors = item.get("anchors")
         if isinstance(claim_id, str) and claim_id and isinstance(anchors, list):
             claims.append((claim_id, {anchor for anchor in anchors if isinstance(anchor, str)}))
+    claims.extend(iter_lightweight_sections(root))
     sources = root.get("sources")
     if not isinstance(sources, list):
         raise RuntimeError("sources must be an array before relinking")
@@ -486,15 +505,23 @@ def render_notes(args):
     lines.extend(["", "## 原文章节与论证", ""])
     sections = root.get("section_notes") if isinstance(root.get("section_notes"), list) else []
     for section in sorted((item for item in sections if isinstance(item, dict)), key=lambda item: item.get("order", 0) if isinstance(item.get("order"), int) else 0):
-        lines.extend([f"### {md(section.get('order'))}. {md(section.get('title'))}", "", f"- 章节 ID：{md(section.get('section_id'))}；父级：{md(section.get('parent_id'))}；页码：{md(section.get('page_range'))}", f"- 覆盖状态：{md(section.get('coverage'))}", f"- 本节目的：{md(section.get('purpose'))}"])
+        lines.extend([f"### {md(section.get('order'))}. {md(section.get('title'))}", "", f"- 章节 ID：{md(section.get('section_id'))}；父级：{md(section.get('parent_id'))}；页码：{md(section.get('page_range'))}", f"- 覆盖状态：{md(section.get('coverage'))}"])
+        if section.get("purpose"):
+            lines.append(f"- 本节目的：{md(section.get('purpose'))}")
         if section.get("exclusion_reason"):
             lines.append(f"- 省略/未解决原因：{md(section.get('exclusion_reason'))}")
+        if section.get("summary"):
+            anchors = section.get("anchors") if isinstance(section.get("anchors"), list) else []
+            lines.append(f"- 章节摘要：{md(section.get('summary'))} 证据：{md('；'.join(map(str, anchors)) or '—')}")
         items = section.get("items") if isinstance(section.get("items"), list) else []
         for item in items:
             lines.append(f"- {item_text(item)}")
-        lines.extend([f"- 承接关系：{md(section.get('transition'))}", ""])
-    lines.extend(["## 知识点清单", "", "| ID | 术语与别名 | 类型 | 原子知识点 | 成立条件 | 证据 | 标签 |", "|---|---|---|---|---|---|---|"])
+        if section.get("transition"):
+            lines.append(f"- 承接关系：{md(section.get('transition'))}")
+        lines.append("")
     points = root.get("knowledge_points") if isinstance(root.get("knowledge_points"), list) else []
+    if points:
+        lines.extend(["## 知识点清单", "", "| ID | 术语与别名 | 类型 | 原子知识点 | 成立条件 | 证据 | 标签 |", "|---|---|---|---|---|---|---|"])
     for point in points:
         if not isinstance(point, dict):
             continue
@@ -511,24 +538,26 @@ def render_notes(args):
             lines.append(f"- **{md(item.get('item_id') or 'document')}**：{md(item.get('reason'))}；范围/接管：{md(item.get('scope') or item.get('handoff') or '—')}")
         else:
             lines.append(f"- {md(item)}")
-    lines.extend(["", "## 检索与复用", ""])
-    tags = sorted({str(tag) for point in points if isinstance(point, dict) and isinstance(point.get("tags"), list) for tag in point["tags"]})
-    lines.append("- 检索标签：" + (md("、".join(tags)) if tags else "—"))
-    lines.append("- 可复用数据、方法与结论：见论文卡片及带锚点的知识点；复用时须连同成立条件与限制一起引用。")
-    lines.append("- 待核问题：见“限制、冲突与未报告”和来源台账中的视觉证据。")
+    if points or card.get("reproducibility"):
+        lines.extend(["", "## 检索与复用", ""])
+        tags = sorted({str(tag) for point in points if isinstance(point, dict) and isinstance(point.get("tags"), list) for tag in point["tags"]})
+        lines.append("- 检索标签：" + (md("、".join(tags)) if tags else "—"))
+        lines.append("- 可复用数据、方法与结论：见论文卡片及带锚点的知识点；复用时须连同成立条件与限制一起引用。")
+        lines.append("- 待核问题：见“限制、冲突与未报告”和来源台账中的视觉证据。")
     lines.extend(["", "## 来源台账", "", "| Evidence ID | 页块 | PDF页 | 章节 | 定位 | 类型 | 短原文摘录 | 支持条目 |", "|---|---|---|---|---|---|---|---|"])
     sources = root.get("sources") if isinstance(root.get("sources"), list) else []
     for source in sources:
         if not isinstance(source, dict):
             continue
         lines.append(f"| {md(source.get('evidence_id'))} | {md(source.get('block_id'))} | {md(source.get('pdf_page'))} | {md(' / '.join(str(part) for part in source.get('section_path', [])) if isinstance(source.get('section_path'), list) else source.get('section_path'))} | {md(source.get('locator'))} | {md(source.get('evidence_type'))} | {md(source.get('quote'))} | {md('、'.join(source.get('supports', [])) if isinstance(source.get('supports'), list) else source.get('supports'))} |")
-    lines.extend(["", "## 运行与变更", "", "| 阶段 | 实际动作 | 原因/结果 |", "|---|---|---|"])
     changes = root.get("change_records") if isinstance(root.get("change_records"), list) else []
-    for change in changes:
-        if isinstance(change, dict):
-            lines.append(f"| {md(change.get('stage'))} | {md(change.get('action'))} | {md(change.get('reason') or change.get('status') or change.get('result'))} |")
-        else:
-            lines.append(f"| — | {md(change)} | — |")
+    if changes:
+        lines.extend(["", "## 运行与变更", "", "| 阶段 | 实际动作 | 原因/结果 |", "|---|---|---|"])
+        for change in changes:
+            if isinstance(change, dict):
+                lines.append(f"| {md(change.get('stage'))} | {md(change.get('action'))} | {md(change.get('reason') or change.get('status') or change.get('result'))} |")
+            else:
+                lines.append(f"| — | {md(change)} | — |")
     output = Path(args.output)
     atomic_text(output, "\n".join(lines).rstrip() + "\n")
     print(json.dumps({"status": "success", "output": str(output.resolve()), "sections": len(sections), "knowledge_points": len(points), "sources": len(sources)}, ensure_ascii=False))
@@ -563,7 +592,7 @@ def audit_result(args):
     points = typed("knowledge_points", list)
     sources = typed("sources", list)
     uncertainties = typed("uncertainties", list)
-    typed("change_records", list)
+    changes = typed("change_records", list)
     status = root.get("status")
     audit.require(isinstance(status, str) and status in STATUSES, "status must use the documented controlled vocabulary")
     reason = root.get("status_reason")
@@ -574,11 +603,13 @@ def audit_result(args):
         audit.require(bool(uncertainties), "not_determinable requires specific uncertainties")
     if status == "success":
         audit.require(bool(sections), "success requires an original-section manifest in section_notes")
-        audit.require(bool(points), "success requires non-empty knowledge_points")
+        for key in CORE_CARD_FIELDS:
+            audit.require(isinstance(card.get(key), list) and bool(card.get(key)), f"success requires a non-empty core card field: {key}")
 
     for key, _ in CARD_FIELDS:
-        value = card.get(key)
-        audit.require(isinstance(value, list), f"paper_card.{key} must be an array of NoteItem objects")
+        if key in card or key in CORE_CARD_FIELDS:
+            value = card.get(key)
+            audit.require(isinstance(value, list), f"paper_card.{key} must be an array of NoteItem objects")
     audit.require(isinstance(card.get("metadata"), dict), "paper_card.metadata must be an object")
 
     uncertainty_ids = set()
@@ -644,7 +675,7 @@ def audit_result(args):
         if not isinstance(section, dict):
             audit.errors.append(f"{path} must be an object")
             continue
-        for key in ("section_id", "title", "parent_id", "order", "page_range", "purpose", "items", "transition", "coverage"):
+        for key in ("section_id", "title", "order", "coverage"):
             audit.require(key in section, f"{path} lacks {key}")
         section_id = section.get("section_id")
         if isinstance(section_id, str) and section_id:
@@ -652,6 +683,7 @@ def audit_result(args):
             section_ids.add(section_id)
         else:
             audit.errors.append(f"{path} needs a non-empty section_id")
+        audit.require(isinstance(section.get("title"), str) and bool(section.get("title").strip()), f"{path}.title must be non-empty")
         order = section.get("order")
         audit.require(isinstance(order, int) and not isinstance(order, bool), f"{path}.order must be an integer")
         if isinstance(order, int) and not isinstance(order, bool):
@@ -659,20 +691,32 @@ def audit_result(args):
             orders.add(order)
         coverage = section.get("coverage")
         audit.require(isinstance(coverage, str) and coverage in COVERAGE, f"{path}.coverage is invalid")
+        items = section.get("items")
+        summary = section.get("summary")
+        has_summary = isinstance(summary, str) and bool(summary.strip())
         if coverage == "summarized":
-            audit.require(isinstance(section.get("purpose"), str) and bool(section.get("purpose")), f"{path}.purpose is required for summarized sections")
-            audit.require(isinstance(section.get("items"), list) and bool(section.get("items")), f"{path}.items must be non-empty for summarized sections")
+            audit.require(has_summary or (isinstance(items, list) and bool(items)), f"{path} needs a sourced summary or non-empty NoteItem items")
+        if has_summary:
+            anchors = section.get("anchors")
+            anchors_valid = isinstance(anchors, list) and bool(anchors) and all(isinstance(anchor, str) and bool(anchor) for anchor in anchors)
+            audit.require(anchors_valid, f"{path}.anchors must be a non-empty array of strings for a lightweight section summary")
+            if isinstance(section_id, str) and section_id:
+                audit.require(section_id not in claims, f"duplicate claim id: {section_id}")
+                if section_id not in claims:
+                    claims[section_id] = {"anchors": anchors if anchors_valid else [], "path": path, "knowledge": False, "status": "reported"}
         if coverage in {"task_excluded", "not_relevant", "unresolved"}:
             audit.require(isinstance(section.get("exclusion_reason"), str) and bool(section.get("exclusion_reason")), f"{path} needs a specific exclusion/unresolved reason")
         if coverage == "unresolved":
             audit.require(isinstance(section_id, str) and section_id in uncertainty_ids, f"unresolved section needs a matching uncertainty: {section_id}")
             audit.require(status != "success", f"success cannot contain unresolved section: {section_id}")
-        items = section.get("items")
+        for optional_text in ("purpose", "transition"):
+            if optional_text in section:
+                audit.require(isinstance(section.get(optional_text), str), f"{path}.{optional_text} must be a string when present")
+        if items is not None and not isinstance(items, list):
+            audit.errors.append(f"{path}.items must be an array when present")
         if isinstance(items, list):
             for item_position, item in enumerate(items, start=1):
                 register_claim(item, f"{path}.items[{item_position}]")
-        else:
-            audit.errors.append(f"{path}.items must be an array")
     for position, section in enumerate(sections, start=1):
         if isinstance(section, dict) and section.get("parent_id") is not None:
             parent_id = section.get("parent_id")
@@ -696,13 +740,18 @@ def audit_result(args):
         if notes_path.is_file():
             notes_text = notes_path.read_text(encoding="utf-8-sig")
             audit.require(bool(notes_text.strip()), "main notes file is empty")
-            for alternatives in (("论文卡片", "Paper card"), ("原文章节与论证", "Section"), ("知识点清单", "Knowledge"), ("限制、冲突与未报告", "Limitations"), ("检索与复用", "Reuse"), ("来源台账", "Source"), ("运行与变更", "Changes")):
+            required_headings = [("论文卡片", "Paper card"), ("原文章节与论证", "Section"), ("限制、冲突与未报告", "Limitations"), ("来源台账", "Source")]
+            if points:
+                required_headings.append(("知识点清单", "Knowledge"))
+            if changes:
+                required_headings.append(("运行与变更", "Changes"))
+            for alternatives in required_headings:
                 audit.require(any(label.casefold() in notes_text.casefold() for label in alternatives), f"notes.md lacks required section: {alternatives[0]}/{alternatives[1]}")
-            for claim_id in claims:
-                audit.require(claim_id in notes_text, f"notes.md omits claim id: {claim_id}")
             for source in sources:
-                if isinstance(source, dict) and isinstance(source.get("evidence_id"), str):
-                    audit.require(source["evidence_id"] in notes_text, f"notes.md omits evidence id: {source['evidence_id']}")
+                if isinstance(source, dict):
+                    visible_anchor = source.get("block_id") or source.get("evidence_id")
+                    if isinstance(visible_anchor, str):
+                        audit.require(visible_anchor in notes_text, f"notes.md omits evidence anchor: {visible_anchor}")
             for section in sections:
                 if isinstance(section, dict) and isinstance(section.get("title"), str):
                     audit.require(section["title"] in notes_text, f"notes.md omits original section title: {section['title']}")

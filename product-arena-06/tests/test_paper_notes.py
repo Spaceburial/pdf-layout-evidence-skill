@@ -7,7 +7,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "literature-evidence-notes" / "scripts" / "paper_notes.py"
+BASE = Path(__file__).resolve().parents[1]
+SCRIPT = BASE / "work" / "literature-evidence-notes" / "scripts" / "paper_notes.py"
+if not SCRIPT.is_file():
+    SCRIPT = BASE / "literature-evidence-notes" / "scripts" / "paper_notes.py"
 DEFAULT_KEYS = (
     "paper_card", "section_notes", "knowledge_points", "notes_markdown", "source_index",
     "sources", "status", "status_reason", "uncertainties", "change_records",
@@ -94,6 +97,29 @@ class PaperNotesTests(unittest.TestCase):
         completed = self.run_cli("render", "--case", str(self.case_path), "--result", str(self.result_path), "--output", str(self.notes_path))
         if completed.returncode != 0:
             raise AssertionError(completed.stdout + completed.stderr)
+
+    def convert_to_core_first(self):
+        card = self.result["paper_card"]
+        for optional in ("research_gap", "inferred_limitations", "reproducibility"):
+            card.pop(optional, None)
+        lightweight = []
+        for section in self.result["section_notes"]:
+            lightweight.append({
+                "section_id": section["section_id"], "title": section["title"],
+                "order": section["order"], "coverage": "summarized",
+                "summary": " ".join(item["text"] for item in section["items"]),
+                "anchors": list(section["items"][0]["anchors"]),
+            })
+        self.result["section_notes"] = lightweight
+        self.result["knowledge_points"] = []
+        self.result["change_records"] = []
+        for source in self.result["sources"]:
+            source["supports"] = []
+        self.result_path.write_text(json.dumps(self.result, ensure_ascii=False), encoding="utf-8")
+        completed = self.run_cli("relink", "--case", str(self.case_path), "--result", str(self.result_path), "--output", str(self.result_path))
+        self.assert_pass(completed)
+        self.result = json.loads(self.result_path.read_text(encoding="utf-8"))
+        self.write_result(self.result)
 
     def audit(self, use_index=True, output=None):
         arguments = ["audit", "--case", str(self.case_path), "--result", str(self.result_path)]
@@ -419,6 +445,55 @@ class PaperNotesTests(unittest.TestCase):
         self.result["source_index"] = None
         self.write_result(self.result)
         self.assert_pass(self.audit(use_index=False))
+
+    def test_core_first_success_without_knowledge_or_extended_card(self):
+        self.convert_to_core_first()
+        completed = self.audit()
+        self.assert_pass(completed)
+        report = json.loads(completed.stdout)
+        self.assertEqual(report["counts"]["knowledge_points"], 0)
+        self.assertEqual(report["counts"]["sections"], 3)
+        text = self.notes_path.read_text(encoding="utf-8")
+        self.assertNotIn("## 知识点清单", text)
+        self.assertNotIn("## 运行与变更", text)
+
+    def test_core_first_relink_supports_lightweight_sections(self):
+        self.convert_to_core_first()
+        result = json.loads(self.result_path.read_text(encoding="utf-8"))
+        supports = {claim for source in result["sources"] for claim in source["supports"]}
+        for section in result["section_notes"]:
+            self.assertIn(section["section_id"], supports)
+        self.assert_pass(self.audit())
+
+    def test_lightweight_summary_requires_text_and_anchors(self):
+        self.convert_to_core_first()
+        baseline = copy.deepcopy(self.result)
+        for mutation in (
+            lambda value: value["section_notes"][0].update(summary=""),
+            lambda value: value["section_notes"][0].update(anchors=[]),
+            lambda value: value["section_notes"][0].pop("anchors"),
+        ):
+            self.result = copy.deepcopy(baseline)
+            mutation(self.result)
+            self.write_result(self.result)
+            self.assertNotEqual(self.audit().returncode, 0)
+
+    def test_manual_core_notes_need_not_repeat_internal_claim_ids(self):
+        self.convert_to_core_first()
+        text = self.notes_path.read_text(encoding="utf-8")
+        claim_ids = ["Q1", "D1", "M1", "F1", "C1", "L1"] + [section["section_id"] for section in self.result["section_notes"]]
+        for claim_id in claim_ids:
+            text = text.replace(claim_id, "")
+        self.notes_path.write_text(text, encoding="utf-8")
+        self.assert_pass(self.audit())
+
+    def test_success_still_requires_core_scientific_fields(self):
+        self.convert_to_core_first()
+        self.result["paper_card"]["main_findings"] = []
+        self.write_result(self.result)
+        completed = self.audit()
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn("main_findings", completed.stdout)
 
     def test_missing_material_returns_honest_not_determinable(self):
         self.result["paper_card"] = {"metadata": {}, **{key: [] for key in ("research_question", "research_gap", "data_and_materials", "methods_and_conditions", "main_findings", "conclusions", "author_limitations", "inferred_limitations", "reproducibility")}}

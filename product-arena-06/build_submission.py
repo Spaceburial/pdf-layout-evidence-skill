@@ -7,8 +7,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SKILL = ROOT / "literature-evidence-notes"
-OUTPUT = ROOT / "dist" / "literature-evidence-notes-v1.0.zip"
+SKILL = ROOT / "work" / "literature-evidence-notes"
+if not SKILL.is_dir():
+    SKILL = ROOT / "literature-evidence-notes"
+VERSION = "v2.0-core-first"
+SHORT_VERSION = "v2.0"
+OUTPUT = ROOT / "dist" / f"literature-evidence-notes-{SHORT_VERSION}.zip"
 ALLOWLIST = (
     "SKILL.md",
     "GITHUB_URL.txt",
@@ -62,14 +66,14 @@ def main():
         if tuple(archive.namelist()) != ALLOWLIST:
             raise RuntimeError("ZIP members differ from allowlist")
     manifest = {
-        "version": "v1.0-evidence-backlinks",
+        "version": VERSION,
         "zip": str(OUTPUT),
         "zip_sha256": sha256(OUTPUT),
         "files": records,
         "file_count": len(records),
         "total_bytes": total,
     }
-    manifest_path = ROOT / "dist" / "resource-manifest-v1.0.json"
+    manifest_path = ROOT / "dist" / f"resource-manifest-{SHORT_VERSION}.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
 
