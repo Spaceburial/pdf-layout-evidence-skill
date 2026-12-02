@@ -16,8 +16,10 @@ SKILL = ROOT / "reference-citation-manager"
 ALLOWLIST = (
     "SKILL.md",
     "scripts/citation_audit.py",
+    "scripts/citation_io.py",
     "scripts/result_contract.py",
     "references/audit-format.md",
+    "references/io-format.md",
     "references/methods.md",
     "references/minimal-example.md",
 )

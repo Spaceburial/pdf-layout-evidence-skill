@@ -5,33 +5,82 @@ description: 整理真实稿件及其文献库，执行论断级引用插入与�
 
 # 参考文献与引用管理
 
-以原始稿件、文献库和指定规范为唯一事实边界。完成实际改稿，而非只给建议；每条结论均须能回溯到输入记录或明确标为待确认。
+以原始稿件、文献库和指定规范为编辑基线；外部注册记录、出版者页面和全文只作为显式登记的核验证据，不得静默引入新稿件事实。完成实际改稿或转换，而非只给建议；每条结论均须能回溯到输入记录或明确标为待确认。
 
 ## 输入、调用与输出
 
 1. 依次读取 `/input/task.md`、`/input/case.json` 和实际提供的 `/input/environment/resources.yaml`；bundled 路径相对于 `environment/` 解析。保留原 `case_id`、`output_contract` 的全部字段和类型，在 `/app/work` 处理，在 `/app/output` 交付。
-2. 确认稿件、文献库、目标样式、允许改动范围及受众。支持实际材料中的 Word、LaTeX、Markdown、BibTeX、RIS、EndNote、CSL-JSON 和纯文本；不得把标签或文件名当成内容。
-3. 先保存可编辑的阶段稿和含诚实状态的 `result.json`，再迭代完善，并为写回、渲染和终检预留时间与请求预算。最终通常包含：修订稿（保留原格式）、同步文献表、`citation_map.json`、`changes.md`、`citation_audit.json`、`result.json`。Office 成果另附真实渲染的 PDF 或 PNG 预览。若任务指定文件名或字段，以任务为准。
-4. 两个脚本仅需 Python 3.10+ 标准库，不依赖网络。数值引用使用以下确定性流程；作者—出版年制不得套用数值脚本，应维护稳定 ID、文内键、同年后缀和文献表排序，并执行同等覆盖的人工审计：
+2. 确认稿件、文献库、目标样式、允许改动范围及受众。先检查实际内容和可用工具；不得把标签或文件名当成内容。`citation_io.py` 的确定性稿件写回仅支持 UTF-8/UTF-8-BOM TXT、Markdown 和末尾数字文献表；其他格式使用环境中真实的原格式工具，不能静默降级为纯文本。
+3. 读取合同并定位输入后立即保存规定文件名的可编辑部分产物和诚实为 `partial` 的 `result.json`，目标是在前 90 秒内完成。稿件任务先保存当前可用稿，转换任务先保存已处理记录，核验任务先保存已完成评估；未改动副本不得标为已完成修订。每完成一个连贯批次就原子更新产物。剩余不足 240 秒或 12 次模型请求时，不启动新的外部核验或非必要增强，优先写回、终检和结果合同。
+4. 最终按任务需要交付修订稿或目标文献库、同步文献表、来源/修改记录、审计报告和 `result.json`；`citation_map.json`、`changes.md`、预览等只在任务或合同需要时生成，避免在多个大文件中重复维护同一证据。Office 成果在实际可用时附真实渲染的 PDF 或 PNG 预览。
+
+### 先路由到实际请求的动作
+
+只执行 `task.md`、合同和用户明确请求的动作及其必要依赖，不把下列阶段全部变成每个案例的前置条件：
+
+- **数值引用插入、删除或调序**：稳定 ID、全部相关文本块、候选分类、原子重排、可见文献表同步和终稿审计。
+- **去重归并**：稳定 ID、重复证据、别名、字段来源和受影响引用；不自动启动无关的全文核验或格式转换。
+- **独立 BibTeX/RIS/CSL-JSON 转换**：直接生成目标文件和字段损失报告；未改稿件时不构造正文工作区，也不运行数值引用审计。
+- **来源或论断核验**：只评估要求的论断和记录，保存真实定位与证据；不因核验而擅自重排编号或合并版本。
+- **作者—出版年或脚注制**：维护稳定键、同年后缀、排序和文献表，执行有记录的人工审计，禁止调用数值重排。
+- **多个请求动作**：按“导入→完成一个可交付批次→写回→终检”闭环执行，而不是先完成全部全局准备再写产物。
+
+## 确定性命令
+
+三个脚本仅需 Python 3.10+ 标准库，不依赖网络。若 `python3` 不存在，检查并使用可用的 `python`。
+
+### TXT/Markdown 数值稿件
+
+对符合支持边界的稿件，先用实际文件生成带源跨度和稳定 ID 的工作区，避免手工重建大型 JSON：
 
 ```bash
-python3 /skills/weekly-skill/scripts/citation_audit.py prepare --input /app/work/citation_workspace.json --output /app/work/prepared.json
+python3 /skills/weekly-skill/scripts/citation_io.py import \
+  --case /input/case.json --manuscript /app/work/source.md \
+  --library /app/work/library.bib \
+  --output /app/work/citation_workspace.json --report /app/work/import-report.json
+python3 /skills/weekly-skill/scripts/citation_audit.py prepare \
+  --input /app/work/citation_workspace.json --output /app/work/prepared.json
 ```
 
-逐个人工分类 `prepared.json` 中的候选：真实引文设 `is_citation=true`，数组、公式或其他数字标记设 `false`；存在 `null` 时禁止重排。随后执行：
+逐个人工分类 `prepared.json` 中的候选：真实引文设 `is_citation=true`，数组、公式或其他数字标记设 `false`；存在 `null` 时禁止重排。完成所需去重、正文编辑和证据记录后执行重排与安全写回：
 
 ```bash
-python3 /skills/weekly-skill/scripts/citation_audit.py renumber --input /app/work/prepared.json --output /app/work/renumbered.json
+python3 /skills/weekly-skill/scripts/citation_audit.py renumber \
+  --input /app/work/prepared.json --output /app/work/renumbered.json
+python3 /skills/weekly-skill/scripts/citation_io.py apply \
+  --workspace /app/work/renumbered.json --output /app/output/revised.md \
+  --report /app/work/apply-report.json --final-workspace /app/work/final_workspace.json
 ```
 
-将结果写回真实稿件，更新文献表。`renumber` 会清空旧成品绑定；从最终成品重新提取文本块和可见文献表，绑定新 SHA-256，再次 `prepare`、分类并补齐证据后运行：
+`apply` 核对原稿 SHA-256 和全部源跨度，原子更新正文及文献表，重新读取并提取实际成品。它允许经审查的条目删除/别名归并，但不支持任意新增条目或任意改写可见条目文本；遇到这些需求时走有记录的原格式工作流。最终工作区仍需重新 `prepare`、分类并补齐证据：
 
 ```bash
-python3 /skills/weekly-skill/scripts/citation_audit.py audit --input /app/work/final_workspace.json --output /app/output/citation_audit.json --require-pass
-python3 /skills/weekly-skill/scripts/result_contract.py --case /input/case.json --result /app/output/result.json --output-root /app/output --citation-audit /app/output/citation_audit.json --report /app/work/result-check.json
+python3 /skills/weekly-skill/scripts/citation_audit.py prepare \
+  --input /app/work/final_workspace.json --output /app/work/final_prepared.json
+# 人工分类最终候选并补齐 citation_links 后保存为 final_audited.json
+python3 /skills/weekly-skill/scripts/citation_audit.py audit \
+  --input /app/work/final_audited.json --output /app/output/citation_audit.json --require-pass
+python3 /skills/weekly-skill/scripts/result_contract.py \
+  --case /input/case.json --result /app/output/result.json --output-root /app/output \
+  --citation-audit /app/output/citation_audit.json --report /app/work/result-check.json
 ```
 
-若 `python3` 不存在，检查并使用可用的 `python`；脚本失败时读取错误、修复输入或直接人工完成，不得跳过终稿核验。非数值制由人工审计时不向结果检查器传 `--citation-audit`，须在结果中记录手工检查范围。工作区结构见 [审计格式](references/audit-format.md)，完整合成调用见 [最小示例](references/minimal-example.md)，方法边界见 [核验与格式方法](references/methods.md)。
+### 独立文献库格式转换
+
+```bash
+python3 /skills/weekly-skill/scripts/citation_io.py convert \
+  --input /app/work/library.ris --from auto \
+  --output /app/output/references.bib --to bibtex \
+  --report /app/output/conversion_report.json
+```
+
+转换保持记录和作者顺序，未映射字段及原始记录进入报告。需要字段无损失时增加 `--require-lossless`；退出 2 表示产物和损失报告已生成但有未表示字段，不表示未生成文件。该命令不做期刊样式渲染、文献归并或外部真实性核验。
+
+### 不支持的结构与退出处理
+
+工作区和证据结构见 [审计格式](references/audit-format.md)，真实文件边界见 [导入、写回与转换](references/io-format.md)，完整合成调用见 [最小示例](references/minimal-example.md)，方法边界见 [核验与格式方法](references/methods.md)。
+
+脚本退出 0 只表示相应结构检查通过；仍须完成请求动作和语义复核。退出 1 表示输入、运行或写回校验失败，先保护已有产物，只做有界修复。审计或转换退出 2 时保留报告，修复可合法处理的问题；无法解决的警告明确列为 `partial`，不得为获得通过而升级证据状态或无限重试。不要在单个案例内为证明确定性而重复完整工作流，平台重复运行负责检验稳定性。
 
 ## 执行顺序
 
@@ -71,12 +120,12 @@ python3 /skills/weekly-skill/scripts/result_contract.py --case /input/case.json 
 ### 7. 写回、渲染与终稿审计
 
 - 将变更应用到可编辑原格式，保护非目标正文、样式、书签、域和链接；必要时刷新引用域。Office 输出实际渲染并检查引用换行、上标、文献表分页和乱码，不只验证文件可打开。
-- 从最终稿重新生成工作区并运行 `audit`。检查候选均已分类、每个真实引用点有逐文献证据映射、所有标记可解析、完整文献表编号连续且符合首现顺序、可见列表无双号/孤立项、别名均归并、元数据错配已解决；绑定并核验最终成品 SHA-256。比较原稿与终稿，非目标内容不得丢失。
+- 数值稿件从最终成品重新提取工作区并运行 `audit`；作者—出版年制和未改稿件的独立转换不调用数值审计，改为记录人工检查或转换报告。检查候选均已分类、每个要求核验的真实引用点有逐文献证据映射、所有标记可解析、完整文献表编号连续且符合首现顺序、可见列表无双号/孤立项、别名均归并、元数据错配已解决；数值成品绑定并核验 SHA-256。比较原稿与终稿，非目标内容不得丢失。
 - 相同输入重复运行应得到相同文本、稳定 ID 对应和审计结果。脚本退出码不证明语义正确，须回到原文复核全部高风险引用及剩余候选。
 
 ## 结果状态与异常
 
-`result.json` 最后更新，包含 `artifacts`、来源、`uncertainty`、`change_records` 和运行状态；若合同已有同义字段则填入原字段，不改变类型。数值制的结果检查还要求审计 `case_id` 与当前案例一致、实际核验过最终文件哈希，且被审计成品属于已交付 `artifacts`。仅当要求动作全部完成、引用审计通过且结果合同有效时用 `success`；可用但有缺料、未核验或歧义时用 `partial` 并逐项说明影响；无法形成可用主产物时用 `failed`。材料缺失、无法判断、工具失败分别记录，不用空泛免责声明代替定位。`--require-pass` 或结果检查未通过时不得宣称完整成功。
+`result.json` 最后更新，包含实际存在的 `artifacts`、来源、`uncertainty`、`change_records` 和运行状态；若合同已有同义字段则填入原字段，不改变类型。数值制的结果检查还要求审计 `case_id` 与当前案例一致、实际核验过最终文件哈希，且被审计成品属于已交付 `artifacts`。仅当全部请求动作完成、适用的审计或转换检查满足要求且结果合同有效时用 `success`；可用但有缺料、未核验或歧义时用 `partial` 并逐项说明影响；无法形成可用主产物时用 `failed`。材料缺失、无法判断、工具失败分别记录，不用空泛免责声明代替定位。`--require-pass` 或结果检查未通过时不得宣称完整成功。
 
 ## 最小示例与维护
 
