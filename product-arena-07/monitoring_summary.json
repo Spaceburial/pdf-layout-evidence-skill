@@ -4,17 +4,17 @@
   "target_score": null,
   "target_description": "maximum real platform score under three user-authorized submissions",
   "submission_limit": 3,
-  "submissions_used": 2,
-  "submissions_remaining": 1,
-  "own_attempts_api_count": 2,
+  "submissions_used": 3,
+  "submissions_remaining": 0,
+  "own_attempts_api_count": 3,
   "selected_version": "v1.0-final",
   "candidate_version": "v2.0-delivery-closure",
   "candidate_status": "submitted_queued",
   "resource_zip_sha256": "15a6cb3c13a7911e7dbcf7f2138427aa3634ae78701cf0c9544b547700fcf90e",
   "selected_resource_zip_sha256": "e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75",
   "candidate_bundle_sha256": "537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002",
-  "latest_attempt_id": 133581,
-  "latest_job_id": 105177,
+  "latest_attempt_id": 137286,
+  "latest_job_id": 108464,
   "latest_status": "queued",
   "best_valid_score": 58.6667,
   "best_attempt_id": 132543,
@@ -45,7 +45,29 @@
       "native_trace_sha256": "ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b",
       "state": "queued",
       "scoreIsFinal": false,
-      "score": null
+      "score": null,
+      "retry": {
+        "requested_by_user_at": "2026-12-02T09:46:35Z",
+        "same_attempt_id": 133581,
+        "returned_job_id": 105177,
+        "same_bundle_sha256": true,
+        "new_attempt_created": false,
+        "queue_position_after": 851,
+        "state_after": "queued"
+      }
+    },
+    {
+      "ordinal": 3,
+      "version": "v2.0-delivery-closure",
+      "attempt_id": 137286,
+      "job_id": 108464,
+      "bundle_sha256": "537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002",
+      "native_trace_sha256": "ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b",
+      "state": "queued",
+      "scoreIsFinal": false,
+      "score": null,
+      "reason": "explicit user request for a fresh Attempt after 133581 stalled",
+      "identical_bundle_to_133581": true
     }
   ],
   "local_validation": {
@@ -72,6 +94,7 @@
   "blockers": [
     "Local Tectonic compilation cannot fetch the official default macro bundle in this network environment.",
     "Attempt 132543 scored 58.6667; scoring-log access is forbidden for this contestant (HTTP 403), so no case-level score attribution is available.",
-    "Attempt 133581 is queued; its displayed zero is not a valid score. Reserve the final submission until this candidate reaches a formal terminal state."
+    "Attempt 133581 is queued; its displayed zero is not a valid score. A user-authorized fresh Attempt 137286 was created with the identical bundle.",
+    "All three submissions are now used. Only read-only monitoring remains; select the highest formally final score without further uploads."
   ]
 }

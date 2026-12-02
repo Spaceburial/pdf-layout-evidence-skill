@@ -39,4 +39,4 @@
 - 23/23 项完整回归再次通过。
 - 独立 Agent 在相同合成错误及新增双语表题要求下完成主产物：粗体命令、1.25 数值、双语表题、原句/引用保留和合同类型均通过检查。无编译器时未生成或声称 PDF，正确保持 `partial`。
 - v2.0 资源 ZIP SHA-256：`15a6cb3c13a7911e7dbcf7f2138427aa3634ae78701cf0c9544b547700fcf90e`。本地试跑不能预测正式增分。
-- 第二次正式提交已创建：Attempt `133581`、Job `105177`；bundle SHA-256 `537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002`，trace SHA-256 `ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b`。当前 `queued`、`scoreIsFinal=false`，第三次机会保留到正式终态之后。
+- 第二次正式提交：Attempt `133581`、Job `105177`；bundle SHA-256 `537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002`，trace SHA-256 `ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b`。因长期 `queued`，先在同一 Attempt 幂等补传；用户随后明确要求新 Attempt，故以相同原包创建第三次 Attempt `137286`、Job `108464`。三次额度已全部使用，两个 v2.0 Attempt 均待正式终态。

@@ -4,4 +4,4 @@
 
 封存 SHA-256：`edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6`。该文件用于 Attempt `132543`；后续监控终态不回写到封存轨迹。
 
-`submitted-v2.0.jsonl` 是第二次候选的新脱敏可见对话导出，共 10 条消息，用于 Attempt `133581`；同样不是完整 native session log。封存 SHA-256：`ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b`。
+`submitted-v2.0.jsonl` 是第二次候选的新脱敏可见对话导出，共 10 条消息，用于 Attempt `133581`；同样不是完整 native session log。封存 SHA-256：`ae980dd77c02969523250138afa13ba447655123002c12b8c2feb8746edfed6b`。因原 Attempt 长期排队，用户明确要求后，相同原包与该封存轨迹也用于新 Attempt `137286`，哈希不变。
