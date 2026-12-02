@@ -1,0 +1,21 @@
+SYNTHETIC TRAINING FIXTURE — NOT A REAL PUBLICATION OR FORMAL CHALLENGE CASE
+Metadata: author = "Fixture Team"; version = "fixture-v1"; publication year = not applicable.
+
+Methods
+We fabricated the fictional material PX-7 by mixing equimolar A and B and annealing the mixture at 120 °C for 2 h.
+We fabricated the control material CT-0 without annealing.
+We tested three independent devices per group under illumination L1.
+
+Results
+PX-7 achieved a power conversion efficiency of 18.4%, whereas CT-0 achieved 15.1% under illumination L1.
+After 500 h under illumination L1, PX-7 retained 90% of its initial efficiency, whereas CT-0 retained 72%.
+The mean carrier lifetime was 84 ns for PX-7 and 41 ns for CT-0.
+The defect density was 1.2 × 10^15 cm−3 for PX-7 and 2.8 × 10^15 cm−3 for CT-0.
+Across all six devices, efficiency was positively correlated with carrier lifetime (r = 0.79).
+No statistically significant difference in series resistance was detected between PX-7 and CT-0 (p = 0.18).
+Prior work reported that material M-1 binds protein P-1 [fictional reference 1].
+
+Discussion
+These results suggest that defect suppression contributes to the improved stability of PX-7.
+We did not test PX-7 under humid conditions.
+We propose testing PX-7 under damp heat in future work.
