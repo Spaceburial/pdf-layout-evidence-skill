@@ -325,8 +325,8 @@ class AuditTests(unittest.TestCase):
         frontmatter = text.split("---", 2)[1]
         keys = [line.split(":", 1)[0] for line in frontmatter.splitlines() if line and not line.startswith(" ")]
         self.assertEqual(["name", "description"], keys)
-        self.assertIn("Do not use", text)
-        self.assertIn("standalone full-paper translation", text)
+        self.assertTrue("Do not use" in text or "不要使用" in text)
+        self.assertTrue("standalone full-paper translation" in text or "全文翻译" in text)
 
     def test_29_no_private_paths_or_credentials(self):
         for path in SKILL.rglob("*"):

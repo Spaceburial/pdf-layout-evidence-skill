@@ -1,10 +1,10 @@
 # Evidence schema, review protocol, and reuse limits
 
-This resource is loaded when constructing or auditing `evidence.json`. It defines a small interchange format; it does not prescribe manuscript headings or replace scientific judgment.
+This resource is loaded only when constructing or auditing a strict `evidence.json`. It defines a small interchange format; it does not prescribe manuscript headings or replace scientific judgment. For ordinary tasks, complete the main manuscript and lightweight source-to-text mappings first; do not create this evidence graph solely to run the auditor.
 
-## 1. Minimal evidence document
+## 1. Evidence schema fragments (not a runnable document)
 
-Use UTF-8 JSON with stable IDs. Omit optional records that are irrelevant to the requested action, but do not omit evidence for a claim marked `supported`.
+The following JSON block illustrates field shapes, not a self-contained evidence document. Resolve or remove every referenced ID before auditing; omitting an irrelevant optional record is valid, but leaving a dangling reference is not. A complete runnable fixture is maintained in the public tests.
 
 ```json
 {

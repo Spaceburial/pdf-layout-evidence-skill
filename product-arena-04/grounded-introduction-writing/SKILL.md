@@ -1,91 +1,90 @@
 ---
 name: grounded-introduction-writing
-description: Use when writing, revising, reorganizing, translating, or auditing an Introduction, Related Work, research background, research gap, contribution statements, or their citations from a target manuscript and supplied scientific sources; supports bilingual and venue-specific deliverables. Do not use for general chat, a standalone full-paper translation, or data analysis without a manuscript-writing or citation-audit deliverable.
+description: 依据论文手稿、题面材料和给定文献撰写、补写或修订引言与相关工作；先建立可回查证据，再组织研究脉络、限定研究空白并对齐目标贡献。适用于 Introduction、Related Work、文献综述段落及其证据化改写。纯语言润色、全文翻译、普通摘要、无材料的全领域综述或实验方法章节写作不要使用。
 ---
 
-# Grounded Introduction and Related Work
+# 引言与相关工作：证据约束下的论证写作
 
-Produce clean scholarly prose and a compact, inspectable chain from each important claim to its evidence. Favor a complete useful manuscript over elaborate planning files.
+## 核心交付与优先级
 
-## 1. Establish the task and evidence contract
+核心交付是可编辑、可引用、可直接并入论文的连续正文，不是证据表或审计日志。优先级依次为：任务合同与完整主稿；事实、引用与限定强度；连贯论证和最近工作区分；来源映射；确定性审计。不得为填写辅助 JSON、运行脚本或制作模板而推迟主稿。
 
-1. Read the actual task, target manuscript, notes, bibliography, and supplied reference texts. For the challenge runtime, read `/input/task.md` and `/input/case.json` first. If `/input/environment/resources.yaml` exists, resolve bundled paths relative to its `environment/` directory; inspect the referenced files rather than trusting labels.
-2. Preserve the original `case_id` and every original `output_contract` field and type. Follow the requested action, audience, section boundaries, language, length, citation style, and editable format. A citation-only or revision task does not require unrelated new sections.
-3. Work under `/app/work` and write final artifacts under `/app/output` in the challenge runtime. In ordinary use, use the user's paths. Save a supported partial manuscript early; never postpone all output until every reference is resolved.
-4. Inventory sources and assign stable IDs (`T0` for the target, `S01`... for other works). Record path/URL, SHA-256 when obtainable, metadata provenance, and one availability tier: `full_text`, `partial_text`, `abstract_only`, `metadata_only`, or `unreadable`. Deduplicate only after checking identifiers and version differences.
-5. Read PDFs with the available parser or `pdftotext`; inspect relevant pages, captions, tables, or figures when extraction is ambiguous. An unreadable PDF is not an empty paper. Record the limitation and use only genuinely available evidence.
+仅在需要严格 `evidence.json` 接口或运行可选审计时读取 [references/evidence-and-review.md](references/evidence-and-review.md)。仅在需要接口示例时查看 [examples/synthetic.md](examples/synthetic.md)；其中 RuleRoute、CheckGate 均为虚构对象，不得复制为领域内容。
 
-Do not use model memory as a source. External retrieval is optional only when the task permits it; verify the original record and supporting text before citing a discovered work.
+## 输入、合同与检查点
 
-## 2. Extract facts before writing
+1. 正式运行时完整读取 `/input/task.md`、`/input/case.json`，递归枚举 `/input` 的实际材料；存在 `/input/environment/resources.yaml` 时，bundled 路径相对于该文件所在的 `environment/` 目录解析。双向核对任务声明和现有附件，区分未发现、未读取、权限不足与解析失败。其他环境使用用户指定路径，不假定存在上述目录。
+2. 确定目标章节、语言、受众、篇幅、引用体例、文件格式及是否要求文献表。原稿的体例和任务明示要求优先于通用写作偏好。不得把执行说明或接口示例当作科研内容。
+3. 精确保留原始 `case_id` 和 `output_contract` 的全部字段、名称、类型与语义。合同要求正文字符串时必须同时填最终正文，不能只给路径；不得为增加通用键违反字段类型或 `additionalProperties`。
+4. 正式运行时将中间台账写入 `/app/work`，最终可编辑产物和 `result.json` 写入 `/app/output`；其他环境使用用户指定位置。未指定主稿文件名时使用 `introduction.md`、`related-work.md` 或合同对应的合并文件。完成首个可用段落后立即保存当前主稿和合同完整的诚实 `partial`，随后持续更新；预算首先保证完整正文、合同字段和最终回读。
 
-Read the target first. Record its problem, scope, assumptions, method components, actual figures/tables, datasets or study objects, metrics, numerical results with direction and conditions, stated limitations, and availability claims. A contribution requires target-section evidence, not merely an abstract promise.
+## 执行流程
 
-For each potentially relevant reference, selectively read the sections needed for the intended comparison rather than concatenating every full text. Preserve a short verbatim quote and the most precise available locator (page, section, table/figure, paragraph, or supplied block). Keep observation, the source authors' interpretation, and your cross-source inference distinct.
+### 1. 先锁定目标论文，再读取文献
 
-Build `/app/work/evidence.json` using the schema in `references/evidence-and-review.md`; export the final copy to `/app/output/evidence.json` before the audit. For a small task, keep only the needed records, but retain these links:
+从标题、摘要、已有章节、图表、方法、结果与结论中抽取目标论文的研究对象、问题、适用范围、方法、实际结果和局限。区分作者已完成工作、计划工作和作者推断；方法方案不得充当实验结果，计划贡献不得写成已证实贡献。已有结果数值、图表标签和比较方向必须保留原值与定位。
 
-- `source -> evidence quote + locator -> atomic manuscript claim -> citation`;
-- `route -> member sources + shared comparison axes`;
-- `gap -> supporting claims/evidence + closest-work countercheck + target response`;
-- `contribution -> target method/result/figure/table evidence`.
+随后按任务相关性阅读文献。优先读取与目标共享问题、假设或方法路线的最近工作，以及支撑背景、比较或空白的来源。每篇采用文献至少记录 `source_id`、真实路径或 URL、可读范围、定位符、逐字短引文，以及问题、方法、数据或条件、主要结果和局限中与当前论证相关的部分。
 
-`abstract_only` supports high-level objectives, approaches, and findings explicitly present in the abstract; it does not support unseen implementation details, figure readings, or numerical results. `metadata_only` cannot support substantive claims. Preserve conflicting author/year/venue/version assertions with provenance instead of silently choosing one.
+可读级别使用 `full_text`、`partial_text`、`abstract_only`、`metadata_only`、`unreadable`。摘要只能支持其实际表述，元数据不能支持方法或性能论断，PDF 失败不等于文献不存在。未读全文中不明示为整篇论文的结论；无法核实的内容省略、限定或进入不确定性，不补造 DOI、作者、年份、数值或引文。
 
-## 3. Plan the argument, then draft the main artifact
+### 2. 形成“目标事实—文献证据—拟写段落”提纲
 
-Create a compact paragraph plan before a full Introduction or Related Work. Group literature by research question, assumptions, mechanism, or technical route—not by year or one-paper-per-paragraph. Select comparison axes meaningful for the actual field, such as problem setting, data/population, method, evidence, evaluation, and limitations. Give closely related or contested works more detail; use representative citations for background or tools without forcing equal treatment.
+先列目标论文必须保留的事实与贡献，再列每篇采用文献能够支持的命题，最后安排段落。提纲中的每个外部命题记录来源与定位，每个目标贡献记录对应的目标事实。只保留服务于当前章节论点的材料；不要求把每篇附件都写成独立摘要，但应核对所有指定文献并说明未采用的原因。
 
-Derive each gap from an explicit limitation, a recurring boundary, an unsupported combination, an evaluation mismatch, or conflicting findings. Actively inspect the closest supplied works for counterexamples; narrow or abandon the gap if one already addresses it. Absence from the supplied set or an abstract is not proof of global novelty. Label the gap as reported or cross-source inference in the evidence file, while writing the manuscript at the strength the evidence supports.
+相关工作的组织单位是研究路线、问题或方法关系，而非论文列表。路线可按任务实际材料选择，例如问题设定、监督信号、模型机制、数据假设、评价条件或计算约束。不得为追求整齐强行建立三分法，也不得虚构不存在的路线。
 
-Map every contribution to actual target evidence. Preserve comparator, metric, unit, direction, dataset/population, and conditions. Do not turn “improved over the supplied comparator” into “state of the art”, an observed association into causation, or a planned resource into a released one.
+### 3. 先写相关工作综合，再校准研究空白
 
-Draft the requested editable manuscript now:
+每条路线先概括共同目标，再围绕少量有区分度的维度比较代表工作，最后说明这些工作与目标论文的关系。比较轴必须来自已读证据；不要逐篇重复“某某提出了……”而不形成比较，也不要只罗列优点或缺点。
 
-- **Introduction:** specific problem and constraint -> concise field map -> evidence-bounded gap -> target approach -> aligned contributions. Avoid generic importance openings and a long mechanical chapter map.
-- **Related Work:** route-level claim -> multi-paper comparison on common axes -> boundary or trade-off -> transition/positioning relative to the target. Avoid a sequence of isolated abstracts.
-- Put citations on the exact externally verifiable claims they support. Split compound claims when their evidence differs. Record each claim's literal `citation_markers` (for example, `[1]`, `(Author, 2025)`, or `\cite{key}`) in the evidence map. Avoid both unsupported claims and irrelevant citation padding.
-- Use the requested language and citation style. If style is unknown, use consistent author–year citations and a real bibliography; record this choice outside the manuscript. Keep original author names and titles unless an official translation is supplied.
-- Match verbs to evidence: established results state what the source shows; preliminary results remain preliminary; inferred gaps and prospects remain identifiable as inference or prospect.
-- Keep internal IDs, audit comments, placeholders, and process instructions out of clean manuscript prose. Narrow or omit unsupported statements and disclose the omission in `uncertainties`.
+研究空白必须从综合比较中有界推出，并反查最接近的工作。区分尚未证实、仅在所给材料中未见、条件性限制和已由最近工作解决；不得把“本文未读到”写成全领域空白，也不得通过忽略最接近方法制造新颖性。可采用“已有方法在 A 条件下有效，但依赖 B 或在 C 情形受限；目标工作在 D 范围内处理 C”的论证关系，但具体措辞必须符合来源和目标论文。
 
-For revision, retain the user's voice and unaffected text, and record substantive changes with target, reason, and evidence. For bilingual output, translate scientific meaning and terminology rather than altering claim strength or metadata.
+若目标论文只是应用、复现或组合已有方法，应准确写成应用动机、场景适配或工程贡献，不强行宣称基础理论创新。已有最近工作已解决拟议空白时，缩小空白或改写目标定位，并在变更记录中保留原因。
 
-## 4. Separate semantic review from mechanical audit
+### 4. 写成完整引言，而非填模板
 
-After a complete draft, review it against the sources as a skeptical reviewer. Check entity binding, polarity, causality, numerical direction and units, scope, citation necessity and sufficiency, route coherence, closest-work counterexamples, and every contribution link. Repair affected claims rather than adding generic caveats.
+按任务要求组织章节。修订已有稿时保留作者声音、未受影响段落和正确表述，只作有依据的必要修改，并在变更记录中保留精确 `before`/`after` 或等价差异。通常引言依次承担研究背景与意义、具体问题、已有方法及限制、本文回应、贡献或章节安排；相关工作可按路线独立成节或与引言融合。该顺序是论证检查工具，不是必须机械套用的标题或固定段数。
 
-Before the mechanical audit, write a complete `/app/output/result.json` with all contract fields, honest status, sources, uncertainties, changes, and `audit: {"path": "/app/output/audit.json"}`. The report records the actual audit result; do not insert a self-declared audit score or status into `result.json`.
+每段承担一个主要修辞功能：提出语境、界定问题、综合一条路线、建立空白、说明回应或概括贡献。段首明确该段命题，段中给出必要证据与比较，段末把讨论推进到下一问题；避免空泛的“随着……迅速发展”“具有重要意义”和重复背景。术语、缩写、时间、比较对象和结论强度在全稿一致，首次出现的缩写按目标文体定义。
 
-Then run the standard-library-only auditor when Python is available:
+贡献必须由目标事实支撑并与前文空白对应：方法贡献对应真实方法或结构，实证贡献对应实际数据、指标与结果，理论贡献对应实际推导或定理，资源贡献对应实际发布内容。只写任务和材料支持的实际贡献，不凑固定条数，不把“本文旨在”改写成“本文证实”，不使用材料无法支持的“首次”“最优”或“革命性”。
+
+### 5. 同步处理引用与正文映射
+
+保留任务指定的数字、作者—年份、脚注或 LaTeX 引用体例，使用材料中真实存在的引用键。引用标记紧跟其支持的命题或分句；一个标在段尾的引用不得笼统支撑此前多个未核实命题。转述必须改变表达并保留原意，不逐句拼接来源。
+
+文献表仅在任务要求且元数据已核实时生成；缺失字段保持未知或按任务规定处理，不猜补。正文引用、文献表与来源记录中的键一一对应。主稿不得出现事实 ID、私有路径、审计字段或无关占位符。
+
+默认在合同允许的 `sources` 记录中建立轻量映射：来源标识、真实路径或 URL、可读级别、定位符、短引文，以及 `output.path`、`output.locator`、最终正文短引文。若合同字段只能容纳路径，遵守其类型，将详细映射放在合同允许的记录或工作台账中。无需为映射另写一份与主稿重复的综述。
+
+### 6. 独立语义复核与全稿回读
+
+完成主稿后切换到审阅通道，只依据任务、实际材料、当前主稿和原合同复核，而不是复述写作计划。至少执行两轮：
+
+1. **证据轮：** 逐条核对采用文献、外部命题、目标贡献、数值、限定词和引用位置；重点检查最近工作是否公平、空白是否仍有界、摘要证据是否被扩大。
+2. **论证轮：** 逐段确认修辞功能、段落顺序、比较关系、转折和指代；删除重复、口号式背景和无来源评价，检查引言与相关工作之间是否重复或矛盾。
+
+最后核对要求章节、指定文献、目标贡献、引用体例、篇幅、文件名及输出合同。重新读取最终主稿和 `result.json`；合同中的 inline 正文必须与最终主稿逐字一致。Office 或其他二进制交付须同时检查忠实 UTF-8 审计文本及任务要求的真实 PDF/PNG 预览，不能用改后缀或空白文件代替。
+
+## 结果状态与失败处理
+
+合同未定义且允许扩展时，使用 `status`、`artifacts`、`sources`、`uncertainties`、`change_records`；已有同名字段必须保持原合同含义和类型。来源记录指向实际读取材料及最终正文映射，变更记录给出目标位置、修改理由和必要证据。
+
+`success` 仅用于请求范围、主稿、必需产物和合同均完成，采用论断均有适当证据且无未处置的实质问题。已有可用主稿但部分章节、关键来源或必需产物仍未完成时使用 `partial`，具体列出已完成与未完成范围；无法形成可用目标产物或写入失败时使用 `failed`。材料不足、科学上无法判断和执行异常分别记录，不能用空泛免责声明掩盖。
+
+单个非关键来源不可读不必然使全稿失败：省略其不可核实论断并保留可读材料的完整论证。关键目标材料缺失、最近工作无法核实或输出格式失败时，明确其对状态和结论范围的影响。
+
+## 可选严格审计
+
+只有在主稿和完整 `result.json` 已保存时才考虑严格审计。除允许必要的 `audit` 扩展外，原合同中的 `status`、`artifacts`、`sources`、`uncertainties`、`change_records` 必须能采用参考文档规定的对象或数组结构；若既有字段语义或类型不兼容，使用手工复核，不得为适配脚本改写合同。不要仅为运行脚本而新建空 `evidence.json`，也不要求普通任务填写完整证据图。
+
+确认实际可用的 `python3` 或 `python`，调用实际 Skill 安装目录下的脚本，并将所有参数替换为当前案例的真实路径。`--manuscript` 必须是所选主稿的 UTF-8 文本或忠实审计文本，不固定为 `introduction.md`。正式运行时命令示例为：
 
 ```bash
-python3 /skills/weekly-skill/scripts/audit.py \
-  --case /input/case.json \
-  --result /app/output/result.json \
-  --evidence /app/output/evidence.json \
-  --manuscript /app/output/manuscript.md \
-  --report /app/output/audit.json \
-  --require-full
+python3 /skills/weekly-skill/scripts/audit.py --case /input/case.json --result /app/output/result.json --evidence /app/output/evidence.json --manuscript /app/output/introduction.md --report /app/output/audit.json --require-full
 ```
 
-Use the actual installed Skill path and task-specific artifact names in every runtime; `manuscript.md` above is the default for a Markdown deliverable. Omit `--require-full` when the task does not request all four argument elements. For DOCX or another binary editable format, also export a faithful UTF-8 Markdown/text manuscript for this audit and generate the requested real PDF/PNG preview. If `python3` is unavailable, use `python`; if neither exists, perform the listed checks manually. The auditor is not a semantic oracle and must never delay saving the manuscript. Read `references/evidence-and-review.md` for exit codes and limitations.
+仅当任务要求完整引言、相关工作综合、研究空白和贡献论证时使用 `--require-full`；局部修订、仅 Related Work 或其他受限范围省略该选项。先写含真实 `result.audit.path` 的完整结果，再审计；审计后若修改任何输入则重跑。若审计未产生报告，不得保留指向不存在文件的可选 `audit.path`，应按合同删除该扩展或如实记录未运行。
 
-## 5. Final output and honest completion
-
-After auditing, repair errors and rerun the auditor whenever an audited input changes, so the report hashes bind the final files. Preserve all original contract fields in `/app/output/result.json` and add or populate:
-
-- `status`: `success`, `partial`, or `failed`;
-- `artifacts`: actual editable paths, with manuscript/revision/citation-result roles;
-- `sources`: source IDs, real paths/URLs, availability, metadata and evidence locators;
-- `uncertainties`: specific missing material, conflicts, unverified citations, style assumptions, and affected claims;
-- `change_records`: created/revised/deleted/verified content and reasons;
-- `audit`: actual report path; the linked report contains the mechanical result and final input hashes, without presenting it as semantic certification.
-
-Use `success` only when the requested deliverable is complete and no unresolved substantive blocker remains. Use `partial` when a usable result exists but a material limitation remains; identify exactly what is limited. Use `failed` when no usable requested artifact can be produced. Do not leave initialization placeholders or claim unperformed checks. Ensure the final JSON parses and all referenced artifacts exist.
-
-Plan to use no more than 32 model requests, batch related reading and review, and reserve finalization time. In the challenge runtime, stop expanding the literature by about 600 seconds and reserve the remaining budget for verification and output; the external limits remain 64 requests, 900 seconds, and 16384 tokens per response.
-
-## Minimal synthetic invocation
-
-Input: “Using `target.md` and the two supplied source excerpts in `examples/synthetic.md`, write a short English Introduction and Related Work with author–year citations. Preserve `case_id=demo-synthetic` and the two requested output fields.” This fixture is fictitious and demonstrates the interface, not a formal case or measured score. Expected outputs are a clean manuscript, its claim/evidence map, a contract-preserving `result.json`, and an audit report; unsupported global novelty and additional results are explicitly disallowed.
+脚本退出码 `0`、`1`、`2` 分别表示无机械错误、审计错误、输入或内部失败。报告只证明已实现的机械检查，不证明语义正确或写作质量。脚本不可用、超时或无法表达任务结构时，保留主稿并执行手工合同检查，记录实际限制；不得为通过脚本删除真实缺口或降低论断证据标准。

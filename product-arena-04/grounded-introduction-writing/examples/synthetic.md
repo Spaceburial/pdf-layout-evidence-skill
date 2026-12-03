@@ -1,6 +1,6 @@
 # Minimal synthetic example (fictitious; not a benchmark result)
 
-This example demonstrates input, invocation, and output shape. All papers, names, values, and findings below are invented for a mechanics test and must not be cited as real research.
+This example demonstrates input, invocation, and output shape only when a strict `evidence.json` is required or the optional auditor is deliberately selected. Ordinary tasks should complete the manuscript and lightweight source mappings first rather than building this graph up front. All papers, names, values, and findings below are invented for a mechanics test and must not be cited as real research.
 
 ## Input
 
@@ -57,11 +57,11 @@ For a local Skill installation, use its actual path rather than assuming the cha
 ```markdown
 ## Introduction
 
-Constraint-sensitive operator selection requires both route selection and verification against task constraints (Example and Model, 2024; Sample and Check, 2025). Example and Model (2024) report inexpensive lexical routing without enforcement of constraint C, whereas Sample and Check (2025) describe constraint checking with a fixed operator route. Within these two supplied studies, adaptive routing and constraint checking are treated separately (Example and Model, 2024; Sample and Check, 2025). The synthetic target addresses this bounded gap by combining RuleRoute with CheckGate (Figure 1). Its method contributions are the RuleRoute operator-selection component (Section 2) and the subsequent CheckGate rejection step (Section 3). On ToySet, Table 1 reports a score of 0.70 for the target system compared with 0.60 for the supplied comparator; this empirical result is limited to ToySet.
+RuleRoute examines operator selection together with constraint verification. The target design couples a component that selects between two supplied operators (Section 2) with CheckGate's rejection of outputs violating constraint C (Section 3; Figure 1). On ToySet, Table 1 reports a score of 0.70 for the target system compared with 0.60 for the supplied comparator. This empirical result is limited to ToySet because the evaluation uses no other dataset.
 
 ## Related Work
 
-The supplied routing work emphasizes inexpensive lexical selection, but does not enforce constraint C (Example and Model, 2024). In contrast, the constraint-checking route enforces C while retaining a fixed route (Sample and Check, 2025). The routes therefore differ in whether adaptivity or constraint enforcement is prioritized. The target combines both components; this positioning concerns the two supplied studies and is not a claim of global novelty.
+Example and Model (2024) describe inexpensive lexical routing without enforcement of constraint C. Sample and Check (2025) instead describe a checker that enforces C while its operator route remains fixed. Within these supplied excerpts, route selection and C enforcement are described in separate systems (Example and Model, 2024; Sample and Check, 2025); this bounded comparison positions the target's combined RuleRoute–CheckGate design without claiming global novelty.
 
 ## References
 
@@ -95,9 +95,42 @@ An illustrative successful `result.json` has this shape (paths are relative here
     {"path": "evidence.json", "role": "evidence_map"}
   ],
   "sources": [
-    {"source_id": "T0", "path": "target.md", "availability": "full_text"},
-    {"source_id": "S01", "path": "source-1.md", "availability": "abstract_only"},
-    {"source_id": "S02", "path": "source-2.md", "availability": "partial_text"}
+    {
+      "source_id": "T0",
+      "path": "target.md",
+      "availability": "full_text",
+      "locator": "Section 2, Section 3, Figure 1, and Table 1",
+      "quote": "RuleRoute selects between two supplied operators.",
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Introduction, paragraph 1",
+        "quote": "selects between two supplied operators (Section 2)"
+      }
+    },
+    {
+      "source_id": "S01",
+      "path": "source-1.md",
+      "availability": "abstract_only",
+      "locator": "Abstract",
+      "quote": "Lexical routing is inexpensive, but the supplied system does not enforce constraint C.",
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Related Work, sentence 1",
+        "quote": "inexpensive lexical routing without enforcement of constraint C"
+      }
+    },
+    {
+      "source_id": "S02",
+      "path": "source-2.md",
+      "availability": "partial_text",
+      "locator": "Section 2",
+      "quote": "The checker enforces constraint C, but its operator route remains fixed.",
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Related Work, sentence 2",
+        "quote": "a checker that enforces C while its operator route remains fixed"
+      }
+    }
   ],
   "uncertainties": [
     {
