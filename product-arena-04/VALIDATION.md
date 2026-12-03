@@ -5,9 +5,10 @@ Updated: 2026-12-03. Local synthetic tests and packaging checks are distinguishe
 ## Official outcomes
 
 - `v1.0`, attempt `137287`, job `108465`: **62/100**, `status=scored`, `execStatus=completed`, `state=final`, `scoreIsFinal=true`, `harbor_errors=0`.
-- Platform feedback: “Received and graded in full. Solid — refine for a more complete and rigorous solution.” No case-level rubric was exposed; `trace_score=null` and `trace_factor=1`.
-- Original attempt `133648` remained queued when the scored attempt was recorded and is not assigned a score.
-- `v2.0` is a separate, materially revised candidate. Its local checks do not predict or substitute for an official score.
+- `v2.0`, attempt `138475`, job `109429`: **63/100**, `status=scored`, `execStatus=completed`, `state=final`, `scoreIsFinal=true`, `harbor_errors=0`; updated at `2026-12-03T02:39:17+00:00`. V2.0 is the final retained candidate.
+- Both scored attempts received: “Received and graded in full. Solid — refine for a more complete and rigorous solution.” No case-level rubric was exposed; `trace_score=null` and `trace_factor=1`.
+- Original attempt `133648` was marked `execStatus=failed`, `state=failed` as an identical-bundle duplicate. The platform stated that only latest v1.0 attempt `137287` was scored; the duplicate has no official score.
+- The observed aggregate change from v1.0 to v2.0 is **+1 point**. It does not identify the contribution of any individual instruction or hidden case.
 
 ## v2.0 design delta
 

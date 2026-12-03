@@ -4,6 +4,8 @@ Reusable Agent Skill for **product-arena-04-4b82ad21｜写作08：引言与相�
 
 The submission is a workflow and an offline mechanical auditor, not prepared paper answers. It reads the supplied manuscript and literature, extracts target-first evidence, synthesizes bounded related-work routes and gaps, aligns contributions with target evidence, and preserves honest partial or failed states when sources are insufficient.
 
+Final retained version: **v2.0**, official score **63/100**, attempt `138475`, scored source commit `2d4655c796e0c97cde88f80fb4e173cce29a9c63`. The earlier v1.0 scored 62/100. See `VALIDATION.md` for the evidence boundary.
+
 ## Contents
 
 - `grounded-introduction-writing/SKILL.md`: runtime contract and end-to-end workflow.
