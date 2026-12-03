@@ -1,0 +1,2985 @@
+{
+  "schema_version": "paper-source-index/v1",
+  "source_id": "S1",
+  "source_name": "attention-is-all-you-need.pdf",
+  "source_path": "fixtures/attention-is-all-you-need.pdf",
+  "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+  "is_pdf": true,
+  "page_count": 15,
+  "page_semantics": "physical_pdf",
+  "extraction": {
+    "tool": "pdftotext",
+    "version": "pdftotext version 26.02.0",
+    "arguments": [
+      "-enc",
+      "UTF-8"
+    ],
+    "text_sha256": "d8c3f3f9c0282d2e3521df5fe09e22c47ef3759a4c36636f7c0238f0062dbf6a"
+  },
+  "block_count": 294,
+  "warnings": [],
+  "documents": [
+    {
+      "source_id": "S1",
+      "source_name": "attention-is-all-you-need.pdf",
+      "source_path": "fixtures/attention-is-all-you-need.pdf",
+      "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+      "is_pdf": true,
+      "page_count": 15,
+      "page_semantics": "physical_pdf",
+      "extraction": {
+        "tool": "pdftotext",
+        "version": "pdftotext version 26.02.0",
+        "arguments": [
+          "-enc",
+          "UTF-8"
+        ],
+        "text_sha256": "d8c3f3f9c0282d2e3521df5fe09e22c47ef3759a4c36636f7c0238f0062dbf6a"
+      },
+      "block_count": 294,
+      "warnings": []
+    }
+  ],
+  "blocks": [
+    {
+      "block_id": "S1#p0001-b001",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 1,
+      "line_end": 3,
+      "text": "Provided proper attribution is provided, Google hereby grants permission to\nreproduce the tables and figures in this paper solely for use in journalistic or\nscholarly works.",
+      "text_sha256": "d402e741995af87b36cd36e8299a6720ce551390e40145b4551da3681785763f"
+    },
+    {
+      "block_id": "S1#p0001-b002",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 5,
+      "line_end": 5,
+      "text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "text_sha256": "bd4686878258fc51bca1cc5a8de4b0d75bb159bf23c0b7c8a040a55d4832100c"
+    },
+    {
+      "block_id": "S1#p0001-b003",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 7,
+      "line_end": 7,
+      "text": "Attention Is All You Need",
+      "text_sha256": "ab8508f26511d617d8cd58cf7d21103895b9180b46b48d8822d4f0a560d3e2e0"
+    },
+    {
+      "block_id": "S1#p0001-b004",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 9,
+      "line_end": 14,
+      "text": "Ashish Vaswani∗\nGoogle Brain\navaswani@google.com\nLlion Jones∗\nGoogle Research\nllion@google.com",
+      "text_sha256": "a888431008eaf011384f03c35415d3212736bfb6067a019f556235c4e650a260"
+    },
+    {
+      "block_id": "S1#p0001-b005",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 16,
+      "line_end": 18,
+      "text": "Noam Shazeer∗\nGoogle Brain\nnoam@google.com",
+      "text_sha256": "b08495b3543680a70cfa9d20f02d5e5f73075669dd89b0f3f5daaf67cd959f81"
+    },
+    {
+      "block_id": "S1#p0001-b006",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 20,
+      "line_end": 22,
+      "text": "Niki Parmar∗\nGoogle Research\nnikip@google.com",
+      "text_sha256": "2c4e46034190e24549d37926c1288081632d59ec6a1d17c7e429fcf6090aadde"
+    },
+    {
+      "block_id": "S1#p0001-b007",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 24,
+      "line_end": 26,
+      "text": "Aidan N. Gomez∗ †\nUniversity of Toronto\naidan@cs.toronto.edu",
+      "text_sha256": "ecd40b0a4b445baea60a54bd7b3a2ae1c79430d4951a0c836f9f733fc9b4d299"
+    },
+    {
+      "block_id": "S1#p0001-b008",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 28,
+      "line_end": 30,
+      "text": "Jakob Uszkoreit∗\nGoogle Research\nusz@google.com",
+      "text_sha256": "1d8d2381c8315c0430377c36e50a32a1862291cc6c21da54352afcf53f5705b4"
+    },
+    {
+      "block_id": "S1#p0001-b009",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 32,
+      "line_end": 34,
+      "text": "Łukasz Kaiser∗\nGoogle Brain\nlukaszkaiser@google.com",
+      "text_sha256": "ecfa4fc6518fe8c80cc18b425effdde0ce6cf9f6ae71ea98d9b0bbb2a2a80a83"
+    },
+    {
+      "block_id": "S1#p0001-b010",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 36,
+      "line_end": 37,
+      "text": "Illia Polosukhin∗ ‡\nillia.polosukhin@gmail.com",
+      "text_sha256": "b55f1d2de19b29e19b1ce1d3336602ecbc36ab5b70630a6de73e8253428a7320"
+    },
+    {
+      "block_id": "S1#p0001-b011",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 39,
+      "line_end": 54,
+      "text": "Abstract\nThe dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to\nbe superior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature. We show that the Transformer generalizes well to\nother tasks by applying it successfully to English constituency parsing both with\nlarge and limited training data.\n∗",
+      "text_sha256": "8ccd4a8935df79d4da1872376864b65feb5b4bbd1350210993c3e1b26de419e9"
+    },
+    {
+      "block_id": "S1#p0001-b012",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 55,
+      "line_end": 67,
+      "text": "Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started\nthe effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and\nhas been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head\nattention and the parameter-free position representation and became the other person involved in nearly every\ndetail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and\ntensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and\nefficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and\nimplementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating\nour research.\n†\nWork performed while at Google Brain.\n‡\nWork performed while at Google Research.",
+      "text_sha256": "00d5d31b2de9e0f689a1081bf8732737f5a2046adde59da45c840fb07012a213"
+    },
+    {
+      "block_id": "S1#p0001-b013",
+      "source_id": "S1",
+      "pdf_page": 1,
+      "text_segment": 1,
+      "line_start": 69,
+      "line_end": 69,
+      "text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "text_sha256": "139e38b53e60a76084a722ac1300e096bd02bbfb21c66a311f33178a7f45b635"
+    },
+    {
+      "block_id": "S1#p0002-b001",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 1,
+      "line_end": 1,
+      "text": "1",
+      "text_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "block_id": "S1#p0002-b002",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 3,
+      "line_end": 3,
+      "text": "Introduction",
+      "text_sha256": "b605350bc00209520b7cd8f546322663356ba630708f71bbf30aead6b3dd608e"
+    },
+    {
+      "block_id": "S1#p0002-b003",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 5,
+      "line_end": 17,
+      "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have since continued to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].\nRecurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstates ht , as a function of the previous hidden state ht−1 and the input for position t. This inherently\nsequential nature precludes parallelization within training examples, which becomes critical at longer\nsequence lengths, as memory constraints limit batching across examples. Recent work has achieved\nsignificant improvements in computational efficiency through factorization tricks [21] and conditional\ncomputation [32], while also improving model performance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.",
+      "text_sha256": "bac3aef45dacba26d25c49b4fb9d231f9535f8f9cf8601db3774f6b7f945378e"
+    },
+    {
+      "block_id": "S1#p0002-b004",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 18,
+      "line_end": 24,
+      "text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms\nare used in conjunction with a recurrent network.\nIn this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.\nThe Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "text_sha256": "9f7f0ab118b951bd4d8fd3d629569cd6a66ec85fdd8d25c8ed7d4eb67f859f2a"
+    },
+    {
+      "block_id": "S1#p0002-b005",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 26,
+      "line_end": 26,
+      "text": "2",
+      "text_sha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+      "block_id": "S1#p0002-b006",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 28,
+      "line_end": 28,
+      "text": "Background",
+      "text_sha256": "ea2b8a878841df5955c78edc6cae47446483b86e3f5ccb04e1a8d940cf7e59fd"
+    },
+    {
+      "block_id": "S1#p0002-b007",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 30,
+      "line_end": 41,
+      "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these models,\nthe number of operations required to relate signals from two arbitrary input or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]. In the Transformer this is\nreduced to a constant number of operations, albeit at the cost of reduced effective resolution due\nto averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.\nSelf-attention, sometimes called intra-attention is an attention mechanism relating different positions\nof a single sequence in order to compute a representation of the sequence. Self-attention has been\nused successfully in a variety of tasks including reading comprehension, abstractive summarization,",
+      "text_sha256": "dd276591e319d4f2314638644ff49292749db9cf7d74c4c421c9cf938ac8d7ae"
+    },
+    {
+      "block_id": "S1#p0002-b008",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 42,
+      "line_end": 47,
+      "text": "textual entailment and learning task-independent sentence representations [4, 27, 28, 22].\nEnd-to-end memory networks are based on a recurrent attention mechanism instead of sequencealigned recurrence and have been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34].\nTo the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution. In the following sections, we will describe the Transformer, motivate\nself-attention and discuss its advantages over models such as [17, 18] and [9].",
+      "text_sha256": "d75bd7f6c534bc62681d85717ef58847b81cf265f22132c0a0af91e1a8f1ea1b"
+    },
+    {
+      "block_id": "S1#p0002-b009",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 49,
+      "line_end": 49,
+      "text": "3",
+      "text_sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    },
+    {
+      "block_id": "S1#p0002-b010",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 51,
+      "line_end": 51,
+      "text": "Model Architecture",
+      "text_sha256": "8f572f780150c252b0bdc2a3113e79e901bbad3398014766bca78c7efd1b799c"
+    },
+    {
+      "block_id": "S1#p0002-b011",
+      "source_id": "S1",
+      "pdf_page": 2,
+      "text_segment": 2,
+      "line_start": 53,
+      "line_end": 58,
+      "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representations (x1 , ..., xn ) to a sequence\nof continuous representations z = (z1 , ..., zn ). Given z, the decoder then generates an output\nsequence (y1 , ..., ym ) of symbols one element at a time. At each step the model is auto-regressive\n[10], consuming the previously generated symbols as additional input when generating the next.\n2",
+      "text_sha256": "2e8f8c50f7dfa4e87ecb726f48abb8b6dc08328c0a09d1894778e5054527c386"
+    },
+    {
+      "block_id": "S1#p0003-b001",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 1,
+      "line_end": 5,
+      "text": "Figure 1: The Transformer - model architecture.\nThe Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,\nrespectively.\n3.1",
+      "text_sha256": "94954d94029582eccbe264e512de054a6032305a7a2d5f10c741fe0f7447a37f"
+    },
+    {
+      "block_id": "S1#p0003-b002",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 7,
+      "line_end": 7,
+      "text": "Encoder and Decoder Stacks",
+      "text_sha256": "1167fb8b866cb55e5b3f6fa181c7b2df8fde1f4ed8eee83de56eeb3c5ed885ee"
+    },
+    {
+      "block_id": "S1#p0003-b003",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 9,
+      "line_end": 19,
+      "text": "Encoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network. We employ a residual connection [11] around each of\nthe two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is\nLayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer\nitself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding\nlayers, produce outputs of dimension dmodel = 512.\nDecoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two\nsub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head\nattention over the output of the encoder stack. Similar to the encoder, we employ residual connections\naround each of the sub-layers, followed by layer normalization. We also modify the self-attention\nsub-layer in the decoder stack to prevent positions from attending to subsequent positions. This",
+      "text_sha256": "cbb69efb451a1002d0486bfabb066526e55e008bbeb718f4f1f0da0056e5bd47"
+    },
+    {
+      "block_id": "S1#p0003-b004",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 20,
+      "line_end": 22,
+      "text": "masking, combined with fact that the output embeddings are offset by one position, ensures that the\npredictions for position i can depend only on the known outputs at positions less than i.\n3.2",
+      "text_sha256": "9da380b625598775f17532512a31b6a5e948013e1dd82fe440326f0e27d55cbb"
+    },
+    {
+      "block_id": "S1#p0003-b005",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 24,
+      "line_end": 24,
+      "text": "Attention",
+      "text_sha256": "c2eb8cd9d95643145e80db9cca75e934d9ee19cb10e9e6383a8f3cb14b57a624"
+    },
+    {
+      "block_id": "S1#p0003-b006",
+      "source_id": "S1",
+      "pdf_page": 3,
+      "text_segment": 3,
+      "line_start": 26,
+      "line_end": 28,
+      "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. The output is computed as a weighted sum\n3",
+      "text_sha256": "dc1bda9693e0df37ba0f0f7eab0e4f4eebe6161d2ecd6f97967c614ed72a58a2"
+    },
+    {
+      "block_id": "S1#p0004-b001",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 1,
+      "line_end": 1,
+      "text": "Scaled Dot-Product Attention",
+      "text_sha256": "a63b4adc4e1d25ad1f6f3f1da327f7b71348e237f6611216133ca5fcfe6731fd"
+    },
+    {
+      "block_id": "S1#p0004-b002",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 3,
+      "line_end": 3,
+      "text": "Multi-Head Attention",
+      "text_sha256": "00bd8a66dac3af307b978a698aa4bf5d6c67505c49b2329b9003943a12cfced3"
+    },
+    {
+      "block_id": "S1#p0004-b003",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 5,
+      "line_end": 9,
+      "text": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several\nattention layers running in parallel.\nof the values, where the weight assigned to each value is computed by a compatibility function of the\nquery with the corresponding key.\n3.2.1",
+      "text_sha256": "6a064b918637361288b4a528d31e29fe448c02bcd2ea9ccd524a1d6eed506bb5"
+    },
+    {
+      "block_id": "S1#p0004-b004",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 11,
+      "line_end": 11,
+      "text": "Scaled Dot-Product Attention",
+      "text_sha256": "a63b4adc4e1d25ad1f6f3f1da327f7b71348e237f6611216133ca5fcfe6731fd"
+    },
+    {
+      "block_id": "S1#p0004-b005",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 13,
+      "line_end": 23,
+      "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of\nqueries and keys of dimension dk , and\n√ values of dimension dv . We compute the dot products of the\nquery with all keys, divide each by dk , and apply a softmax function to obtain the weights on the\nvalues.\nIn practice, we compute the attention function on a set of queries simultaneously, packed together\ninto a matrix Q. The keys and values are also packed together into matrices K and V . We compute\nthe matrix of outputs as:\nQK T\nAttention(Q, K, V ) = softmax( √ )V\ndk",
+      "text_sha256": "c2a69bcc3943d21cf1621e7be60adfef01ba86518aa40f9c9d6b0b1a9d644bc8"
+    },
+    {
+      "block_id": "S1#p0004-b006",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 25,
+      "line_end": 25,
+      "text": "(1)",
+      "text_sha256": "fd0ad9026eee596b7072a762941f60bef57e760a230edd450b3a634825685c2a"
+    },
+    {
+      "block_id": "S1#p0004-b007",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 27,
+      "line_end": 37,
+      "text": "The two most commonly used attention functions are additive attention [2], and dot-product (multiplicative) attention. Dot-product attention is identical to our algorithm, except for the scaling factor\nof √1d . Additive attention computes the compatibility function using a feed-forward network with\nk\na single hidden layer. While the two are similar in theoretical complexity, dot-product attention is\nmuch faster and more space-efficient in practice, since it can be implemented using highly optimized\nmatrix multiplication code.\nWhile for small values of dk the two mechanisms perform similarly, additive attention outperforms\ndot product attention without scaling for larger values of dk [3]. We suspect that for large values of\ndk , the dot products grow large in magnitude, pushing the softmax function into regions where it has\nextremely small gradients 4 . To counteract this effect, we scale the dot products by √1d .\nk",
+      "text_sha256": "a58e272d3564bc3e0386967f87881d41501786b65d8528267389620273dfd1b3"
+    },
+    {
+      "block_id": "S1#p0004-b008",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 39,
+      "line_end": 39,
+      "text": "3.2.2",
+      "text_sha256": "9db112eb504f8701bddba368da15b72a10ef28f31f32dec532be3e71c938ffb4"
+    },
+    {
+      "block_id": "S1#p0004-b009",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 41,
+      "line_end": 41,
+      "text": "Multi-Head Attention",
+      "text_sha256": "00bd8a66dac3af307b978a698aa4bf5d6c67505c49b2329b9003943a12cfced3"
+    },
+    {
+      "block_id": "S1#p0004-b010",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 43,
+      "line_end": 47,
+      "text": "Instead of performing a single attention function with dmodel -dimensional keys, values and queries,\nwe found it beneficial to linearly project the queries, keys and values h times with different, learned\nlinear projections to dk , dk and dv dimensions, respectively. On each of these projected versions of\nqueries, keys and values we then perform the attention function in parallel, yielding dv -dimensional\n4",
+      "text_sha256": "7db9eee6af75c32c6e19e6f050a0040e373612b05f6bb543601f625e5982086d"
+    },
+    {
+      "block_id": "S1#p0004-b011",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 49,
+      "line_end": 52,
+      "text": "To illustrate why the dot products get large, assume that the components of q and k are independent random\nP k\nvariables with mean 0 and variance 1. Then their dot product, q · k = di=1\nqi ki , has mean 0 and variance dk .",
+      "text_sha256": "098e9f9371d523550fc03bc5f13279b2c25076affb9a46c6b769834f49298f0c"
+    },
+    {
+      "block_id": "S1#p0004-b012",
+      "source_id": "S1",
+      "pdf_page": 4,
+      "text_segment": 4,
+      "line_start": 54,
+      "line_end": 54,
+      "text": "4",
+      "text_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    },
+    {
+      "block_id": "S1#p0005-b001",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 1,
+      "line_end": 6,
+      "text": "output values. These are concatenated and once again projected, resulting in the final values, as\ndepicted in Figure 2.\nMulti-head attention allows the model to jointly attend to information from different representation\nsubspaces at different positions. With a single attention head, averaging inhibits this.\nMultiHead(Q, K, V ) = Concat(head1 , ..., headh )W O\nwhere headi = Attention(QWiQ , KWiK , V WiV )",
+      "text_sha256": "170ac3c08d1ef3c2fabad6ca5944d4d50d619f08bbb169d1645bb324196b0950"
+    },
+    {
+      "block_id": "S1#p0005-b002",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 8,
+      "line_end": 13,
+      "text": "Where the projections are parameter matrices WiQ ∈ Rdmodel ×dk , WiK ∈ Rdmodel ×dk , WiV ∈ Rdmodel ×dv\nand W O ∈ Rhdv ×dmodel .\nIn this work we employ h = 8 parallel attention layers, or heads. For each of these we use\ndk = dv = dmodel /h = 64. Due to the reduced dimension of each head, the total computational cost\nis similar to that of single-head attention with full dimensionality.\n3.2.3",
+      "text_sha256": "586e57ec8bab06ce3ce12c7a90876967c4725e3536c7a99e43dbb0576b0b5003"
+    },
+    {
+      "block_id": "S1#p0005-b003",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 15,
+      "line_end": 15,
+      "text": "Applications of Attention in our Model",
+      "text_sha256": "45e97de4953b12ee32aad6ddcc0bf459d5b9555e0383c32fdd0f108fbe88c530"
+    },
+    {
+      "block_id": "S1#p0005-b004",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 17,
+      "line_end": 32,
+      "text": "The Transformer uses multi-head attention in three different ways:\n• In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer,\nand the memory keys and values come from the output of the encoder. This allows every\nposition in the decoder to attend over all positions in the input sequence. This mimics the\ntypical encoder-decoder attention mechanisms in sequence-to-sequence models such as\n[38, 2, 9].\n• The encoder contains self-attention layers. In a self-attention layer all of the keys, values\nand queries come from the same place, in this case, the output of the previous layer in the\nencoder. Each position in the encoder can attend to all positions in the previous layer of the\nencoder.\n• Similarly, self-attention layers in the decoder allow each position in the decoder to attend to\nall positions in the decoder up to and including that position. We need to prevent leftward\ninformation flow in the decoder to preserve the auto-regressive property. We implement this\ninside of scaled dot-product attention by masking out (setting to −∞) all values in the input\nof the softmax which correspond to illegal connections. See Figure 2.\n3.3",
+      "text_sha256": "73f4fefcff5c51b2eb274254f391b338a43a0172717fe08dad7cef73394583d6"
+    },
+    {
+      "block_id": "S1#p0005-b005",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 34,
+      "line_end": 34,
+      "text": "Position-wise Feed-Forward Networks",
+      "text_sha256": "7e63ef440ea616a727b51f7ac4b0838f13243d00c9590eaa334dae479093922d"
+    },
+    {
+      "block_id": "S1#p0005-b006",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 36,
+      "line_end": 39,
+      "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully\nconnected feed-forward network, which is applied to each position separately and identically. This\nconsists of two linear transformations with a ReLU activation in between.\nFFN(x) = max(0, xW1 + b1 )W2 + b2",
+      "text_sha256": "bec1d3e4e4109fbed6436c80d25d01d085e6f16bb0bbf8c52295669e28c55635"
+    },
+    {
+      "block_id": "S1#p0005-b007",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 41,
+      "line_end": 41,
+      "text": "(2)",
+      "text_sha256": "0e77e68ba5473d98840c3212f4a8cb801226494f1162c8001a9f4ed7b00cbaa8"
+    },
+    {
+      "block_id": "S1#p0005-b008",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 43,
+      "line_end": 47,
+      "text": "While the linear transformations are the same across different positions, they use different parameters\nfrom layer to layer. Another way of describing this is as two convolutions with kernel size 1.\nThe dimensionality of input and output is dmodel = 512, and the inner-layer has dimensionality\ndf f = 2048.\n3.4",
+      "text_sha256": "21bcbeab72448adf689bbf8a8683226faa7f8162b2413bc9a6ded6c1f9d4cbb5"
+    },
+    {
+      "block_id": "S1#p0005-b009",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 49,
+      "line_end": 49,
+      "text": "Embeddings and Softmax",
+      "text_sha256": "1841e1096de4665a7f5911962425debcce5914d8c88caa7d7af18a35119bd46e"
+    },
+    {
+      "block_id": "S1#p0005-b010",
+      "source_id": "S1",
+      "pdf_page": 5,
+      "text_segment": 5,
+      "line_start": 51,
+      "line_end": 56,
+      "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input\ntokens and output tokens to vectors of dimension dmodel . We also use the usual learned linear transformation and softmax function to convert the decoder output to predicted next-token probabilities. In\nour model, we share the same weight matrix between the two embedding layers and the pre-softmax\n√\nlinear transformation, similar to [30]. In the embedding layers, we multiply those weights by dmodel .\n5",
+      "text_sha256": "8b00e7182f5043d1b6051baf8dfdca49d72a43e52acc79aff92f168f96275348"
+    },
+    {
+      "block_id": "S1#p0006-b001",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 1,
+      "line_end": 4,
+      "text": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations\nfor different layer types. n is the sequence length, d is the representation dimension, k is the kernel\nsize of convolutions and r the size of the neighborhood in restricted self-attention.\nLayer Type",
+      "text_sha256": "e05e93438f7dd2df12e2e92654f49e2b930da082016f5f4c4af6eb65ad33a6f1"
+    },
+    {
+      "block_id": "S1#p0006-b002",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 6,
+      "line_end": 6,
+      "text": "Complexity per Layer",
+      "text_sha256": "e41e3e832096222a8734b63d0408b32882c951b73b47c75046161ac94373da8d"
+    },
+    {
+      "block_id": "S1#p0006-b003",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 8,
+      "line_end": 11,
+      "text": "Self-Attention\nRecurrent\nConvolutional\nSelf-Attention (restricted)",
+      "text_sha256": "5eac864cb397a2269ba916f8cfb4918f50553af6f5bfd5f5c1cebf3d7914e6b5"
+    },
+    {
+      "block_id": "S1#p0006-b004",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 13,
+      "line_end": 13,
+      "text": "3.5",
+      "text_sha256": "8a199b120cf400d69c300e1dd6eacdc8b0002353e3044bbab21e0125b32c9fd6"
+    },
+    {
+      "block_id": "S1#p0006-b005",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 15,
+      "line_end": 18,
+      "text": "O(n2 · d)\nO(n · d2 )\nO(k · n · d2 )\nO(r · n · d)",
+      "text_sha256": "6cf89f094afaa758ec06a348e78612578493f1610a1e9c756b1f75e82405f0f4"
+    },
+    {
+      "block_id": "S1#p0006-b006",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 20,
+      "line_end": 25,
+      "text": "Sequential\nOperations\nO(1)\nO(n)\nO(1)\nO(1)",
+      "text_sha256": "f24ed96d4526561a4e83b3d943af879f8874109f1163879d8b8c66b8fce4df08"
+    },
+    {
+      "block_id": "S1#p0006-b007",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 27,
+      "line_end": 31,
+      "text": "Maximum Path Length\nO(1)\nO(n)\nO(logk (n))\nO(n/r)",
+      "text_sha256": "b07201beaf8f9d2d51926bd61fe5bc0ac22fe0973a6588b338bbd79bf1d2c2c1"
+    },
+    {
+      "block_id": "S1#p0006-b008",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 33,
+      "line_end": 33,
+      "text": "Positional Encoding",
+      "text_sha256": "428ace734291df8c05e94af3d8d5c215701a0186cfb2e310b90a1edda6981349"
+    },
+    {
+      "block_id": "S1#p0006-b009",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 35,
+      "line_end": 49,
+      "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information about the relative or absolute position of the\ntokens in the sequence. To this end, we add \"positional encodings\" to the input embeddings at the\nbottoms of the encoder and decoder stacks. The positional encodings have the same dimension dmodel\nas the embeddings, so that the two can be summed. There are many choices of positional encodings,\nlearned and fixed [9].\nIn this work, we use sine and cosine functions of different frequencies:\nP E(pos,2i) = sin(pos/100002i/dmodel )\nP E(pos,2i+1) = cos(pos/100002i/dmodel )\nwhere pos is the position and i is the dimension. That is, each dimension of the positional encoding\ncorresponds to a sinusoid. The wavelengths form a geometric progression from 2π to 10000 · 2π. We\nchose this function because we hypothesized it would allow the model to easily learn to attend by\nrelative positions, since for any fixed offset k, P Epos+k can be represented as a linear function of\nP Epos .\nWe also experimented with using learned positional embeddings [9] instead, and found that the two",
+      "text_sha256": "33763fbc00b18887bbc5de44868ec22074c98880250d9de998b8ec3062d2881f"
+    },
+    {
+      "block_id": "S1#p0006-b010",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 50,
+      "line_end": 52,
+      "text": "versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version\nbecause it may allow the model to extrapolate to sequence lengths longer than the ones encountered\nduring training.",
+      "text_sha256": "dd3af15b181603f4a46d51a493728e83e2a1f81b9237c49c2e36e3e40562576d"
+    },
+    {
+      "block_id": "S1#p0006-b011",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 54,
+      "line_end": 54,
+      "text": "4",
+      "text_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+    },
+    {
+      "block_id": "S1#p0006-b012",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 56,
+      "line_end": 56,
+      "text": "Why Self-Attention",
+      "text_sha256": "f8f0038c7eebc6e281c48f609c18b2dc2316ce17a1f916ef5f620924d933951f"
+    },
+    {
+      "block_id": "S1#p0006-b013",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 58,
+      "line_end": 69,
+      "text": "In this section we compare various aspects of self-attention layers to the recurrent and convolutional layers commonly used for mapping one variable-length sequence of symbol representations\n(x1 , ..., xn ) to another sequence of equal length (z1 , ..., zn ), with xi , zi ∈ Rd , such as a hidden\nlayer in a typical sequence transduction encoder or decoder. Motivating our use of self-attention we\nconsider three desiderata.\nOne is the total computational complexity per layer. Another is the amount of computation that can\nbe parallelized, as measured by the minimum number of sequential operations required.\nThe third is the path length between long-range dependencies in the network. Learning long-range\ndependencies is a key challenge in many sequence transduction tasks. One key factor affecting the\nability to learn such dependencies is the length of the paths forward and backward signals have to\ntraverse in the network. The shorter these paths between any combination of positions in the input\nand output sequences, the easier it is to learn long-range dependencies [12]. Hence we also compare\nthe maximum path length between any two input and output positions in networks composed of the",
+      "text_sha256": "103fc0a96dc071ef43a4c0bfb56d7dc471decb40362ef424eb1fdeebc3ca967d"
+    },
+    {
+      "block_id": "S1#p0006-b014",
+      "source_id": "S1",
+      "pdf_page": 6,
+      "text_segment": 6,
+      "line_start": 70,
+      "line_end": 74,
+      "text": "different layer types.\nAs noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially\nexecuted operations, whereas a recurrent layer requires O(n) sequential operations. In terms of\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence\n6",
+      "text_sha256": "89953422db0c2d23594f88192f537864dc10ec964f490efb1868ebc254185d9f"
+    },
+    {
+      "block_id": "S1#p0007-b001",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 1,
+      "line_end": 12,
+      "text": "length n is smaller than the representation dimensionality d, which is most often the case with\nsentence representations used by state-of-the-art models in machine translations, such as word-piece\n[38] and byte-pair [31] representations. To improve computational performance for tasks involving\nvery long sequences, self-attention could be restricted to considering only a neighborhood of size r in\nthe input sequence centered around the respective output position. This would increase the maximum\npath length to O(n/r). We plan to investigate this approach further in future work.\nA single convolutional layer with kernel width k < n does not connect all pairs of input and output\npositions. Doing so requires a stack of O(n/k) convolutional layers in the case of contiguous kernels,\nor O(logk (n)) in the case of dilated convolutions [18], increasing the length of the longest paths\nbetween any two positions in the network. Convolutional layers are generally more expensive than\nrecurrent layers, by a factor of k. Separable convolutions [6], however, decrease the complexity\nconsiderably, to O(k · n · d + n · d2 ). Even with k = n, however, the complexity of a separable",
+      "text_sha256": "66896278ee1a47a888d983b2ad1d13618cdb2e58b354cfacc0ae16676a7f0a10"
+    },
+    {
+      "block_id": "S1#p0007-b002",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 13,
+      "line_end": 18,
+      "text": "convolution is equal to the combination of a self-attention layer and a point-wise feed-forward layer,\nthe approach we take in our model.\nAs side benefit, self-attention could yield more interpretable models. We inspect attention distributions\nfrom our models and present and discuss examples in the appendix. Not only do individual attention\nheads clearly learn to perform different tasks, many appear to exhibit behavior related to the syntactic\nand semantic structure of the sentences.",
+      "text_sha256": "901a6a89312aeeb0c3a0e801b32d87fe649c9b351994d1ffc3bb209f16faf241"
+    },
+    {
+      "block_id": "S1#p0007-b003",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 20,
+      "line_end": 20,
+      "text": "5",
+      "text_sha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "block_id": "S1#p0007-b004",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 22,
+      "line_end": 22,
+      "text": "Training",
+      "text_sha256": "36a798e3f39239ccdec697ee348d2ce0a7b8d2d9087940496e2ca5d0853399f2"
+    },
+    {
+      "block_id": "S1#p0007-b005",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 24,
+      "line_end": 25,
+      "text": "This section describes the training regime for our models.\n5.1",
+      "text_sha256": "ec486acba320fc29929b57a8041ebef4c3cf1ccd6e42fcfa85855f6549d5b018"
+    },
+    {
+      "block_id": "S1#p0007-b006",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 27,
+      "line_end": 27,
+      "text": "Training Data and Batching",
+      "text_sha256": "34b4958665e245a6167fcc1ba606c1ee81907ad8cde59f1965a3a8eb2a92e9fd"
+    },
+    {
+      "block_id": "S1#p0007-b007",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 29,
+      "line_end": 35,
+      "text": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million\nsentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared sourcetarget vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT\n2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piece\nvocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each training\nbatch contained a set of sentence pairs containing approximately 25000 source tokens and 25000\ntarget tokens.\n5.2",
+      "text_sha256": "f5e83354030e12885f2b9da6ae2f24c6a71b6f0b2227f3846311c3e935ee0c3e"
+    },
+    {
+      "block_id": "S1#p0007-b008",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 37,
+      "line_end": 37,
+      "text": "Hardware and Schedule",
+      "text_sha256": "5f935617d3ccacd4ad95201c1e6dd9de8b5e1bb21dc44cc07b892dacc61f44e4"
+    },
+    {
+      "block_id": "S1#p0007-b009",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 39,
+      "line_end": 44,
+      "text": "We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models using\nthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. We\ntrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on the\nbottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps\n(3.5 days).\n5.3",
+      "text_sha256": "7f34cee654dc5408cdb011ddae795184f73c5e0109858e1c81dba4c89f89ca63"
+    },
+    {
+      "block_id": "S1#p0007-b010",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 46,
+      "line_end": 46,
+      "text": "Optimizer",
+      "text_sha256": "2ee6172f87895409b49718cbd5a63364e6f5f9b309cb54c4a2716625882b983c"
+    },
+    {
+      "block_id": "S1#p0007-b011",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 48,
+      "line_end": 53,
+      "text": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9 . We varied the learning\nrate over the course of training, according to the formula:\n−0.5\nlrate = d−0.5\n, step_num · warmup_steps−1.5 )\nmodel · min(step_num",
+      "text_sha256": "c97e2bc08203dab39dc05bbfd8c8fdce5eafec35c9e98c6da8f6cbf468af24bd"
+    },
+    {
+      "block_id": "S1#p0007-b012",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 55,
+      "line_end": 55,
+      "text": "(3)",
+      "text_sha256": "46f789d1efeefad080846917a6a4a761d0e1804bb0a4f27fa4634a887ec26265"
+    },
+    {
+      "block_id": "S1#p0007-b013",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 57,
+      "line_end": 60,
+      "text": "This corresponds to increasing the learning rate linearly for the first warmup_steps training steps,\nand decreasing it thereafter proportionally to the inverse square root of the step number. We used\nwarmup_steps = 4000.\n5.4",
+      "text_sha256": "da49836b643a51fa0ec2964bfb1615234211ecbcc71b579fadfd4a709bb522e1"
+    },
+    {
+      "block_id": "S1#p0007-b014",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 62,
+      "line_end": 62,
+      "text": "Regularization",
+      "text_sha256": "bbec38dc9ae446cba497af2e2811522f284470835a7e655926860b35241d9e01"
+    },
+    {
+      "block_id": "S1#p0007-b015",
+      "source_id": "S1",
+      "pdf_page": 7,
+      "text_segment": 7,
+      "line_start": 64,
+      "line_end": 65,
+      "text": "We employ three types of regularization during training:\n7",
+      "text_sha256": "05177db81d66a761c991cf74a303d21602da1ae88819779af7687bff223cc08b"
+    },
+    {
+      "block_id": "S1#p0008-b001",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 1,
+      "line_end": 13,
+      "text": "Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the\nEnglish-to-German and English-to-French newstest2014 tests at a fraction of the training cost.\nModel\nByteNet [18]\nDeep-Att + PosUnk [39]\nGNMT + RL [38]\nConvS2S [9]\nMoE [32]\nDeep-Att + PosUnk Ensemble [39]\nGNMT + RL Ensemble [38]\nConvS2S Ensemble [9]\nTransformer (base model)\nTransformer (big)",
+      "text_sha256": "620efab912b1cab28ebef33d5e2cb3312f3e871d27977a2543db1e7b71a5a27b"
+    },
+    {
+      "block_id": "S1#p0008-b002",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 15,
+      "line_end": 24,
+      "text": "BLEU\nEN-DE\n23.75\n24.6\n25.16\n26.03\n26.30\n26.36\n27.3\n28.4",
+      "text_sha256": "2aa4e2d33a320ebdab6be0180a665ed4fdbf8409f2446ce0c9e19d582f2b6210"
+    },
+    {
+      "block_id": "S1#p0008-b003",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 26,
+      "line_end": 35,
+      "text": "EN-FR\n39.2\n39.92\n40.46\n40.56\n40.4\n41.16\n41.29\n38.1\n41.8",
+      "text_sha256": "996f8f1a77673f4ebd71fd8448d6c04d44a39cda6f5d3a8f56a2f893953952a5"
+    },
+    {
+      "block_id": "S1#p0008-b004",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 37,
+      "line_end": 38,
+      "text": "Training Cost (FLOPs)\nEN-DE",
+      "text_sha256": "1e8899b74534a181f12960d8bec1adae7f641fb808e09bd0a3e5bb579111abfe"
+    },
+    {
+      "block_id": "S1#p0008-b005",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 40,
+      "line_end": 40,
+      "text": "EN-FR",
+      "text_sha256": "d5aaf7a7d1d923d2f35e5f0e76601e403f9a4180a9eb12fbee9acd1d9059f26e"
+    },
+    {
+      "block_id": "S1#p0008-b006",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 42,
+      "line_end": 57,
+      "text": "1.0 · 1020\n1.4 · 1020\n1.5 · 1020\n1.2 · 1020\n8.0 · 1020\n20\n1.8 · 10\n1.1 · 1021\n19\n7.7 · 10\n1.2 · 1021\n3.3 · 1018\n2.3 · 1019\n2.3 · 1019\n9.6 · 1018\n2.0 · 1019",
+      "text_sha256": "764b00f97f3a25fac174959383d639833b6d262d5001cdb51021486a8cd3efd1"
+    },
+    {
+      "block_id": "S1#p0008-b007",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 59,
+      "line_end": 64,
+      "text": "Residual Dropout We apply dropout [33] to the output of each sub-layer, before it is added to the\nsub-layer input and normalized. In addition, we apply dropout to the sums of the embeddings and the\npositional encodings in both the encoder and decoder stacks. For the base model, we use a rate of\nPdrop = 0.1.\nLabel Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36]. This\nhurts perplexity, as the model learns to be more unsure, but improves accuracy and BLEU score.",
+      "text_sha256": "9bb0b3c97d2184eab987cc4539bf45504678899dca02922fa285927670a4b6fc"
+    },
+    {
+      "block_id": "S1#p0008-b008",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 66,
+      "line_end": 66,
+      "text": "6",
+      "text_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
+    },
+    {
+      "block_id": "S1#p0008-b009",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 68,
+      "line_end": 68,
+      "text": "Results",
+      "text_sha256": "219c4a6c86a716e99d5dc9611b61e584deb11b57e972d87d4b773387ebc3cadd"
+    },
+    {
+      "block_id": "S1#p0008-b010",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 70,
+      "line_end": 70,
+      "text": "6.1",
+      "text_sha256": "5798758bbc833df09bceba3fb38dfa95dbe82d1a51b94ea300392654fc2b2665"
+    },
+    {
+      "block_id": "S1#p0008-b011",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 72,
+      "line_end": 72,
+      "text": "Machine Translation",
+      "text_sha256": "5c4c666ecfa39592a31fee3d938e21c8165d9e462094345716960ec2370ec0bc"
+    },
+    {
+      "block_id": "S1#p0008-b012",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 74,
+      "line_end": 86,
+      "text": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4. The configuration of this model is\nlisted in the bottom line of Table 3. Training took 3.5 days on 8 P100 GPUs. Even our base model\nsurpasses all previously published models and ensembles, at a fraction of the training cost of any of\nthe competitive models.\nOn the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0,\noutperforming all of the previously published single models, at less than 1/4 the training cost of the\nprevious state-of-the-art model. The Transformer (big) model trained for English-to-French used\ndropout rate Pdrop = 0.1, instead of 0.3.\nFor the base models, we used a single model obtained by averaging the last 5 checkpoints, which\nwere written at 10-minute intervals. For the big models, we averaged the last 20 checkpoints. We\nused beam search with a beam size of 4 and length penalty α = 0.6 [38]. These hyperparameters",
+      "text_sha256": "b325c6cb1efcc3ff60460d4c24422d91505e59905ee06121abecbc61cf6a6f03"
+    },
+    {
+      "block_id": "S1#p0008-b013",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 87,
+      "line_end": 93,
+      "text": "were chosen after experimentation on the development set. We set the maximum output length during\ninference to input length + 50, but terminate early when possible [38].\nTable 2 summarizes our results and compares our translation quality and training costs to other model\narchitectures from the literature. We estimate the number of floating point operations used to train a\nmodel by multiplying the training time, the number of GPUs used, and an estimate of the sustained\nsingle-precision floating-point capacity of each GPU 5 .\n6.2",
+      "text_sha256": "12e2f83c370e0e466b670e57fb5177286615aa8f2907ba45184c8484c4b5d0d3"
+    },
+    {
+      "block_id": "S1#p0008-b014",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 95,
+      "line_end": 95,
+      "text": "Model Variations",
+      "text_sha256": "2ae8de3a890de11c996846f6b25a8c85cc769bdd0a36ad9f7ccf194ed592973a"
+    },
+    {
+      "block_id": "S1#p0008-b015",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 97,
+      "line_end": 99,
+      "text": "To evaluate the importance of different components of the Transformer, we varied our base model\nin different ways, measuring the change in performance on English-to-German translation on the\n5",
+      "text_sha256": "562584a0d9c1be74571c95c3fa851e3acb9dfdcd54eb7ee7a90595ba364fcef5"
+    },
+    {
+      "block_id": "S1#p0008-b016",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 101,
+      "line_end": 101,
+      "text": "We used values of 2.8, 3.7, 6.0 and 9.5 TFLOPS for K80, K40, M40 and P100, respectively.",
+      "text_sha256": "900562d227d3e214c6166a701940f3793e9cdea3fe4303037a8a9917755f51ab"
+    },
+    {
+      "block_id": "S1#p0008-b017",
+      "source_id": "S1",
+      "pdf_page": 8,
+      "text_segment": 8,
+      "line_start": 103,
+      "line_end": 103,
+      "text": "8",
+      "text_sha256": "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3"
+    },
+    {
+      "block_id": "S1#p0009-b001",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 1,
+      "line_end": 4,
+      "text": "Table 3: Variations on the Transformer architecture. Unlisted values are identical to those of the base\nmodel. All metrics are on the English-to-German translation development set, newstest2013. Listed\nperplexities are per-wordpiece, according to our byte-pair encoding, and should not be compared to\nper-word perplexities.",
+      "text_sha256": "35c9ba90cfa952f6fc7b70cfb392a8af6de9ec6e65acd411f287c5e575e1e45d"
+    },
+    {
+      "block_id": "S1#p0009-b002",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 6,
+      "line_end": 6,
+      "text": "base",
+      "text_sha256": "cae662172fd450bb0cd710a769079c05bfc5d8e35efa6576edc7d0377afdd4a2"
+    },
+    {
+      "block_id": "S1#p0009-b003",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 8,
+      "line_end": 8,
+      "text": "N",
+      "text_sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b"
+    },
+    {
+      "block_id": "S1#p0009-b004",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 10,
+      "line_end": 10,
+      "text": "dmodel",
+      "text_sha256": "0ffea645a9fea1238383ac780c7c2ad3a012691f94b628c592cf04dee3ac5d24"
+    },
+    {
+      "block_id": "S1#p0009-b005",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 12,
+      "line_end": 12,
+      "text": "dff",
+      "text_sha256": "58658b143cd65f41c8de05dbc1fa8d5f69ce3eaa0b199e196066782f931e7f6a"
+    },
+    {
+      "block_id": "S1#p0009-b006",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 14,
+      "line_end": 14,
+      "text": "h",
+      "text_sha256": "aaa9402664f1a41f40ebbc52c9993eb66aeb366602958fdfaa283b71e64db123"
+    },
+    {
+      "block_id": "S1#p0009-b007",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 16,
+      "line_end": 16,
+      "text": "dk",
+      "text_sha256": "867b4bf4357a7c0e415ffd537f61ea8785dd47113104000b534a130c98a42ce8"
+    },
+    {
+      "block_id": "S1#p0009-b008",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 18,
+      "line_end": 18,
+      "text": "dv",
+      "text_sha256": "53423cb9661c9419ada22856c7053555a2ce4e11be200125f7a8487e480f4aa5"
+    },
+    {
+      "block_id": "S1#p0009-b009",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 20,
+      "line_end": 20,
+      "text": "Pdrop",
+      "text_sha256": "bec238277306c17b72760021277cbbd3a377fb8f31a2c624befa071c8d08e161"
+    },
+    {
+      "block_id": "S1#p0009-b010",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 22,
+      "line_end": 22,
+      "text": "ϵls",
+      "text_sha256": "ae3f8ca4711e689f2566d23dc7a39877631829ee5107409838a75aeafe40c8ec"
+    },
+    {
+      "block_id": "S1#p0009-b011",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 24,
+      "line_end": 24,
+      "text": "6",
+      "text_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
+    },
+    {
+      "block_id": "S1#p0009-b012",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 26,
+      "line_end": 26,
+      "text": "512",
+      "text_sha256": "94f8607915dff25f013e45fc0642fb9830b0fb25ab0ab46d477eaf1061def379"
+    },
+    {
+      "block_id": "S1#p0009-b013",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 28,
+      "line_end": 28,
+      "text": "2048",
+      "text_sha256": "bfa0ec8bdf2946547879d50a68687ea32e2fa628db187357415858b633d194d9"
+    },
+    {
+      "block_id": "S1#p0009-b014",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 30,
+      "line_end": 34,
+      "text": "8\n1\n4\n16\n32",
+      "text_sha256": "9f91178c5b377e958f9b0d6060773c97643b52175d453a91d1b5c5d2be48068c"
+    },
+    {
+      "block_id": "S1#p0009-b015",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 36,
+      "line_end": 42,
+      "text": "64\n512\n128\n32\n16\n16\n32",
+      "text_sha256": "c25c2621369ed087b879c02249040274eb1bd692341255487b0bbba1b5ca5088"
+    },
+    {
+      "block_id": "S1#p0009-b016",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 44,
+      "line_end": 48,
+      "text": "64\n512\n128\n32\n16",
+      "text_sha256": "e0c1d744cf510745d0076cda2ae6c0106b2bf7914505bf366bc6402edd70bbb5"
+    },
+    {
+      "block_id": "S1#p0009-b017",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 50,
+      "line_end": 50,
+      "text": "0.1",
+      "text_sha256": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    {
+      "block_id": "S1#p0009-b018",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 52,
+      "line_end": 52,
+      "text": "0.1",
+      "text_sha256": "14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    {
+      "block_id": "S1#p0009-b019",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 54,
+      "line_end": 55,
+      "text": "32\n128",
+      "text_sha256": "ef1386ae48d637197bd216e86a0e32b6e1d7294cbf2c9a648564afe0c3710a16"
+    },
+    {
+      "block_id": "S1#p0009-b020",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 57,
+      "line_end": 58,
+      "text": "32\n128",
+      "text_sha256": "ef1386ae48d637197bd216e86a0e32b6e1d7294cbf2c9a648564afe0c3710a16"
+    },
+    {
+      "block_id": "S1#p0009-b021",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 60,
+      "line_end": 60,
+      "text": "(A)",
+      "text_sha256": "2e5b320c4307603615d67098d9e1459ea7b6705b7d553049197d1f1e3a750840"
+    },
+    {
+      "block_id": "S1#p0009-b022",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 62,
+      "line_end": 62,
+      "text": "(B)",
+      "text_sha256": "79398e2d8cadfc05f0152f92591166a1f81ebeeb0156179ef1a0f6c55ebc9af9"
+    },
+    {
+      "block_id": "S1#p0009-b023",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 64,
+      "line_end": 66,
+      "text": "train\nsteps\n100K",
+      "text_sha256": "54ffc34d31c4c28d370eedf5839f5f8a8c315d003d6d6931a5ad81c7ab257852"
+    },
+    {
+      "block_id": "S1#p0009-b024",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 68,
+      "line_end": 71,
+      "text": "2\n4\n8\n(C)",
+      "text_sha256": "43d7fa6e2815b875d3e723fce458906dcfabbf7d28be707fad5cde20aeb08703"
+    },
+    {
+      "block_id": "S1#p0009-b025",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 73,
+      "line_end": 76,
+      "text": "256\n1024\n1024\n4096",
+      "text_sha256": "052b988a46f956a30b0bec6afa7bc887e6feec8904dce0c4f2b6df78b1d5eae9"
+    },
+    {
+      "block_id": "S1#p0009-b026",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 78,
+      "line_end": 79,
+      "text": "0.0\n0.2",
+      "text_sha256": "1cf6c03a36dda14cc272a8c7d1dc352f4f65ba324626188e52e3f1aa25d314b4"
+    },
+    {
+      "block_id": "S1#p0009-b027",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 81,
+      "line_end": 83,
+      "text": "(D)\n(E)\nbig",
+      "text_sha256": "b88a2bbedd918a7ad0f11adb39cdd78666a3658492573ca3908af3c943517d9f"
+    },
+    {
+      "block_id": "S1#p0009-b028",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 85,
+      "line_end": 85,
+      "text": "6",
+      "text_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
+    },
+    {
+      "block_id": "S1#p0009-b029",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 87,
+      "line_end": 91,
+      "text": "0.0\n0.2\npositional embedding instead of sinusoids\n1024 4096 16\n0.3",
+      "text_sha256": "cd462f6db3c692bdfc7aa7f08d7bc81c7b79d41e772b8ae09f72ff4b9f458110"
+    },
+    {
+      "block_id": "S1#p0009-b030",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 93,
+      "line_end": 93,
+      "text": "300K",
+      "text_sha256": "04a5c1741dbc1b1c000df8d4ff90df16a10105396643db53c48a3aacc3a605b6"
+    },
+    {
+      "block_id": "S1#p0009-b031",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 95,
+      "line_end": 116,
+      "text": "PPL\n(dev)\n4.92\n5.29\n5.00\n4.91\n5.01\n5.16\n5.01\n6.11\n5.19\n4.88\n5.75\n4.66\n5.12\n4.75\n5.77\n4.95\n4.67\n5.47\n4.92\n4.33",
+      "text_sha256": "a05f75965d43eb080001fedd8bd55d7962009e40fe2b6e622e968074673748b5"
+    },
+    {
+      "block_id": "S1#p0009-b032",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 118,
+      "line_end": 139,
+      "text": "BLEU\n(dev)\n25.8\n24.9\n25.5\n25.8\n25.4\n25.1\n25.4\n23.7\n25.3\n25.5\n24.5\n26.0\n25.4\n26.2\n24.6\n25.5\n25.3\n25.7\n25.7\n26.4",
+      "text_sha256": "3e501215a56bc68b9367000dad2efed6d13abb3b7eaf586c6506446fd77e269e"
+    },
+    {
+      "block_id": "S1#p0009-b033",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 141,
+      "line_end": 143,
+      "text": "params\n×106\n65",
+      "text_sha256": "6409f16b1188b5e3bdf981988476c4e11882f9a30440c4cd7f82e8109cfd94ec"
+    },
+    {
+      "block_id": "S1#p0009-b034",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 145,
+      "line_end": 153,
+      "text": "58\n60\n36\n50\n80\n28\n168\n53\n90",
+      "text_sha256": "230131400c6baba6f18df206d8d0e2df64598d16adc632d7dc8d44bb87a65b88"
+    },
+    {
+      "block_id": "S1#p0009-b035",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 155,
+      "line_end": 155,
+      "text": "213",
+      "text_sha256": "d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db"
+    },
+    {
+      "block_id": "S1#p0009-b036",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 157,
+      "line_end": 168,
+      "text": "development set, newstest2013. We used beam search as described in the previous section, but no\ncheckpoint averaging. We present these results in Table 3.\nIn Table 3 rows (A), we vary the number of attention heads and the attention key and value dimensions,\nkeeping the amount of computation constant, as described in Section 3.2.2. While single-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.\nIn Table 3 rows (B), we observe that reducing the attention key size dk hurts model quality. This\nsuggests that determining compatibility is not easy and that a more sophisticated compatibility\nfunction than dot product may be beneficial. We further observe in rows (C) and (D) that, as expected,\nbigger models are better, and dropout is very helpful in avoiding over-fitting. In row (E) we replace our\nsinusoidal positional encoding with learned positional embeddings [9], and observe nearly identical\nresults to the base model.\n6.3",
+      "text_sha256": "5da370dbaee10df628a2eeb053274f8faa3b8f58253bca9e374dd725a4eea236"
+    },
+    {
+      "block_id": "S1#p0009-b037",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 170,
+      "line_end": 170,
+      "text": "English Constituency Parsing",
+      "text_sha256": "d1ecdb7fc5ead227e72d383ab58a85fbe6f492acfcfc6d7ffa934c5da761f238"
+    },
+    {
+      "block_id": "S1#p0009-b038",
+      "source_id": "S1",
+      "pdf_page": 9,
+      "text_segment": 9,
+      "line_start": 172,
+      "line_end": 184,
+      "text": "To evaluate if the Transformer can generalize to other tasks we performed experiments on English\nconstituency parsing. This task presents specific challenges: the output is subject to strong structural\nconstraints and is significantly longer than the input. Furthermore, RNN sequence-to-sequence\nmodels have not been able to attain state-of-the-art results in small-data regimes [37].\nWe trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the\nPenn Treebank [25], about 40K training sentences. We also trained it in a semi-supervised setting,\nusing the larger high-confidence and BerkleyParser corpora from with approximately 17M sentences\n[37]. We used a vocabulary of 16K tokens for the WSJ only setting and a vocabulary of 32K tokens\nfor the semi-supervised setting.\nWe performed only a small number of experiments to select the dropout, both attention and residual\n(section 5.4), learning rates and beam size on the Section 22 development set, all other parameters\nremained unchanged from the English-to-German base translation model. During inference, we\n9",
+      "text_sha256": "ad1dc93392e955d6c374f2b5f9311ea073d4179abdee289be7c798abbd46f6b3"
+    },
+    {
+      "block_id": "S1#p0010-b001",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 1,
+      "line_end": 40,
+      "text": "Table 4: The Transformer generalizes well to English constituency parsing (Results are on Section 23\nof WSJ)\nParser\nTraining\nWSJ 23 F1\nVinyals & Kaiser el al. (2014) [37] WSJ only, discriminative\n88.3\nPetrov et al. (2006) [29]\nWSJ only, discriminative\n90.4\nZhu et al. (2013) [40]\nWSJ only, discriminative\n90.4\nWSJ only, discriminative\n91.7\nDyer et al. (2016) [8]\nTransformer (4 layers)\nWSJ only, discriminative\n91.3\nZhu et al. (2013) [40]\nsemi-supervised\n91.3\nHuang & Harper (2009) [14]\nsemi-supervised\n91.3\nMcClosky et al. (2006) [26]\nsemi-supervised\n92.1\nVinyals & Kaiser el al. (2014) [37]\nsemi-supervised\n92.1\nTransformer (4 layers)\nsemi-supervised\n92.7\nLuong et al. (2015) [23]\nmulti-task\n93.0\nDyer et al. (2016) [8]\ngenerative\n93.3",
+      "text_sha256": "978af51132c3684e83484003e1ec4febb97d7495e23b3040bea54d571e487f05"
+    },
+    {
+      "block_id": "S1#p0010-b002",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 42,
+      "line_end": 46,
+      "text": "increased the maximum output length to input length + 300. We used a beam size of 21 and α = 0.3\nfor both WSJ only and the semi-supervised setting.\nOur results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well, yielding better results than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8].\nIn contrast to RNN sequence-to-sequence models [37], the Transformer outperforms the BerkeleyParser [29] even when training only on the WSJ training set of 40K sentences.",
+      "text_sha256": "740cf5dfe44b35ce83e0bf4683a11308a1b19a6e76c4682e2cdc89963dab7033"
+    },
+    {
+      "block_id": "S1#p0010-b003",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 48,
+      "line_end": 48,
+      "text": "7",
+      "text_sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+    },
+    {
+      "block_id": "S1#p0010-b004",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 50,
+      "line_end": 50,
+      "text": "Conclusion",
+      "text_sha256": "89db2ad881f29c18b305a20c8ed7bdffdfde49d633c27a83bd204bf9cfedaba3"
+    },
+    {
+      "block_id": "S1#p0010-b005",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 52,
+      "line_end": 65,
+      "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on\nattention, replacing the recurrent layers most commonly used in encoder-decoder architectures with\nmulti-headed self-attention.\nFor translation tasks, the Transformer can be trained significantly faster than architectures based\non recurrent or convolutional layers. On both WMT 2014 English-to-German and WMT 2014\nEnglish-to-French translation tasks, we achieve a new state of the art. In the former task our best\nmodel outperforms even all previously reported ensembles.\nWe are excited about the future of attention-based models and plan to apply them to other tasks. We\nplan to extend the Transformer to problems involving input and output modalities other than text and\nto investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs\nsuch as images, audio and video. Making generation less sequential is another research goals of ours.\nThe code we used to train and evaluate our models is available at https://github.com/\ntensorflow/tensor2tensor.\nAcknowledgements We are grateful to Nal Kalchbrenner and Stephan Gouws for their fruitful",
+      "text_sha256": "df6dc3da816b378ceb53c205e74ea8ec1b72cc0f6c05e7388ff72a6625a6223a"
+    },
+    {
+      "block_id": "S1#p0010-b006",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 66,
+      "line_end": 66,
+      "text": "comments, corrections and inspiration.",
+      "text_sha256": "b1721cb5f65b97551f2f3593bf9abaa7214c7e8c83a4dd684a9ba4d09c8ea25f"
+    },
+    {
+      "block_id": "S1#p0010-b007",
+      "source_id": "S1",
+      "pdf_page": 10,
+      "text_segment": 10,
+      "line_start": 68,
+      "line_end": 77,
+      "text": "References\n[1] Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint\narXiv:1607.06450, 2016.\n[2] Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translation by jointly\nlearning to align and translate. CoRR, abs/1409.0473, 2014.\n[3] Denny Britz, Anna Goldie, Minh-Thang Luong, and Quoc V. Le. Massive exploration of neural\nmachine translation architectures. CoRR, abs/1703.03906, 2017.\n[4] Jianpeng Cheng, Li Dong, and Mirella Lapata. Long short-term memory-networks for machine\nreading. arXiv preprint arXiv:1601.06733, 2016.\n10",
+      "text_sha256": "a831680e20be94e6a186d051ef2827734e6d3d368a1854ab2ddc3d0775ebdd49"
+    },
+    {
+      "block_id": "S1#p0011-b001",
+      "source_id": "S1",
+      "pdf_page": 11,
+      "text_segment": 11,
+      "line_start": 1,
+      "line_end": 12,
+      "text": "[5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fethi Bougares, Holger Schwenk,\nand Yoshua Bengio. Learning phrase representations using rnn encoder-decoder for statistical\nmachine translation. CoRR, abs/1406.1078, 2014.\n[6] Francois Chollet. Xception: Deep learning with depthwise separable convolutions. arXiv\npreprint arXiv:1610.02357, 2016.\n[7] Junyoung Chung, Çaglar Gülçehre, Kyunghyun Cho, and Yoshua Bengio. Empirical evaluation\nof gated recurrent neural networks on sequence modeling. CoRR, abs/1412.3555, 2014.\n[8] Chris Dyer, Adhiguna Kuncoro, Miguel Ballesteros, and Noah A. Smith. Recurrent neural\nnetwork grammars. In Proc. of NAACL, 2016.\n[9] Jonas Gehring, Michael Auli, David Grangier, Denis Yarats, and Yann N. Dauphin. Convolutional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017.\n[10] Alex Graves. Generating sequences with recurrent neural networks.\narXiv:1308.0850, 2013.",
+      "text_sha256": "045a40b873b946a82abc1191c1f9690a15f49e1b1048c9f23ef36cd0bb471f39"
+    },
+    {
+      "block_id": "S1#p0011-b002",
+      "source_id": "S1",
+      "pdf_page": 11,
+      "text_segment": 11,
+      "line_start": 14,
+      "line_end": 14,
+      "text": "arXiv preprint",
+      "text_sha256": "d8c1c5a4c7da832c74b0f77d5453d20c81dd2fd90295259169715fc90d2f1f96"
+    },
+    {
+      "block_id": "S1#p0011-b003",
+      "source_id": "S1",
+      "pdf_page": 11,
+      "text_segment": 11,
+      "line_start": 16,
+      "line_end": 30,
+      "text": "[11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern\nRecognition, pages 770–778, 2016.\n[12] Sepp Hochreiter, Yoshua Bengio, Paolo Frasconi, and Jürgen Schmidhuber. Gradient flow in\nrecurrent nets: the difficulty of learning long-term dependencies, 2001.\n[13] Sepp Hochreiter and Jürgen Schmidhuber. Long short-term memory. Neural computation,\n9(8):1735–1780, 1997.\n[14] Zhongqiang Huang and Mary Harper. Self-training PCFG grammars with latent annotations\nacross languages. In Proceedings of the 2009 Conference on Empirical Methods in Natural\nLanguage Processing, pages 832–841. ACL, August 2009.\n[15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu. Exploring\nthe limits of language modeling. arXiv preprint arXiv:1602.02410, 2016.\n[16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural\nInformation Processing Systems, (NIPS), 2016.\n[17] Łukasz Kaiser and Ilya Sutskever. Neural GPUs learn algorithms. In International Conference\non Learning Representations (ICLR), 2016.",
+      "text_sha256": "98ccae3c801f52124e2c364ec250c9c349b74ee1ad001a24d154b52642c1af2c"
+    },
+    {
+      "block_id": "S1#p0011-b004",
+      "source_id": "S1",
+      "pdf_page": 11,
+      "text_segment": 11,
+      "line_start": 31,
+      "line_end": 44,
+      "text": "[18] Nal Kalchbrenner, Lasse Espeholt, Karen Simonyan, Aaron van den Oord, Alex Graves, and Koray Kavukcuoglu. Neural machine translation in linear time. arXiv preprint arXiv:1610.10099v2,\n2017.\n[19] Yoon Kim, Carl Denton, Luong Hoang, and Alexander M. Rush. Structured attention networks.\nIn International Conference on Learning Representations, 2017.\n[20] Diederik Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In ICLR, 2015.\n[21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks. arXiv preprint\narXiv:1703.10722, 2017.\n[22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen\nZhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arXiv preprint\narXiv:1703.03130, 2017.\n[23] Minh-Thang Luong, Quoc V. Le, Ilya Sutskever, Oriol Vinyals, and Lukasz Kaiser. Multi-task\nsequence to sequence learning. arXiv preprint arXiv:1511.06114, 2015.\n[24] Minh-Thang Luong, Hieu Pham, and Christopher D Manning. Effective approaches to attentionbased neural machine translation. arXiv preprint arXiv:1508.04025, 2015.\n11",
+      "text_sha256": "cd0bea5311d69f96afb4f43c9b891a9886f7131c1a8b9d14a4c34a183eafd6b5"
+    },
+    {
+      "block_id": "S1#p0012-b001",
+      "source_id": "S1",
+      "pdf_page": 12,
+      "text_segment": 12,
+      "line_start": 1,
+      "line_end": 15,
+      "text": "[25] Mitchell P Marcus, Mary Ann Marcinkiewicz, and Beatrice Santorini. Building a large annotated\ncorpus of english: The penn treebank. Computational linguistics, 19(2):313–330, 1993.\n[26] David McClosky, Eugene Charniak, and Mark Johnson. Effective self-training for parsing. In\nProceedings of the Human Language Technology Conference of the NAACL, Main Conference,\npages 152–159. ACL, June 2006.\n[27] Ankur Parikh, Oscar Täckström, Dipanjan Das, and Jakob Uszkoreit. A decomposable attention\nmodel. In Empirical Methods in Natural Language Processing, 2016.\n[28] Romain Paulus, Caiming Xiong, and Richard Socher. A deep reinforced model for abstractive\nsummarization. arXiv preprint arXiv:1705.04304, 2017.\n[29] Slav Petrov, Leon Barrett, Romain Thibaux, and Dan Klein. Learning accurate, compact,\nand interpretable tree annotation. In Proceedings of the 21st International Conference on\nComputational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July\n2006.\n[30] Ofir Press and Lior Wolf. Using the output embedding to improve language models. arXiv\npreprint arXiv:1608.05859, 2016.",
+      "text_sha256": "2c8a88d748788f731f15c76e5b9312334bde97d37dcf7c6e495331fc955a279a"
+    },
+    {
+      "block_id": "S1#p0012-b002",
+      "source_id": "S1",
+      "pdf_page": 12,
+      "text_segment": 12,
+      "line_start": 16,
+      "line_end": 29,
+      "text": "[31] Rico Sennrich, Barry Haddow, and Alexandra Birch. Neural machine translation of rare words\nwith subword units. arXiv preprint arXiv:1508.07909, 2015.\n[32] Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz, Andy Davis, Quoc Le, Geoffrey Hinton,\nand Jeff Dean. Outrageously large neural networks: The sparsely-gated mixture-of-experts\nlayer. arXiv preprint arXiv:1701.06538, 2017.\n[33] Nitish Srivastava, Geoffrey E Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. Dropout: a simple way to prevent neural networks from overfitting. Journal of Machine\nLearning Research, 15(1):1929–1958, 2014.\n[34] Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and Rob Fergus. End-to-end memory\nnetworks. In C. Cortes, N. D. Lawrence, D. D. Lee, M. Sugiyama, and R. Garnett, editors,\nAdvances in Neural Information Processing Systems 28, pages 2440–2448. Curran Associates,\nInc., 2015.\n[35] Ilya Sutskever, Oriol Vinyals, and Quoc VV Le. Sequence to sequence learning with neural\nnetworks. In Advances in Neural Information Processing Systems, pages 3104–3112, 2014.\n[36] Christian Szegedy, Vincent Vanhoucke, Sergey Ioffe, Jonathon Shlens, and Zbigniew Wojna.",
+      "text_sha256": "2446008cf61c73e2ccedb5991ac2adc3116a1c499c3403739eaa3924a87c87e8"
+    },
+    {
+      "block_id": "S1#p0012-b003",
+      "source_id": "S1",
+      "pdf_page": 12,
+      "text_segment": 12,
+      "line_start": 30,
+      "line_end": 42,
+      "text": "Rethinking the inception architecture for computer vision. CoRR, abs/1512.00567, 2015.\n[37] Vinyals & Kaiser, Koo, Petrov, Sutskever, and Hinton. Grammar as a foreign language. In\nAdvances in Neural Information Processing Systems, 2015.\n[38] Yonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V Le, Mohammad Norouzi, Wolfgang\nMacherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. Google’s neural machine\ntranslation system: Bridging the gap between human and machine translation. arXiv preprint\narXiv:1609.08144, 2016.\n[39] Jie Zhou, Ying Cao, Xuguang Wang, Peng Li, and Wei Xu. Deep recurrent models with\nfast-forward connections for neural machine translation. CoRR, abs/1606.04199, 2016.\n[40] Muhua Zhu, Yue Zhang, Wenliang Chen, Min Zhang, and Jingbo Zhu. Fast and accurate\nshift-reduce constituent parsing. In Proceedings of the 51st Annual Meeting of the ACL (Volume\n1: Long Papers), pages 434–443. ACL, August 2013.\n12",
+      "text_sha256": "583856bda9d000040c79da2a748ec1c57c91bd1d90dc5d31ac525f30c160add3"
+    },
+    {
+      "block_id": "S1#p0013-b001",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 1,
+      "line_end": 1,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b002",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 3,
+      "line_end": 3,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b003",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 5,
+      "line_end": 5,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b004",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 7,
+      "line_end": 7,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b005",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 9,
+      "line_end": 9,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b006",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 11,
+      "line_end": 11,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0013-b007",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 13,
+      "line_end": 14,
+      "text": "<pad>\n<pad>",
+      "text_sha256": "4ae9cbe53476a670d836b8929a79e5a1c2a7286ee72bf745674ac37dc6d1c170"
+    },
+    {
+      "block_id": "S1#p0013-b008",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 16,
+      "line_end": 16,
+      "text": "<EOS>",
+      "text_sha256": "d0967b936bd2e29fdf4fae028f43511e253abbcb59b0ea81024fbefaffa0433d"
+    },
+    {
+      "block_id": "S1#p0013-b009",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 18,
+      "line_end": 20,
+      "text": "<pad>\n<pad>\n<pad>",
+      "text_sha256": "79f92f68c56a474ef4f9a121968be4dc1093255960c476185285a705d51b2958"
+    },
+    {
+      "block_id": "S1#p0013-b010",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 22,
+      "line_end": 23,
+      "text": ".\n.",
+      "text_sha256": "c51195032b91cc82c2c2570305af49e1f306855ad70f4469e02a47ca7dc72f2c"
+    },
+    {
+      "block_id": "S1#p0013-b011",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 25,
+      "line_end": 26,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0013-b012",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 28,
+      "line_end": 28,
+      "text": "voting",
+      "text_sha256": "82e31d5020a88903aa9c5a6bff5c078ec3d0eb8946c04e0ba17b816f311eb633"
+    },
+    {
+      "block_id": "S1#p0013-b013",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 30,
+      "line_end": 35,
+      "text": "process\nmore\ndifficult\nprocess\nmore\ndifficult",
+      "text_sha256": "7b0485239b81817ae2b03b1e25d73a5c960180fe8a5504f77a9c89b26e91d1f4"
+    },
+    {
+      "block_id": "S1#p0013-b014",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 37,
+      "line_end": 38,
+      "text": "registration\nor",
+      "text_sha256": "91708346aa705704a6571b91b605fd69a5f8762b6eeb3e48cee99b21150f75b0"
+    },
+    {
+      "block_id": "S1#p0013-b015",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 40,
+      "line_end": 41,
+      "text": "or\nvoting",
+      "text_sha256": "f9a8693d4b55e0e0bbcb5c0c0e6f23aed15d9fd25b715e80924a233aa2da55f2"
+    },
+    {
+      "block_id": "S1#p0013-b016",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 43,
+      "line_end": 43,
+      "text": "registration",
+      "text_sha256": "29c9c30e0604515ced98b3d14fd88751a8f8e4b9bc69d483a67a257c14ab79fb"
+    },
+    {
+      "block_id": "S1#p0013-b017",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 45,
+      "line_end": 48,
+      "text": "making\nthe\nmaking\nthe",
+      "text_sha256": "ab138f1572f3bc3527ae22d462a1350bc17c33c3cfa6ba1991b72968461dcf70"
+    },
+    {
+      "block_id": "S1#p0013-b018",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 50,
+      "line_end": 50,
+      "text": "laws",
+      "text_sha256": "8954b4ce200e1b10594592fbed1a8ba405c3e70d3a3ae2909815f7b5cdaf992c"
+    },
+    {
+      "block_id": "S1#p0013-b019",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 52,
+      "line_end": 53,
+      "text": "since\n2009",
+      "text_sha256": "de5ce1003235a6d940860ca89e68da0ada554e4fd396e54413863ffd2d0eae0a"
+    },
+    {
+      "block_id": "S1#p0013-b020",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 55,
+      "line_end": 55,
+      "text": "new",
+      "text_sha256": "11507a0e2f5e69d5dfa40a62a1bd7b6ee57e6bcd85c67c9b8431b36fff21c437"
+    },
+    {
+      "block_id": "S1#p0013-b021",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 57,
+      "line_end": 59,
+      "text": "laws\nsince\n2009",
+      "text_sha256": "ed8d8bb6caa15041419046fe09a9189644bb9828ff958ad6a409eaa80effb96a"
+    },
+    {
+      "block_id": "S1#p0013-b022",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 61,
+      "line_end": 65,
+      "text": "have\npassed\nnew\nhave\npassed",
+      "text_sha256": "b4bcfa0bca7cc4b3cb996df784cf8c3d4925344872f2e78926834914b3c97e4e"
+    },
+    {
+      "block_id": "S1#p0013-b023",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 67,
+      "line_end": 68,
+      "text": "American\ngovernments",
+      "text_sha256": "b60a414879310e5f296e0791e6828c111c7192aac8afec3db5a9f4a57c63ab16"
+    },
+    {
+      "block_id": "S1#p0013-b024",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 70,
+      "line_end": 71,
+      "text": "of\nof",
+      "text_sha256": "18708ce7c85488b817156505553b0f0f0678475a2803e25c29926f649bb35c92"
+    },
+    {
+      "block_id": "S1#p0013-b025",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 73,
+      "line_end": 74,
+      "text": "American\ngovernments",
+      "text_sha256": "b60a414879310e5f296e0791e6828c111c7192aac8afec3db5a9f4a57c63ab16"
+    },
+    {
+      "block_id": "S1#p0013-b026",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 76,
+      "line_end": 76,
+      "text": "spirit",
+      "text_sha256": "a68999add325ba9952ddf20a853ab998393e4488b8229c0fb7fc9dbc5be26ae8"
+    },
+    {
+      "block_id": "S1#p0013-b027",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 78,
+      "line_end": 83,
+      "text": "that\na\nmajority\nthat\na\nmajority",
+      "text_sha256": "af03b7af2231ce911650f3de5712d90c8c7ddcd96af39832a6e4907132eaa540"
+    },
+    {
+      "block_id": "S1#p0013-b028",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 85,
+      "line_end": 87,
+      "text": "in\nthis\nin",
+      "text_sha256": "92260b0da06d8569a67b2d7606728fbf131c08716034e92b3ac99de53a1b7ac0"
+    },
+    {
+      "block_id": "S1#p0013-b029",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 89,
+      "line_end": 90,
+      "text": "this\nspirit",
+      "text_sha256": "8d41c6f36a42c0fa6d97fed2069daf45adc9420387eaffef80c23c9bab547cc8"
+    },
+    {
+      "block_id": "S1#p0013-b030",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 92,
+      "line_end": 93,
+      "text": "It\nis",
+      "text_sha256": "c7b1a5480eeb1e2e4a57a1a20241110787768c50dd5272867c3978947c5e1764"
+    },
+    {
+      "block_id": "S1#p0013-b031",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 95,
+      "line_end": 96,
+      "text": "It\nis",
+      "text_sha256": "c7b1a5480eeb1e2e4a57a1a20241110787768c50dd5272867c3978947c5e1764"
+    },
+    {
+      "block_id": "S1#p0013-b032",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 98,
+      "line_end": 100,
+      "text": "Input-Input\nLayer5\nAttention Visualizations",
+      "text_sha256": "75da4c89a74fa7c75873adfb8b8d6d38cce718197877a67b1c6eb05279407de0"
+    },
+    {
+      "block_id": "S1#p0013-b033",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 102,
+      "line_end": 105,
+      "text": "Figure 3: An example of the attention mechanism following long-distance dependencies in the\nencoder self-attention in layer 5 of 6. Many of the attention heads attend to a distant dependency of\nthe verb ‘making’, completing the phrase ‘making...more difficult’. Attentions here shown only for\nthe word ‘making’. Different colors represent different heads. Best viewed in color.",
+      "text_sha256": "3256ae95f3efdfb6069b359ec0d9cdebc9dab8308b80ba6d315ae78c537a2ce1"
+    },
+    {
+      "block_id": "S1#p0013-b034",
+      "source_id": "S1",
+      "pdf_page": 13,
+      "text_segment": 13,
+      "line_start": 107,
+      "line_end": 107,
+      "text": "13",
+      "text_sha256": "3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278"
+    },
+    {
+      "block_id": "S1#p0014-b001",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 1,
+      "line_end": 6,
+      "text": "14\nmy\nopinion\n.\n<EOS>\n<pad>",
+      "text_sha256": "54ccabfc0be2da9c25a4531632b772a671e2c9105091ff224d44b8aaad18a5d0"
+    },
+    {
+      "block_id": "S1#p0014-b002",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 8,
+      "line_end": 9,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0014-b003",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 11,
+      "line_end": 11,
+      "text": "in",
+      "text_sha256": "582967534d0f909d196b97f9e6921342777aea87b46fa52df165389db1fb8ccf"
+    },
+    {
+      "block_id": "S1#p0014-b004",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 13,
+      "line_end": 15,
+      "text": "my\nopinion\n.",
+      "text_sha256": "deb31b516a969119c4ea163467da1d19326d66c16c3442a56314360cbb769b52"
+    },
+    {
+      "block_id": "S1#p0014-b005",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 17,
+      "line_end": 18,
+      "text": ",\nin",
+      "text_sha256": "a594fff8ba6472571c75b5450d48b927f01aa92665304d337f1a26ca9546aa30"
+    },
+    {
+      "block_id": "S1#p0014-b006",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 20,
+      "line_end": 21,
+      "text": "missing\n,",
+      "text_sha256": "e24cefda7fbc8d4c2359f03312c560c62fc6c6c51327dd952b632d9c40db985e"
+    },
+    {
+      "block_id": "S1#p0014-b007",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 23,
+      "line_end": 24,
+      "text": "we\nare",
+      "text_sha256": "4dceca9891c0323d680d4f5027333b814f01bccb7e69b0212c6dafb51fd0992e"
+    },
+    {
+      "block_id": "S1#p0014-b008",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 26,
+      "line_end": 28,
+      "text": "we\nare\nmissing",
+      "text_sha256": "341e1dd4d6edf26e8cea3a8ddea109313c65d01521e1b38d2d1a9a6d3a3f7773"
+    },
+    {
+      "block_id": "S1#p0014-b009",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 30,
+      "line_end": 31,
+      "text": "is\nwhat",
+      "text_sha256": "97abe5e5c3a5cf4a75f761eb6b04ca4ff3009df3f03c38ca7bceedc474d54869"
+    },
+    {
+      "block_id": "S1#p0014-b010",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 33,
+      "line_end": 35,
+      "text": "this\nis\nwhat",
+      "text_sha256": "92771a9ce2a7528d0d552a26b66db217409fb62e3d914459bf6305940523f9ec"
+    },
+    {
+      "block_id": "S1#p0014-b011",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 37,
+      "line_end": 37,
+      "text": "this",
+      "text_sha256": "1eb79602411ef02cf6fe117897015fff89f80face4eccd50425c45149b148408"
+    },
+    {
+      "block_id": "S1#p0014-b012",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 39,
+      "line_end": 41,
+      "text": "be\njust\n-",
+      "text_sha256": "c1ad391102e7951504d0697ddc159a68408bd8fbc9af278b2e0b7793d8ac9b86"
+    },
+    {
+      "block_id": "S1#p0014-b013",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 43,
+      "line_end": 44,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0014-b014",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 46,
+      "line_end": 46,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0014-b015",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 48,
+      "line_end": 50,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0014-b016",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 52,
+      "line_end": 53,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0014-b017",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 55,
+      "line_end": 56,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0014-b018",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 58,
+      "line_end": 61,
+      "text": "in\nmy\nopinion\n.",
+      "text_sha256": "8a74edabc5208c8e0469f67422c439aaa9bcc8e7fb69327f6b273a4ec36dee33"
+    },
+    {
+      "block_id": "S1#p0014-b019",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 63,
+      "line_end": 65,
+      "text": "my\nopinion\n.",
+      "text_sha256": "deb31b516a969119c4ea163467da1d19326d66c16c3442a56314360cbb769b52"
+    },
+    {
+      "block_id": "S1#p0014-b020",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 67,
+      "line_end": 68,
+      "text": ",\nin",
+      "text_sha256": "a594fff8ba6472571c75b5450d48b927f01aa92665304d337f1a26ca9546aa30"
+    },
+    {
+      "block_id": "S1#p0014-b021",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 70,
+      "line_end": 71,
+      "text": "missing\n,",
+      "text_sha256": "e24cefda7fbc8d4c2359f03312c560c62fc6c6c51327dd952b632d9c40db985e"
+    },
+    {
+      "block_id": "S1#p0014-b022",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 73,
+      "line_end": 74,
+      "text": "we\nare",
+      "text_sha256": "4dceca9891c0323d680d4f5027333b814f01bccb7e69b0212c6dafb51fd0992e"
+    },
+    {
+      "block_id": "S1#p0014-b023",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 76,
+      "line_end": 78,
+      "text": "we\nare\nmissing",
+      "text_sha256": "341e1dd4d6edf26e8cea3a8ddea109313c65d01521e1b38d2d1a9a6d3a3f7773"
+    },
+    {
+      "block_id": "S1#p0014-b024",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 80,
+      "line_end": 81,
+      "text": "is\nwhat",
+      "text_sha256": "97abe5e5c3a5cf4a75f761eb6b04ca4ff3009df3f03c38ca7bceedc474d54869"
+    },
+    {
+      "block_id": "S1#p0014-b025",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 83,
+      "line_end": 83,
+      "text": "this",
+      "text_sha256": "1eb79602411ef02cf6fe117897015fff89f80face4eccd50425c45149b148408"
+    },
+    {
+      "block_id": "S1#p0014-b026",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 85,
+      "line_end": 87,
+      "text": "be\njust\n-",
+      "text_sha256": "c1ad391102e7951504d0697ddc159a68408bd8fbc9af278b2e0b7793d8ac9b86"
+    },
+    {
+      "block_id": "S1#p0014-b027",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 89,
+      "line_end": 90,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0014-b028",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 92,
+      "line_end": 92,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0014-b029",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 94,
+      "line_end": 96,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0014-b030",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 98,
+      "line_end": 98,
+      "text": "be",
+      "text_sha256": "46599c5bb5c33101f80cea8438e2228085513dbbb19b2f5ce97bd68494d3344d"
+    },
+    {
+      "block_id": "S1#p0014-b031",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 100,
+      "line_end": 101,
+      "text": "will\nnever",
+      "text_sha256": "9f39a9e14865f88bb113997efd2f9924f7c080a5b66864721a1e3a1c36744ba7"
+    },
+    {
+      "block_id": "S1#p0014-b032",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 103,
+      "line_end": 104,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0014-b033",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 106,
+      "line_end": 108,
+      "text": "this\nis\nwhat",
+      "text_sha256": "92771a9ce2a7528d0d552a26b66db217409fb62e3d914459bf6305940523f9ec"
+    },
+    {
+      "block_id": "S1#p0014-b034",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 110,
+      "line_end": 110,
+      "text": "-",
+      "text_sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+    },
+    {
+      "block_id": "S1#p0014-b035",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 112,
+      "line_end": 113,
+      "text": "be\njust",
+      "text_sha256": "c6058767b180de4be4780c1652d4cacbc29013717769d52ada1ca2b964e1eaae"
+    },
+    {
+      "block_id": "S1#p0014-b036",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 115,
+      "line_end": 116,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0014-b037",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 118,
+      "line_end": 118,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0014-b038",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 120,
+      "line_end": 122,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0014-b039",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 124,
+      "line_end": 125,
+      "text": "never\nbe",
+      "text_sha256": "65198268c8d59f90ce27d69631daaeea06c3b460ee99f653263a6af4d67a328d"
+    },
+    {
+      "block_id": "S1#p0014-b040",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 127,
+      "line_end": 127,
+      "text": "will",
+      "text_sha256": "bc16f5825a9dafc8c245dc7cd93f4e671a9885035a73e6ef29c04f2d3863bfab"
+    },
+    {
+      "block_id": "S1#p0014-b041",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 129,
+      "line_end": 130,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0014-b042",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 132,
+      "line_end": 132,
+      "text": "Input-Input Layer5",
+      "text_sha256": "ce021c19b603e8dccc36e2254816ccd30f5478ede970fe92519ffa43e6b2f716"
+    },
+    {
+      "block_id": "S1#p0014-b043",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 134,
+      "line_end": 134,
+      "text": "-",
+      "text_sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+    },
+    {
+      "block_id": "S1#p0014-b044",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 136,
+      "line_end": 137,
+      "text": "be\njust",
+      "text_sha256": "c6058767b180de4be4780c1652d4cacbc29013717769d52ada1ca2b964e1eaae"
+    },
+    {
+      "block_id": "S1#p0014-b045",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 139,
+      "line_end": 140,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0014-b046",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 142,
+      "line_end": 142,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0014-b047",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 144,
+      "line_end": 146,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0014-b048",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 148,
+      "line_end": 148,
+      "text": "be",
+      "text_sha256": "46599c5bb5c33101f80cea8438e2228085513dbbb19b2f5ce97bd68494d3344d"
+    },
+    {
+      "block_id": "S1#p0014-b049",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 150,
+      "line_end": 151,
+      "text": "will\nnever",
+      "text_sha256": "9f39a9e14865f88bb113997efd2f9924f7c080a5b66864721a1e3a1c36744ba7"
+    },
+    {
+      "block_id": "S1#p0014-b050",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 153,
+      "line_end": 155,
+      "text": "will\nnever\nbe",
+      "text_sha256": "28803e81aa000c483340a271467af1d8fefd0d3c99676c4bc475231095884731"
+    },
+    {
+      "block_id": "S1#p0014-b051",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 157,
+      "line_end": 158,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0014-b052",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 160,
+      "line_end": 161,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0014-b053",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 163,
+      "line_end": 163,
+      "text": "Input-Input Layer5",
+      "text_sha256": "ce021c19b603e8dccc36e2254816ccd30f5478ede970fe92519ffa43e6b2f716"
+    },
+    {
+      "block_id": "S1#p0014-b054",
+      "source_id": "S1",
+      "pdf_page": 14,
+      "text_segment": 14,
+      "line_start": 165,
+      "line_end": 167,
+      "text": "Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:\nFull attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5\nand 6. Note that the attentions are very sharp for this word.",
+      "text_sha256": "240a1ab2b1536b902dd4171010f8828fe0a19a30c7c0731a7b1309ce9a77d9ee"
+    },
+    {
+      "block_id": "S1#p0015-b001",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 1,
+      "line_end": 5,
+      "text": "15\nis\nwhat\nwe\nare",
+      "text_sha256": "91a898f612552ea9033ed800ea058f55e2ef0d7e49fa0255f5e320667557a1ff"
+    },
+    {
+      "block_id": "S1#p0015-b002",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 7,
+      "line_end": 8,
+      "text": "we\nare",
+      "text_sha256": "4dceca9891c0323d680d4f5027333b814f01bccb7e69b0212c6dafb51fd0992e"
+    },
+    {
+      "block_id": "S1#p0015-b003",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 10,
+      "line_end": 11,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0015-b004",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 13,
+      "line_end": 14,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0015-b005",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 16,
+      "line_end": 19,
+      "text": "in\nmy\nopinion\n.",
+      "text_sha256": "8a74edabc5208c8e0469f67422c439aaa9bcc8e7fb69327f6b273a4ec36dee33"
+    },
+    {
+      "block_id": "S1#p0015-b006",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 21,
+      "line_end": 23,
+      "text": "my\nopinion\n.",
+      "text_sha256": "deb31b516a969119c4ea163467da1d19326d66c16c3442a56314360cbb769b52"
+    },
+    {
+      "block_id": "S1#p0015-b007",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 25,
+      "line_end": 26,
+      "text": ",\nin",
+      "text_sha256": "a594fff8ba6472571c75b5450d48b927f01aa92665304d337f1a26ca9546aa30"
+    },
+    {
+      "block_id": "S1#p0015-b008",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 28,
+      "line_end": 29,
+      "text": "missing\n,",
+      "text_sha256": "e24cefda7fbc8d4c2359f03312c560c62fc6c6c51327dd952b632d9c40db985e"
+    },
+    {
+      "block_id": "S1#p0015-b009",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 31,
+      "line_end": 31,
+      "text": "this",
+      "text_sha256": "1eb79602411ef02cf6fe117897015fff89f80face4eccd50425c45149b148408"
+    },
+    {
+      "block_id": "S1#p0015-b010",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 33,
+      "line_end": 35,
+      "text": "this\nis\nwhat",
+      "text_sha256": "92771a9ce2a7528d0d552a26b66db217409fb62e3d914459bf6305940523f9ec"
+    },
+    {
+      "block_id": "S1#p0015-b011",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 37,
+      "line_end": 37,
+      "text": "<pad>",
+      "text_sha256": "e6ab15f1be85db9dfc3b40c56d6e21fed9a211a3f37fe54a94303f0aba088b92"
+    },
+    {
+      "block_id": "S1#p0015-b012",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 39,
+      "line_end": 39,
+      "text": "<EOS>",
+      "text_sha256": "d0967b936bd2e29fdf4fae028f43511e253abbcb59b0ea81024fbefaffa0433d"
+    },
+    {
+      "block_id": "S1#p0015-b013",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 41,
+      "line_end": 43,
+      "text": "my\nopinion\n.",
+      "text_sha256": "deb31b516a969119c4ea163467da1d19326d66c16c3442a56314360cbb769b52"
+    },
+    {
+      "block_id": "S1#p0015-b014",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 45,
+      "line_end": 46,
+      "text": ",\nin",
+      "text_sha256": "a594fff8ba6472571c75b5450d48b927f01aa92665304d337f1a26ca9546aa30"
+    },
+    {
+      "block_id": "S1#p0015-b015",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 48,
+      "line_end": 48,
+      "text": "missing",
+      "text_sha256": "ffa63583dfa6706b87d284b86b0d693a161e4840aad2c5cf6b5d27c3b9621f7d"
+    },
+    {
+      "block_id": "S1#p0015-b016",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 50,
+      "line_end": 51,
+      "text": "we\nare",
+      "text_sha256": "4dceca9891c0323d680d4f5027333b814f01bccb7e69b0212c6dafb51fd0992e"
+    },
+    {
+      "block_id": "S1#p0015-b017",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 53,
+      "line_end": 55,
+      "text": "this\nis\nwhat",
+      "text_sha256": "92771a9ce2a7528d0d552a26b66db217409fb62e3d914459bf6305940523f9ec"
+    },
+    {
+      "block_id": "S1#p0015-b018",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 57,
+      "line_end": 57,
+      "text": "-",
+      "text_sha256": "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
+    },
+    {
+      "block_id": "S1#p0015-b019",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 59,
+      "line_end": 60,
+      "text": "be\njust",
+      "text_sha256": "c6058767b180de4be4780c1652d4cacbc29013717769d52ada1ca2b964e1eaae"
+    },
+    {
+      "block_id": "S1#p0015-b020",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 62,
+      "line_end": 63,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0015-b021",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 65,
+      "line_end": 65,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0015-b022",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 67,
+      "line_end": 69,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0015-b023",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 71,
+      "line_end": 72,
+      "text": "never\nbe",
+      "text_sha256": "65198268c8d59f90ce27d69631daaeea06c3b460ee99f653263a6af4d67a328d"
+    },
+    {
+      "block_id": "S1#p0015-b024",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 74,
+      "line_end": 74,
+      "text": "will",
+      "text_sha256": "bc16f5825a9dafc8c245dc7cd93f4e671a9885035a73e6ef29c04f2d3863bfab"
+    },
+    {
+      "block_id": "S1#p0015-b025",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 76,
+      "line_end": 77,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0015-b026",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 79,
+      "line_end": 79,
+      "text": "Input-Input Layer5",
+      "text_sha256": "ce021c19b603e8dccc36e2254816ccd30f5478ede970fe92519ffa43e6b2f716"
+    },
+    {
+      "block_id": "S1#p0015-b027",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 81,
+      "line_end": 81,
+      "text": "missing",
+      "text_sha256": "ffa63583dfa6706b87d284b86b0d693a161e4840aad2c5cf6b5d27c3b9621f7d"
+    },
+    {
+      "block_id": "S1#p0015-b028",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 83,
+      "line_end": 85,
+      "text": "be\njust\n-",
+      "text_sha256": "c1ad391102e7951504d0697ddc159a68408bd8fbc9af278b2e0b7793d8ac9b86"
+    },
+    {
+      "block_id": "S1#p0015-b029",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 87,
+      "line_end": 88,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0015-b030",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 90,
+      "line_end": 90,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0015-b031",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 92,
+      "line_end": 94,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0015-b032",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 96,
+      "line_end": 98,
+      "text": "be\njust\n-",
+      "text_sha256": "c1ad391102e7951504d0697ddc159a68408bd8fbc9af278b2e0b7793d8ac9b86"
+    },
+    {
+      "block_id": "S1#p0015-b033",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 100,
+      "line_end": 101,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0015-b034",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 103,
+      "line_end": 103,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0015-b035",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 105,
+      "line_end": 107,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0015-b036",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 109,
+      "line_end": 109,
+      "text": "be",
+      "text_sha256": "46599c5bb5c33101f80cea8438e2228085513dbbb19b2f5ce97bd68494d3344d"
+    },
+    {
+      "block_id": "S1#p0015-b037",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 111,
+      "line_end": 112,
+      "text": "will\nnever",
+      "text_sha256": "9f39a9e14865f88bb113997efd2f9924f7c080a5b66864721a1e3a1c36744ba7"
+    },
+    {
+      "block_id": "S1#p0015-b038",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 114,
+      "line_end": 116,
+      "text": "will\nnever\nbe",
+      "text_sha256": "28803e81aa000c483340a271467af1d8fefd0d3c99676c4bc475231095884731"
+    },
+    {
+      "block_id": "S1#p0015-b039",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 118,
+      "line_end": 119,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0015-b040",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 121,
+      "line_end": 122,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0015-b041",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 124,
+      "line_end": 125,
+      "text": "<EOS>\n<pad>",
+      "text_sha256": "a40199961fd835700434a777a7840c12b9fa0f4ef05030652320c665c8c0cc99"
+    },
+    {
+      "block_id": "S1#p0015-b042",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 127,
+      "line_end": 129,
+      "text": "my\nopinion\n.",
+      "text_sha256": "deb31b516a969119c4ea163467da1d19326d66c16c3442a56314360cbb769b52"
+    },
+    {
+      "block_id": "S1#p0015-b043",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 131,
+      "line_end": 131,
+      "text": "in",
+      "text_sha256": "582967534d0f909d196b97f9e6921342777aea87b46fa52df165389db1fb8ccf"
+    },
+    {
+      "block_id": "S1#p0015-b044",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 133,
+      "line_end": 134,
+      "text": "missing\n,",
+      "text_sha256": "e24cefda7fbc8d4c2359f03312c560c62fc6c6c51327dd952b632d9c40db985e"
+    },
+    {
+      "block_id": "S1#p0015-b045",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 136,
+      "line_end": 137,
+      "text": "we\nare",
+      "text_sha256": "4dceca9891c0323d680d4f5027333b814f01bccb7e69b0212c6dafb51fd0992e"
+    },
+    {
+      "block_id": "S1#p0015-b046",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 139,
+      "line_end": 140,
+      "text": "is\nwhat",
+      "text_sha256": "97abe5e5c3a5cf4a75f761eb6b04ca4ff3009df3f03c38ca7bceedc474d54869"
+    },
+    {
+      "block_id": "S1#p0015-b047",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 142,
+      "line_end": 142,
+      "text": "this",
+      "text_sha256": "1eb79602411ef02cf6fe117897015fff89f80face4eccd50425c45149b148408"
+    },
+    {
+      "block_id": "S1#p0015-b048",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 144,
+      "line_end": 146,
+      "text": "be\njust\n-",
+      "text_sha256": "c1ad391102e7951504d0697ddc159a68408bd8fbc9af278b2e0b7793d8ac9b86"
+    },
+    {
+      "block_id": "S1#p0015-b049",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 148,
+      "line_end": 149,
+      "text": "application\nshould",
+      "text_sha256": "5c5bd93be9c30460799a867678841d7637afea8d60a839e830810f5b377e00fa"
+    },
+    {
+      "block_id": "S1#p0015-b050",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 151,
+      "line_end": 151,
+      "text": "its",
+      "text_sha256": "ea103d6cb5c3fb3d696cdc37a84bf62cd929fc5bf47e9c7250bab7d5f8d45e97"
+    },
+    {
+      "block_id": "S1#p0015-b051",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 153,
+      "line_end": 155,
+      "text": "perfect\n,\nbut",
+      "text_sha256": "2912b51d99cce2d526f9a4c4f6662576142a16b4dbb907ca911e76a6f8528be1"
+    },
+    {
+      "block_id": "S1#p0015-b052",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 157,
+      "line_end": 157,
+      "text": "be",
+      "text_sha256": "46599c5bb5c33101f80cea8438e2228085513dbbb19b2f5ce97bd68494d3344d"
+    },
+    {
+      "block_id": "S1#p0015-b053",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 159,
+      "line_end": 160,
+      "text": "will\nnever",
+      "text_sha256": "9f39a9e14865f88bb113997efd2f9924f7c080a5b66864721a1e3a1c36744ba7"
+    },
+    {
+      "block_id": "S1#p0015-b054",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 162,
+      "line_end": 163,
+      "text": "The\nLaw",
+      "text_sha256": "caec1dc3826e0e9f3348f9aafe1ce527441e6769cc9180d98930fad6e7ea5f64"
+    },
+    {
+      "block_id": "S1#p0015-b055",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 165,
+      "line_end": 165,
+      "text": "Input-Input Layer5",
+      "text_sha256": "ce021c19b603e8dccc36e2254816ccd30f5478ede970fe92519ffa43e6b2f716"
+    },
+    {
+      "block_id": "S1#p0015-b056",
+      "source_id": "S1",
+      "pdf_page": 15,
+      "text_segment": 15,
+      "line_start": 167,
+      "line_end": 169,
+      "text": "Figure 5: Many of the attention heads exhibit behaviour that seems related to the structure of the\nsentence. We give two such examples above, from two different heads from the encoder self-attention\nat layer 5 of 6. The heads clearly learned to perform different tasks.",
+      "text_sha256": "3372dba967bac22ec3c620eb69aa3dbb70806ab3308c1980bbc9fd3263689b23"
+    }
+  ]
+}

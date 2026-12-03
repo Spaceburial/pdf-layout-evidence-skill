@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "work" / "literature-evidence-notes"
 if not SKILL.is_dir():
     SKILL = ROOT / "literature-evidence-notes"
-VERSION = "v2.0-core-first"
-SHORT_VERSION = "v2.0"
+VERSION = "v3.0-contract-fidelity"
+SHORT_VERSION = "v3.0"
 OUTPUT = ROOT / "dist" / f"literature-evidence-notes-{SHORT_VERSION}.zip"
 ALLOWLIST = (
     "SKILL.md",

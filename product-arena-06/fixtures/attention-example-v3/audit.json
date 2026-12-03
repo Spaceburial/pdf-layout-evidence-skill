@@ -1,0 +1,16 @@
+{
+  "schema_version": "paper-notes-audit/v2",
+  "case_id": "public-attention-example",
+  "status": "passed",
+  "checks": 4471,
+  "counts": {
+    "sections": 26,
+    "knowledge_points": 19,
+    "sources": 45,
+    "claims": 74,
+    "unique_blocks": 294
+  },
+  "errors": [],
+  "warnings": [],
+  "scope": "Contract, section-manifest, reciprocal-backlink and exact-excerpt checks only; scientific semantics require source rereading."
+}

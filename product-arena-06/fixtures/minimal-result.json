@@ -28,12 +28,13 @@
     {"section_id":"SEC3","title":"3 Results","order":3,"coverage":"summarized","summary":"合成得分为 1.5 单位；作者得出样本内有效结论，同时指出未检验外部效度。","anchors":["S1#p0001-b004"]}
   ],
   "knowledge_points": [],
-  "notes_markdown": "notes.md",
+  "notes_markdown": "",
+  "notes_path": "notes.md",
   "source_index": "source_index.json",
   "sources": [
     {"evidence_id":"E1","source_id":"S1","block_id":"S1#p0001-b002","pdf_page":null,"printed_page":null,"section_path":["Abstract"],"locator":"text segment 1, abstract","evidence_type":"text","quote":"This study asks whether a synthetic counter works.","supports":["Q1","SEC1"]},
     {"evidence_id":"E2","source_id":"S1","block_id":"S1#p0001-b003","pdf_page":null,"printed_page":null,"section_path":["2 Method"],"locator":"text segment 1, method block","evidence_type":"text","quote":"The synthetic sample contains 12 items.","supports":["D1","M1","SEC2"]},
-    {"evidence_id":"E3","source_id":"S1","block_id":"S1#p0001-b004","pdf_page":null,"printed_page":null,"section_path":["3 Results"],"locator":"text segment 1, results block","evidence_type":"text","quote":"External validity was not tested.","supports":["F1","C1","L1","SEC3"]}
+    {"evidence_id":"E3","source_id":"S1","block_id":"S1#p0001-b004","pdf_page":null,"printed_page":null,"section_path":["3 Results"],"locator":"text segment 1, results block","evidence_type":"text","quote":"The synthetic score was 1.5 units. We conclude the counter works for this sample. External validity was not tested.","supports":["F1","C1","L1","SEC3"]}
   ],
   "status": "success",
   "status_reason": "合成输入的三个章节和六类核心科学字段均已处理；独立知识点不属于本示例任务范围。",

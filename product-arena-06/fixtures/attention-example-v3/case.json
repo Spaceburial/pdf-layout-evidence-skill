@@ -1,0 +1,17 @@
+{
+  "case_id": "public-attention-example",
+  "title": "公开论文方法验证示例：Attention Is All You Need",
+  "description": "这是 product-arena-06 的公开论文示例，不是组织方正式案例。仅使用随附公开论文、既有索引和抽取文本，不使用网络。",
+  "inputs": {
+    "paper": "fixtures/attention-is-all-you-need.pdf",
+    "existing_index": "fixtures/attention-index-v2.json",
+    "extracted_text": "fixtures/S1-extracted.txt"
+  },
+  "output_contract": {
+    "summary": "string",
+    "notes_markdown": {
+      "type": "string",
+      "description": "Complete Markdown content of the notes"
+    }
+  }
+}

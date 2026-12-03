@@ -31,6 +31,7 @@ DEFAULT_TYPES = {
     "section_notes": {"array"},
     "knowledge_points": {"array"},
     "notes_markdown": {"string"},
+    "notes_path": {"string"},
     "source_index": {"string", "null"},
     "sources": {"array"},
     "status": {"string"},
@@ -308,6 +309,17 @@ def contract_fields(contract):
     return dict(contract)
 
 
+def notes_markdown_is_path(fields):
+    """Only an explicit path contract overrides the inline-Markdown default."""
+    specification = fields.get("notes_markdown")
+    if not isinstance(specification, dict):
+        return False
+    description = " ".join(str(specification.get(key, "")) for key in ("title", "description", "contentMediaType"))
+    if re.search(r"正文|内容|content|markdown\s+(?:text|string)", description, re.IGNORECASE):
+        return False
+    return re.search(r"路径|文件位置|\bpath\b|file\s*name", description, re.IGNORECASE) is not None
+
+
 def specification_types(specification):
     if isinstance(specification, str):
         return {specification}
@@ -473,7 +485,8 @@ def render_notes(args):
     result_path = Path(args.result).resolve()
     result = load_json(result_path)
     case = load_json(Path(args.case))
-    root, collisions, container = resolve_note_root(result, contract_fields(case.get("output_contract")))
+    fields = contract_fields(case.get("output_contract"))
+    root, collisions, container = resolve_note_root(result, fields)
     if collisions and not isinstance(result.get(container), dict):
         raise RuntimeError(f"missing extension object: {container}")
     card = root.get("paper_card") if isinstance(root.get("paper_card"), dict) else {}
@@ -559,8 +572,17 @@ def render_notes(args):
             else:
                 lines.append(f"| — | {md(change)} | — |")
     output = Path(args.output)
-    atomic_text(output, "\n".join(lines).rstrip() + "\n")
-    print(json.dumps({"status": "success", "output": str(output.resolve()), "sections": len(sections), "knowledge_points": len(points), "sources": len(sources)}, ensure_ascii=False))
+    notes_text = "\n".join(lines).rstrip() + "\n"
+    atomic_text(output, notes_text)
+    try:
+        notes_ref = output.resolve().relative_to(result_path.parent).as_posix()
+    except ValueError:
+        notes_ref = str(output.resolve())
+    root["notes_path"] = notes_ref
+    path_contract = notes_markdown_is_path(fields)
+    root["notes_markdown"] = notes_ref if path_contract else notes_text
+    atomic_json(result_path, result)
+    print(json.dumps({"status": "success", "output": str(output.resolve()), "notes_path": notes_ref, "notes_markdown_mode": "path" if path_contract else "inline", "sections": len(sections), "knowledge_points": len(points), "sources": len(sources)}, ensure_ascii=False))
     return 0
 
 
@@ -640,7 +662,7 @@ def audit_result(args):
         anchors = item.get("anchors")
         anchors_valid = isinstance(anchors, list) and all(isinstance(anchor, str) for anchor in anchors)
         audit.require(anchors_valid, f"{path}.anchors must be an array of strings")
-        claims[claim_id] = {"anchors": anchors if anchors_valid else [], "path": path, "knowledge": knowledge, "status": item.get("status")}
+        claims[claim_id] = {"anchors": anchors if anchors_valid else [], "path": path, "knowledge": knowledge, "status": item.get("status"), "text": item.get("statement") if knowledge else item.get("text")}
         if knowledge:
             audit.require(isinstance(item.get("term"), str) and bool(item.get("term").strip()), f"{path}.term must be non-empty")
             audit.require(isinstance(item.get("statement"), str) and bool(item.get("statement").strip()), f"{path}.statement must be non-empty")
@@ -703,7 +725,7 @@ def audit_result(args):
             if isinstance(section_id, str) and section_id:
                 audit.require(section_id not in claims, f"duplicate claim id: {section_id}")
                 if section_id not in claims:
-                    claims[section_id] = {"anchors": anchors if anchors_valid else [], "path": path, "knowledge": False, "status": "reported"}
+                    claims[section_id] = {"anchors": anchors if anchors_valid else [], "path": path, "knowledge": False, "status": "reported", "text": summary}
         if coverage in {"task_excluded", "not_relevant", "unresolved"}:
             audit.require(isinstance(section.get("exclusion_reason"), str) and bool(section.get("exclusion_reason")), f"{path} needs a specific exclusion/unresolved reason")
         if coverage == "unresolved":
@@ -733,13 +755,28 @@ def audit_result(args):
     result_path = Path(args.result).resolve()
     notes_value = root.get("notes_markdown")
     notes_text = ""
-    audit.require(isinstance(notes_value, str) and bool(notes_value), "notes_markdown must name the main notes file")
-    if isinstance(notes_value, str) and notes_value:
-        notes_path = resolve_output(result_path.parent, notes_value)
+    path_contract = notes_markdown_is_path(fields)
+    audit.require(isinstance(notes_value, str) and bool(notes_value), "notes_markdown must contain inline Markdown or satisfy an explicit path contract")
+    notes_ref = root.get("notes_path")
+    if not isinstance(notes_ref, str) and path_contract:
+        notes_ref = notes_value
+    legacy_path = False
+    if not isinstance(notes_ref, str) and not path_contract and isinstance(notes_value, str) and "\n" not in notes_value and len(notes_value) < 260:
+        if resolve_output(result_path.parent, notes_value).is_file():
+            notes_ref = notes_value
+            legacy_path = True
+    audit.warn(not legacy_path, "legacy notes_markdown path detected; use notes_path plus inline Markdown for new results")
+    audit.require(isinstance(notes_ref, str) and bool(notes_ref), "notes_path must identify the main notes file")
+    if isinstance(notes_ref, str) and notes_ref:
+        notes_path = resolve_output(result_path.parent, notes_ref)
         audit.require(notes_path.is_file(), f"main notes file is missing: {notes_path}")
         if notes_path.is_file():
             notes_text = notes_path.read_text(encoding="utf-8-sig")
             audit.require(bool(notes_text.strip()), "main notes file is empty")
+            if path_contract:
+                audit.require(notes_value == notes_ref, "explicit path contract requires notes_markdown and notes_path to agree")
+            elif not legacy_path:
+                audit.require(notes_value == notes_text, "inline notes_markdown must exactly match the notes_path file content")
             required_headings = [("论文卡片", "Paper card"), ("原文章节与论证", "Section"), ("限制、冲突与未报告", "Limitations"), ("来源台账", "Source")]
             if points:
                 required_headings.append(("知识点清单", "Knowledge"))
@@ -847,6 +884,15 @@ def audit_result(args):
                 audit.require(isinstance(supports, list) and claim_id in supports, f"backlink is not reciprocal between {claim_id} and {source.get('evidence_id')}")
         if claim["knowledge"] or claim.get("status") in {"reported", "inferred"}:
             audit.require(bool(linked_sources), f"claim has no linked source: {claim_id}")
+        claim_text = normalized(str(claim.get("text") or ""))
+        numbers = sorted(set(re.findall(r"\d+(?:\.\d+)?%?", claim_text)))
+        quote_text = normalized(" ".join(str(source.get("quote")) for source in linked_sources if source.get("evidence_type") == "text" and isinstance(source.get("quote"), str)))
+        missing_numbers = []
+        for number in numbers:
+            if re.search(rf"(?<![0-9.]){re.escape(number)}(?![0-9.])", quote_text) is None:
+                missing_numbers.append(number)
+        if numbers and quote_text:
+            audit.warn(not missing_numbers, f"numeric tokens not visible in linked text quotes at {claim['path']}: {', '.join(missing_numbers)}; expand the excerpt, narrow supports, or document conversion")
     for source in sources:
         if not isinstance(source, dict) or not isinstance(source.get("supports"), list):
             continue

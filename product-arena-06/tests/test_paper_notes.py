@@ -12,7 +12,7 @@ SCRIPT = BASE / "work" / "literature-evidence-notes" / "scripts" / "paper_notes.
 if not SCRIPT.is_file():
     SCRIPT = BASE / "literature-evidence-notes" / "scripts" / "paper_notes.py"
 DEFAULT_KEYS = (
-    "paper_card", "section_notes", "knowledge_points", "notes_markdown", "source_index",
+    "paper_card", "section_notes", "knowledge_points", "notes_markdown", "notes_path", "source_index",
     "sources", "status", "status_reason", "uncertainties", "change_records",
 )
 HEADINGS = (
@@ -73,6 +73,7 @@ class PaperNotesTests(unittest.TestCase):
                 {"id": "K1", "term": "synthetic score", "aliases": [], "type": "finding", "statement": "The synthetic score was 1.5 units.", "conditions": "This synthetic sample only.", "anchors": [finding_id], "tags": ["synthetic", "score"]}
             ],
             "notes_markdown": "notes.md",
+            "notes_path": "notes.md",
             "source_index": "source_index.json",
             "sources": [
                 {"evidence_id": "E1", "source_id": "S1", "block_id": abstract_id, "pdf_page": None, "printed_page": None, "section_path": ["Abstract"], "locator": "text segment 1, abstract", "evidence_type": "text", "quote": "This study asks whether a synthetic counter works.", "supports": ["Q1", "G1", "SA1"]},
@@ -485,6 +486,9 @@ class PaperNotesTests(unittest.TestCase):
         for claim_id in claim_ids:
             text = text.replace(claim_id, "")
         self.notes_path.write_text(text, encoding="utf-8")
+        saved = json.loads(self.result_path.read_text(encoding="utf-8"))
+        saved["notes_markdown"] = text
+        self.result_path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
         self.assert_pass(self.audit())
 
     def test_success_still_requires_core_scientific_fields(self):
@@ -494,6 +498,54 @@ class PaperNotesTests(unittest.TestCase):
         completed = self.audit()
         self.assertNotEqual(completed.returncode, 0)
         self.assertIn("main_findings", completed.stdout)
+
+    def test_render_embeds_exact_inline_markdown_by_default(self):
+        saved = json.loads(self.result_path.read_text(encoding="utf-8"))
+        notes = self.notes_path.read_text(encoding="utf-8")
+        self.assertEqual(saved["notes_path"], "notes.md")
+        self.assertEqual(saved["notes_markdown"], notes)
+        self.assertIn("## 论文卡片", saved["notes_markdown"])
+        self.assert_pass(self.audit())
+
+    def test_explicit_path_contract_preserves_path(self):
+        self.case["output_contract"]["notes_markdown"] = {"type": "string", "description": "Path to the Markdown notes file"}
+        self.case_path.write_text(json.dumps(self.case), encoding="utf-8")
+        self.write_result(self.result)
+        saved = json.loads(self.result_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["notes_markdown"], "notes.md")
+        self.assertEqual(saved["notes_path"], "notes.md")
+        self.assert_pass(self.audit())
+
+    def test_inline_contract_rejects_path_only_and_mismatched_content(self):
+        self.case["output_contract"]["notes_markdown"] = {"type": "string", "description": "Complete Markdown content of the notes"}
+        self.case_path.write_text(json.dumps(self.case), encoding="utf-8")
+        self.write_result(self.result)
+        baseline = json.loads(self.result_path.read_text(encoding="utf-8"))
+        for invalid in ("notes.md", baseline["notes_markdown"] + "\nUnsynchronized sentence.\n"):
+            candidate = copy.deepcopy(baseline)
+            candidate["notes_markdown"] = invalid
+            self.result_path.write_text(json.dumps(candidate, ensure_ascii=False), encoding="utf-8")
+            completed = self.audit()
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("inline notes_markdown", completed.stdout)
+
+    def test_legacy_path_without_notes_path_remains_readable(self):
+        saved = json.loads(self.result_path.read_text(encoding="utf-8"))
+        saved["notes_markdown"] = "notes.md"
+        saved.pop("notes_path", None)
+        self.result_path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+        completed = self.audit()
+        self.assert_pass(completed)
+        self.assertIn("legacy notes_markdown path", completed.stdout)
+
+    def test_numeric_coverage_warning_for_overbroad_quote(self):
+        finding_source = self.result["sources"][2]
+        finding_source["quote"] = "External validity was not tested."
+        self.write_result(self.result)
+        completed = self.audit()
+        self.assert_pass(completed)
+        self.assertIn("numeric tokens not visible", completed.stdout)
+        self.assertIn("paper_card.main_findings", completed.stdout)
 
     def test_missing_material_returns_honest_not_determinable(self):
         self.result["paper_card"] = {"metadata": {}, **{key: [] for key in ("research_question", "research_gap", "data_and_materials", "methods_and_conditions", "main_findings", "conclusions", "author_limitations", "inferred_limitations", "reproducibility")}}
