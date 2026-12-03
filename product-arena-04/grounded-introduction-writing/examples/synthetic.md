@@ -148,6 +148,26 @@ An illustrative successful `result.json` has this shape (paths are relative here
       "evidence_ids": ["E-T0-01", "E-S01-01", "E-S02-01"]
     }
   ],
+  "coverage": {
+    "sections_total": 2,
+    "sections_completed": 2,
+    "sources_total": 3,
+    "sources_used": 3,
+    "sources_excluded": 0,
+    "sources_unreadable": 0,
+    "unresolved_external_claim_ids": [],
+    "unclosed_contribution_ids": [],
+    "unresolved_citation_keys": [],
+    "uncited_reference_entries": []
+  },
+  "verification": {
+    "semantic_review": "completed",
+    "citation_crosscheck": "completed",
+    "contract_review": "completed",
+    "artifact_reread": "completed",
+    "script_audit": "passed",
+    "limitations": ["The synthetic venue citation style was not specified."]
+  },
   "audit": {"path": "audit.json"}
 }
 ```
