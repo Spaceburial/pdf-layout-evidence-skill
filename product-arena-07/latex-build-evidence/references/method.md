@@ -7,7 +7,7 @@
 运行依赖分为三层：
 
 1. `scripts/latex_audit.py`：Python 3.10+，仅标准库；无网络、无第三方包、无自动写源码行为。
-2. 实际构建：案例指定的 TeX 发行版、引擎、模板及 BibTeX/Biber；`latexmk` 可用时负责依赖分析和必要重跑。Skill 不捆绑 TeX 发行版，不静默联网安装宏包或字体。
+2. 实际构建：案例指定的 TeX 发行版、引擎、模板及 BibTeX/Biber；`latexmk` 可用时负责依赖分析和必要重跑。任务指定或明确允许时也可使用 Tectonic 的自动文献后端与重跑机制。Skill 不捆绑 TeX 发行版，不静默联网安装宏包或字体。
 3. 视觉终验：案例提供的 PDF render 工具，或 Poppler `pdftoppm`/`pdftotext`；不可用时保留源码和日志结果，并明确标记未完成视觉核验。
 
 在普通本地环境可安装 TeX Live 或 MiKTeX 后使用相同流程；正式评测中优先采用 `environment/resources.yaml` 声明的 pinned 路径。依赖版本必须来自实际 `--version`、类/宏包文件或资源清单，不能用本文档版本替代案例版本。
@@ -69,7 +69,7 @@ python3 scripts/latex_audit.py --main MAIN.tex --project-root PROJECT \
 6. **证据一致性**：`result.json` 中产物均存在且哈希匹配；初始/最终审计、日志、命令、修改记录与最终源码属于同一版本。
 7. **状态**：有未解决材料、编译、合同或必要核验缺口时使用 `partial`，不得用空泛免责声明代替具体限制。
 
-平台自行完成基础 Agent 与 Skill Agent 的公平对照。本 Skill 的初始/最终差异只用于绑定本次工作前后的诊断，不能替代平台对照，也不宣称固定分数增益。
+平台自行完成基础 Agent 与 Skill Agent 的公平对照。本 Skill 的可选初始/最终差异只用于绑定本次工作前后的诊断，不能替代平台对照，也不宣称固定分数增益。
 
 ## 5. 公开方法参考与复用边界
 

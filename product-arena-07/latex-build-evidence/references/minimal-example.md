@@ -83,7 +83,7 @@ python3 "$SKILL_DIR/scripts/latex_audit.py" \
 
 ## 完整使用路径
 
-实际任务中先保存上述初始审计，再依据真实来源修复；例如，若材料证明应引用 `present-key`，只修改该键并记录原因。随后在指定 TeX 环境下构建，使用 `--log` 解析实际日志，修复后增加 `--baseline` 生成前后诊断差异：
+实际任务中若需要前后诊断对比，先保存上述初始审计，再依据真实来源修复；例如，若材料证明应引用 `present-key`，只修改该键并记录原因。随后在指定 TeX 环境下构建，使用 `--log` 解析实际日志；有初始审计时增加 `--baseline` 生成前后诊断差异：
 
 ```bash
 python3 "$SKILL_DIR/scripts/latex_audit.py" \
