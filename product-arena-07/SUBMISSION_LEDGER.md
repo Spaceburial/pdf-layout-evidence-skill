@@ -4,7 +4,8 @@
 
 - Challenge：`product-arena-07-865de7e4`。
 - 用户限制：最多 3 次正式提交，目标为尽可能高的真实平台分数。
-- 当前共有 3 个 Attempt 记录：2 个正式评分终态、1 个仍排队。用户于 2026-12-03 明确说明“还有一次机会”；因此按还剩一次有效评分机会推进最后候选，若平台拒绝新建则停止，不绕过额度限制。
+- v3.0 正式提交回执包含 `contest_upload_quota`：本轮 `limit=5`，入场前 `used=2`，本次获准后为第 3 个计入配额的提交，理论剩余 2；此前长期排队记录没有计入该值。用户已明确指定 v3.0 为最后一次实验，因此冻结开发，后续提交必须另有明确指示。
+- 2026-12-03T01:59:51Z 创建 v3.0 Attempt `138483`、Job `109436`；bundle SHA-256 `c697e08ddf1325e79d4572705946c1c68925d12782b569ad2e441da40e772f2d`，trace SHA-256 `3a92cb9f45fa083b8706c793aa573e89775a58ecdaa6352874696a87a4e55c77`，当前 `queued`。
 - 第一次正式提交：`v1.0-final`，Attempt `132543`，Worker Job `104336`；2026-12-01T08:36:18Z 创建，正式终态 `final/completed`，正式分数 **58.6667**。
 - 正式资源 ZIP SHA-256：`e886058e5e83d50d81b45a708b812ea5033ba41ac8e544248765b4e96c69cb75`。
 - v1.0 正式 ARM bundle SHA-256：`7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893`；trace SHA-256：`edb86b35b9d87088966723f1bbf3677cb14a34eef9673a117ea07ad398d7aea6`。
@@ -38,3 +39,4 @@
 | 1 | v1.0-final | 132543 | 104336 | 7bc7c93dec29cf0444ab279272b3f86635fd19705400ce8723b2fa615e5cb893 | final/completed | 58.6667 | 当前最佳；评分日志 403，无案例级归因证据 |
 | 2 | v2.0-delivery-closure | 133581 | 105177 | 537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002 | queued | null | 结构性候选，等待终态；不覆盖 v1.0 最佳记录 |
 | 3 | v2.0-delivery-closure | 137286 | 108464 | 537da4bb48f0fc7ca2a69483216031a712d982e3fb7b4362a664bcb7db7ea002 | final/completed | 58.3333 | 用户要求的全新 Attempt；比最佳低 0.3334，不作组件归因 |
+| 4 | v3.0-task-first | 138483 | 109436 | c697e08ddf1325e79d4572705946c1c68925d12782b569ad2e441da40e772f2d | queued | null | 用户指定的最后实验；平台计入第 3/5 次配额，冻结开发 |
