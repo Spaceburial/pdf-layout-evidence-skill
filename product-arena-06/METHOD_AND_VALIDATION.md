@@ -4,7 +4,7 @@
 
 本目录对应 Challenge `product-arena-06-6d8cf72b`。可加载 Skill 位于 `literature-evidence-notes/`，正式 ZIP 只包含该目录中的 `SKILL.md`、`GITHUB_URL.txt`、`references/NOTE_CONTRACT.md` 和 `scripts/paper_notes.py`。其余文件用于公开验证，不进入正式运行包。
 
-当前候选 `v3.0-contract-fidelity` 恢复完整章节、论文卡片和知识点的默认工作流，并修复原合同语义与证据摘录问题：
+当前提交包 `v3.0.1-github-url` 仅将 `GITHUB_URL.txt` 修正为直接包含 `SKILL.md` 的本目录；科学工作流仍为 `v3.0-contract-fidelity`，其余三个运行文件未变。该工作流恢复完整章节、论文卡片和知识点的默认结构，并修复原合同语义与证据摘录问题：
 
 - `notes_path` 独立记录主笔记路径；`notes_markdown` 默认包含完整 Markdown 正文，只有原合同明确写“路径/path”时才填路径。
 - `render` 确定性同步 `notes.md` 与 `result.json`；正文模式下审计要求二者逐字一致，路径模式下要求两个路径一致。
@@ -26,7 +26,7 @@ python build_submission.py
 python verify_submission.py
 ```
 
-`verify_submission.py` 为避免覆盖已有验证证据，只接受全新的 `dist/unpacked-v3.0` 与 `dist/unpacked-run-v3.0` 路径。若需重复验证，应在新的版本化副本中运行，而不是删除历史证据。
+`verify_submission.py` 为避免覆盖已有验证证据，只接受全新的 `dist/unpacked-v3.0.1` 与 `dist/unpacked-run-v3.0.1` 路径。若需重复验证，应在新的版本化副本中运行，而不是删除历史证据。
 
 最小合成输入、原始合同和结果位于 `fixtures/minimal-*`。完整真实论文示例位于 `fixtures/attention-example-v3/`，原论文 PDF 位于 `fixtures/attention-is-all-you-need.pdf`。它们均为公开示例，不是组织方正式案例答案。
 
@@ -36,12 +36,13 @@ python verify_submission.py
 - 最小合成示例：`index → relink → render → audit` 全部成功；解包后审计 **338 项通过、无错误**。
 - 真实公开论文完整示例：*Attention Is All You Need*，15 页、294 个页块；**26 个章节节点、19 个知识点、45 条来源、74 个回链论断**。独立重跑审计 **4471 项检查、0 错误、0 警告**；`notes_markdown` 与 `notes.md` 逐字一致。
 - 示例保留同一 PDF 中英法 BLEU 的内部差异：摘要/表 2 为 41.8，机器翻译正文为 41.0，不擅自统一。附录可视化仅依据抽取文本和图注，未冒充图像像素级视觉证据。
-- v3.0 正式 ZIP：4 个 UTF-8/LF 文本文件，总计 71,712 bytes；ZIP CRC、成员 allowlist、无软链接、无私有路径和凭据模式检查通过。
+- v3.0 正式 ZIP：4 个 UTF-8/LF 文本文件，总计 71,712 bytes；v3.0.1 仅修正 GitHub 目录链接，总计 71,738 bytes。两版均通过 ZIP CRC、成员 allowlist、无软链接、无私有路径和凭据模式检查。
 
 ## 正式结果与版本边界
 
 - `v1.0-evidence-backlinks`：attempt `133086`，正式成绩 **59.6667/100**。
 - `v2.0-core-first`：attempt `137284`，正式成绩 **59.3333/100**；降低扩展结构严格度没有形成可见提升。另一个同包 attempt `134460` 长期停留在队列，不作为有效成绩。
-- `v3.0-contract-fidelity` 针对两版共同存在的字段语义和摘录覆盖风险；本地验证不构成正式提分证据。
+- `v3.0-contract-fidelity`：attempt `138569`，正式成绩 **70.3333/100**。平台复核确认未加 GitHub 分，原因是 `GITHUB_URL.txt` 指向不含 `SKILL.md` 的父目录。
+- `v3.0.1-github-url`：只修正上述链接并重新上传至同一 attempt `138569`，不创建新 attempt，不改变科学内容或脚本。
 
 本地测试证明已测接口与代码路径，不代替平台评分。未访问组织方固定案例、白板或基础 Agent 输出，也未执行同预算基础 Agent 对照，因此不宣称公平相对增益。真实论文示例覆盖全文文本、章节结构和来源回链，但不等于逐页视觉完整性验证或训练复现。

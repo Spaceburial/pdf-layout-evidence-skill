@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SHORT_VERSION = "v3.0"
+SHORT_VERSION = "v3.0.1"
 ARCHIVE = ROOT / "dist" / f"literature-evidence-notes-{SHORT_VERSION}.zip"
 UNPACKED = ROOT / "dist" / f"unpacked-{SHORT_VERSION}"
 RUN = ROOT / "dist" / f"unpacked-run-{SHORT_VERSION}"
