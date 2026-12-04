@@ -132,6 +132,41 @@ An illustrative successful `result.json` has this shape (paths are relative here
       }
     }
   ],
+  "mappings": [
+    {
+      "claim_id": "P02-C1",
+      "source_ids": ["S01"],
+      "citation_markers": {"S01": "Example and Model (2024)"},
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Related Work, sentence 1",
+        "quote": "Example and Model (2024) describe inexpensive lexical routing without enforcement of constraint C."
+      }
+    },
+    {
+      "claim_id": "P02-C2",
+      "source_ids": ["S02"],
+      "citation_markers": {"S02": "Sample and Check (2025)"},
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Related Work, sentence 2",
+        "quote": "Sample and Check (2025) instead describe a checker that enforces C while its operator route remains fixed."
+      }
+    },
+    {
+      "claim_id": "P02-C3",
+      "source_ids": ["S01", "S02"],
+      "citation_markers": {
+        "S01": "Example and Model, 2024",
+        "S02": "Sample and Check, 2025"
+      },
+      "output": {
+        "path": "manuscript.md",
+        "locator": "Related Work, sentence 3",
+        "quote": "Within these supplied excerpts, route selection and C enforcement are described in separate systems (Example and Model, 2024; Sample and Check, 2025)"
+      }
+    }
+  ],
   "uncertainties": [
     {
       "issue": "The synthetic venue citation format is unspecified; neutral author-year formatting is used.",
@@ -155,6 +190,8 @@ An illustrative successful `result.json` has this shape (paths are relative here
     "sources_used": 3,
     "sources_excluded": 0,
     "sources_unreadable": 0,
+    "external_claims_total": 3,
+    "mapped_external_claims_total": 3,
     "unresolved_external_claim_ids": [],
     "unclosed_contribution_ids": [],
     "unresolved_citation_keys": [],
@@ -162,6 +199,7 @@ An illustrative successful `result.json` has this shape (paths are relative here
   },
   "verification": {
     "semantic_review": "completed",
+    "evidence_mapping_review": "completed",
     "citation_crosscheck": "completed",
     "contract_review": "completed",
     "artifact_reread": "completed",
